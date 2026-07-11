@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Artículos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --text-color: #e0e0e0;
+            --text-muted: #888888;
+            --card-bg: #151515;
+            --primary-accent: #00e5ff;
+            --secondary-accent: #b3ff00;
+            --border-color: #2a2a2a;
+            --transition: 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: var(--text-muted);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: #1a1a1a;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            background-color: var(--primary-accent);
+            color: #000;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            background-color: #00b8cc;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            margin-top: 10px;
+        }
+
+        .btn-outline:hover {
+            border-color: #fff;
+            color: #fff;
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        /* Área de resultado */
+        .result-area {
+            display: none; /* Oculto por defecto */
+        }
+
+        .result-area.active {
+            display: block;
+        }
+
+        .code-output {
+            background-color: #000;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #a5d6ff;
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+            min-height: 200px;
+        }
+        
+        .success-msg {
+            color: var(--secondary-accent);
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 600;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Generador de Productos</h1>
+            <p class="description">Creá el código de tus nuevos artículos sin programar.</p>
+        </header>
+
+        <div class="card">
+            <form id="productForm">
+                <div class="form-group">
+                    <label for="titulo">Título del Producto</label>
+                    <input type="text" id="titulo" placeholder="Ej: Caza VF-1 Valkyrie 1/72" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoria">Categoría</label>
+                    <select id="categoria" required>
+                        <option value="kits">Kits Plásticos</option>
+                        <option value="libros">Libros</option>
+                        <option value="figuras">Figuras</option>
+                        <option value="diecast">Diecast</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="precio">Precio</label>
+                    <input type="text" id="precio" placeholder="Ej: $45.000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="descripcion">Descripción corta</label>
+                    <textarea id="descripcion" placeholder="Describí brevemente el producto..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="imagen">Nombre de la Imagen (Opcional)</label>
+                    <input type="text" id="imagen" placeholder="Ej: valkyrie.webp (Dejar vacío para usar un placeholder)">
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">Se asume que la imagen está en la carpeta 'imagenes/'. Solo escribí el nombre del archivo con su extensión.</p>
+                </div>
+
+                <button type="submit" class="btn">Generar Código HTML</button>
+            </form>
+        </div>
+
+        <div class="card result-area" id="resultArea">
+            <h2 style="margin-bottom: 15px; font-size: 1.2rem; color: #fff;">Código Generado:</h2>
+            <p style="margin-bottom: 15px; color: var(--text-muted); font-size: 0.9rem;">
+                Copiá este código y pegalo dentro de la etiqueta <code>&lt;main class="catalog" id="catalog"&gt;</code> en tu archivo <code>index.html</code>.
+            </p>
+            
+            <textarea class="code-output" id="codeOutput" readonly></textarea>
+            
+            <button class="btn btn-outline" id="copyBtn">Copiar al Portapapeles</button>
+            <p class="success-msg" id="successMsg">¡Código copiado exitosamente!</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('productForm');
+        const resultArea = document.getElementById('resultArea');
+        const codeOutput = document.getElementById('codeOutput');
+        const copyBtn = document.getElementById('copyBtn');
+        const successMsg = document.getElementById('successMsg');
+
+        // Mapeo de valores de categoría a texto legible para el badge
+        const categoryLabels = {
+            'kits': 'Kits Plásticos',
+            'libros': 'Libros',
+            'figuras': 'Figuras',
+            'diecast': 'Diecast'
+        };
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Obtener valores
+            const titulo = document.getElementById('titulo').value.trim();
+            const categoriaVal = document.getElementById('categoria').value;
+            const precio = document.getElementById('precio').value.trim();
+            const descripcion = document.getElementById('descripcion').value.trim();
+            const imagen = document.getElementById('imagen').value.trim();
+
+            const categoriaText = categoryLabels[categoriaVal];
+            
+            // Definir HTML de la imagen o del placeholder SVG
+            let imagenHtml = '';
+            if (imagen) {
+                imagenHtml = `<img src="imagenes/${imagen}" alt="${titulo}" style="width: 100%; height: 100%; object-fit: cover;">`;
+            } else {
+                imagenHtml = `<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>`;
+            }
+
+            // Generar el HTML (usamos tabulaciones y saltos de línea para que quede ordenado)
+            const generatedHTML = 
+`        <!-- Tarjeta: ${titulo} -->
+        <article class="card" data-category="${categoriaVal}">
+            <div class="img-container">
+                <span class="category-badge">${categoriaText}</span>
+                ${imagenHtml}
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">${titulo}</h2>
+                <p class="card-desc">${descripcion}</p>
+                <div class="price-container">
+                    <span class="price">${precio}</span>
+                </div>
+                <button class="whatsapp-btn" data-product="${titulo}">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    Consultar por WhatsApp
+                </button>
+            </div>
+        </article>`;
+
+            // Mostrar resultado
+            codeOutput.value = generatedHTML;
+            resultArea.classList.add('active');
+            successMsg.style.display = 'none';
+        });
+
+        // Funcionalidad de copiar al portapapeles
+        copyBtn.addEventListener('click', () => {
+            codeOutput.select();
+            document.execCommand('copy');
+            successMsg.style.display = 'block';
+            
+            // Ocultar mensaje después de 3 segundos
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

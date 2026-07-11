@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - Mi Tienda</title>
+    <!-- Importar fuente Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Paleta Dark Mode Minimalista */
+            --bg-color: #0d0d0d;
+            --text-color: #e0e0e0;
+            --text-muted: #888888;
+            --card-bg: #151515;
+            --primary-accent: #00e5ff; /* Cian vibrante */
+            --secondary-accent: #b3ff00; /* Verde neón suave */
+            --border-color: #2a2a2a;
+            --whatsapp-color: #25D366;
+            --transition: 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 10px;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            font-weight: 700;
+        }
+
+        .description {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            font-size: 1.1rem;
+        }
+
+        /* --- Filtros --- */
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-accent);
+            color: var(--primary-accent);
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary-accent);
+            color: #000;
+            border-color: var(--primary-accent);
+            font-weight: 600;
+        }
+
+        /* --- Catálogo (Grilla) --- */
+        .catalog {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Responsive Mobile-First */
+        @media (min-width: 600px) {
+            .catalog {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 900px) {
+            .catalog {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .catalog {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* --- Tarjeta de Producto --- */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+            border-color: #444;
+        }
+
+        /* Clase para ocultar con JS */
+        .card.hidden {
+            display: none;
+        }
+
+        .img-container {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #1f1f1f, #2a2a2a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--border-color);
+            position: relative;
+        }
+
+        /* Icono SVG de Placeholder en la imagen */
+        .img-container svg {
+            width: 50px;
+            height: 50px;
+            fill: #444;
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .card-content {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            flex-grow: 1;
+        }
+
+        .price-container {
+            margin-bottom: 20px;
+        }
+
+        .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary-accent);
+        }
+
+        /* --- Botón WhatsApp --- */
+        .whatsapp-btn {
+            background-color: transparent;
+            color: var(--whatsapp-color);
+            border: 1px solid var(--whatsapp-color);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .whatsapp-btn:hover {
+            background-color: var(--whatsapp-color);
+            color: #fff;
+        }
+
+        .whatsapp-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* --- Lightbox --- */
+        .img-container img {
+            cursor: zoom-in;
+        }
+        
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition);
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lightbox-img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 8px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color var(--transition);
+        }
+
+        .lightbox-close:hover {
+            color: var(--primary-accent);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Mi Tienda Rústica</h1>
+        <p class="description">Catálogo de kits plásticos, libros técnicos, modelos a escala y figuras de colección.</p>
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="kits">Kits Plásticos</button>
+            <button class="filter-btn" data-filter="libros">Libros</button>
+            <button class="filter-btn" data-filter="figuras">Figuras</button>
+            <button class="filter-btn" data-filter="diecast">Diecast</button>
+        </div>
+    </header>
+
+    <main class="catalog" id="catalog">
+        
+        <!-- Tarjeta 1: Kit Plástico -->
+        <article class="card" data-category="kits">
+            <div class="img-container">
+                <span class="category-badge">Kits Plásticos</span>
+                <!-- Placeholder SVG -->
+                <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">Caza VF-1 Valkyrie 1/72</h2>
+                <p class="card-desc">Kit plástico altamente detallado de un caza mecánico transformable de los años 80. Requiere ensamblaje y pintura.</p>
+                <div class="price-container">
+                    <span class="price">$45.000</span>
+                </div>
+                <button class="whatsapp-btn" data-product="Caza VF-1 Valkyrie 1/72">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    Consultar por WhatsApp
+                </button>
+            </div>
+        </article>
+
+        <!-- Tarjeta 2: Libro -->
+        <article class="card" data-category="libros">
+            <div class="img-container">
+                <span class="category-badge">Libros</span>
+                <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">Técnicas Avanzadas de Modelismo</h2>
+                <p class="card-desc">Libro de 120 páginas con técnicas de weathering, uso de aerógrafo, filtros y envejecido para lograr realismo extremo.</p>
+                <div class="price-container">
+                    <span class="price">$18.500</span>
+                </div>
+                <button class="whatsapp-btn" data-product="Libro: Técnicas Avanzadas de Modelismo">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    Consultar por WhatsApp
+                </button>
+            </div>
+        </article>
+
+        <!-- Tarjeta 3: Figura -->
+        <article class="card" data-category="figuras">
+            <div class="img-container">
+                <span class="category-badge">Figuras</span>
+                <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">Figura Cyberpunk 1/6</h2>
+                <p class="card-desc">Figura articulada con ropa de tela y accesorios intercambiables. Increíble nivel de detalle en esculpido y pintura.</p>
+                <div class="price-container">
+                    <span class="price">$85.000</span>
+                </div>
+                <button class="whatsapp-btn" data-product="Figura Cyberpunk 1/6">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    Consultar por WhatsApp
+                </button>
+            </div>
+        </article>
+
+        <!-- Tarjeta 4: Kit Plástico 2 -->
+        <article class="card" data-category="kits">
+            <div class="img-container">
+                <span class="category-badge">Kits Plásticos</span>
+                <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">Tanque M4 Sherman 1/35</h2>
+                <p class="card-desc">Modelo clásico de la Segunda Guerra Mundial. Incluye cadenas de eslabón por eslabón y calcas para 3 versiones.</p>
+                <div class="price-container">
+                    <span class="price">$32.000</span>
+                </div>
+                <button class="whatsapp-btn" data-product="Tanque M4 Sherman 1/35">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    Consultar por WhatsApp
+                </button>
+            </div>
+        </article>
+
+                <!-- Tarjeta: Supermarine Spitfire MK VB  1/72 Diecast -->
+        <article class="card" data-category="diecast">
+            <div class="img-container">
+                <span class="category-badge">Diecast</span>
+                <img src="imagenes/Supermarine Spitfire MK VB  1 en 72 Diecast.png" alt="Supermarine Spitfire MK VB  1/72 Diecast" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">Supermarine Spitfire MK VB  1/72 Diecast</h2>
+                <p class="card-desc">Coleccion Salvat AVIONES II Guerra Mundial Fasiculo N 1</p>
+                <div class="price-container">
+                    <span class="price">$ 28.000</span>
+                </div>
+                <button class="whatsapp-btn" data-product="Supermarine Spitfire MK VB  1/72 Diecast">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    Consultar por WhatsApp
+                </button>
+            </div>
+        </article>
+
+                <!-- Tarjeta: Casco Stormtrooper SW -->
+        <article class="card" data-category="figuras">
+            <div class="img-container">
+                <span class="category-badge">Figuras</span>
+                <img src="imagenes/Casco Stormtrooper SW.webp" alt="Casco Stormtrooper SW" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">Casco Stormtrooper SW</h2>
+                <p class="card-desc">Coleccion de cascos de STAR WARS incluye fasiculo</p>
+                <div class="price-container">
+                    <span class="price">$ 38.000</span>
+                </div>
+                <button class="whatsapp-btn" data-product="Casco Stormtrooper SW">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    Consultar por WhatsApp
+                </button>
+            </div>
+        </article>
+
+                <!-- Tarjeta: VF-1S Strike Valkirie 1/72 Hasegawa -->
+        <article class="card" data-category="kits">
+            <div class="img-container">
+                <span class="category-badge">Kits Plásticos</span>
+                <img src="imagenes/VF-1S Strike Valkirie 1 en 72 Hasegawa.webp" alt="VF-1S Strike Valkirie 1/72 Hasegawa" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">VF-1S Strike Valkirie 1/72 Hasegawa</h2>
+                <p class="card-desc">Modelos para armar y pintar del mitico Varitech de Robotech "Macross" escala  1/72</p>
+                <div class="price-container">
+                    <span class="price">$ 89.000</span>
+                </div>
+                <button class="whatsapp-btn" data-product="VF-1S Strike Valkirie 1/72 Hasegawa">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    Consultar por WhatsApp
+                </button>
+            </div>
+        </article>
+
+    </main>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox">
+        <span class="lightbox-close">&times;</span>
+        <img class="lightbox-img" id="lightbox-img" src="" alt="Imagen ampliada">
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- CONFIGURACIÓN ---
+            // Ingresa aquí tu número con el código de país. 
+            // Por ejemplo, para Argentina: '5491165827370'
+            const NUMERO_WHATSAPP = '5491165827370'; 
+            
+            // --- LÓGICA DE FILTRADO ---
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const cards = document.querySelectorAll('.card');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // 1. Manejo del estado visual del botón activo
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    // 2. Filtrado de tarjetas
+                    const categoryToFilter = btn.getAttribute('data-filter');
+                    
+                    cards.forEach(card => {
+                        const cardCategory = card.getAttribute('data-category');
+                        
+                        if (categoryToFilter === 'all' || categoryToFilter === cardCategory) {
+                            card.classList.remove('hidden');
+                        } else {
+                            card.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // --- LÓGICA DE LIGHTBOX ---
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const lightboxClose = document.querySelector('.lightbox-close');
+
+            document.querySelectorAll('.img-container img').forEach(img => {
+                img.addEventListener('click', () => {
+                    lightboxImg.src = img.src;
+                    lightbox.classList.add('active');
+                });
+            });
+
+            const closeLightbox = () => lightbox.classList.remove('active');
+            
+            lightboxClose.addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', (e) => {
+                if (e.target !== lightboxImg) closeLightbox();
+            });
+
+            // --- LÓGICA DEL BOTÓN DE WHATSAPP ---
+            const whatsappBtns = document.querySelectorAll('.whatsapp-btn');
+            
+            whatsappBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                    const productName = btn.getAttribute('data-product');
+                    
+                    // Mensaje predeterminado que le llegará al vendedor
+                    const textMessage = `¡Hola! Me interesa el producto: *${productName}*. ¿Podrías confirmarme si hay stock y cómo es el proceso de compra?`;
+                    
+                    // Codificamos el mensaje para que sea válido en una URL
+                    const encodedMessage = encodeURIComponent(textMessage);
+                    
+                    // Construcción dinámica del enlace
+                    const waURL = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodedMessage}`;
+                    
+                    // Abrir en una nueva pestaña (funciona en Web y App móvil)
+                    window.open(waURL, '_blank');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
