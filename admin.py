@@ -9,6 +9,7 @@ app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_FILE = os.path.join(BASE_DIR, 'productos.json')
+CATS_FILE = os.path.join(BASE_DIR, 'categorias.json')
 IMAGE_DIR = os.path.join(BASE_DIR, 'imagenes')
 
 def read_json():
@@ -21,11 +22,38 @@ def write_json(data):
     with open(JSON_FILE, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
+def read_categorias():
+    if not os.path.exists(CATS_FILE):
+        return sorted(["Kits Plásticos", "Libros", "Figuras", "Diecast"])
+    with open(CATS_FILE, 'r', encoding='utf-8') as f:
+        cats = json.load(f)
+        return sorted(cats, key=str.lower)
+
+def write_categorias(data):
+    with open(CATS_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
 @app.route('/')
 def index():
     productos = read_json()
-    categorias = sorted(list(set(p.get('categoria', 'Otro') for p in productos)))
-    return render_template('admin.html', productos=productos, categorias=categorias)
+    categorias = read_categorias()
+    ultimo_producto = productos[-1] if productos else None
+    return render_template('admin.html', productos=productos, categorias=categorias, ultimo_producto=ultimo_producto)
+
+@app.route('/imagenes/<filename>')
+def serve_image(filename):
+    from flask import send_from_directory
+    return send_from_directory(IMAGE_DIR, filename)
+
+@app.route('/api/categorias', methods=['POST'])
+def add_categoria():
+    nueva = request.json.get('categoria', '').strip().title()
+    if nueva:
+        cats = read_categorias()
+        if nueva not in cats:
+            cats.append(nueva)
+            write_categorias(cats)
+    return jsonify({"status": "ok"})
 
 @app.route('/api/productos', methods=['POST'])
 def add_producto():
@@ -74,7 +102,7 @@ def delete_producto(prod_id):
 def edit_producto(prod_id):
     productos = read_json()
     producto = next((p for p in productos if str(p.get('id')) == str(prod_id)), None)
-    categorias = sorted(list(set(p.get('categoria', 'Otro') for p in productos)))
+    categorias = read_categorias()
     if producto:
         return render_template('edit.html', producto=producto, categorias=categorias)
     return redirect(url_for('index'))

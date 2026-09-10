@@ -13,13 +13,106 @@
             --primary-accent: #00e5ff;
             --border-color: #2a2a2a;
         }
+        * { box-sizing: border-box; }
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             padding: 20px;
-            max-width: 900px;
+            max-width: 1200px;
             margin: 0 auto;
+        }
+        
+        .layout-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        @media (min-width: 900px) {
+            .layout-container {
+                grid-template-columns: 400px 1fr;
+            }
+        }
+        
+        /* Store Card Preview CSS */
+        .store-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+        .img-container {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #1f1f1f, #2a2a2a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .category-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .store-card-content {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .store-card-title {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #ffffff;
+            font-weight: 600;
+            margin-top: 0;
+        }
+        .store-card-desc {
+            font-size: 0.95rem;
+            color: #888888;
+            margin-bottom: 24px;
+            margin-top: 0;
+        }
+        .store-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #b3ff00;
+            margin-bottom: 20px;
+        }
+                .whatsapp-btn {
+            background-color: transparent;
+            color: #25D366;
+            border: 1px solid #25D366;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            white-space: nowrap;
+            box-sizing: border-box;
+        }
+        .whatsapp-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
         }
         h1, h2 { color: #fff; }
         .card {
@@ -73,11 +166,101 @@
         }
         .product-info h3 { margin: 0 0 5px 0; color: var(--primary-accent); }
         .product-info p { margin: 0; font-size: 0.9rem; color: #888; }
+
+        /* --- Lightbox --- */
+        .img-container img {
+            cursor: zoom-in;
+        }
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .lightbox-img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 8px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            z-index: 1001;
+        }
+        .lightbox-close:hover {
+            color: var(--primary-accent);
+        }
+        .lightbox-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            color: white;
+            border: none;
+            font-size: 50px;
+            cursor: pointer;
+            padding: 20px;
+            transition: color 0.3s ease;
+            display: none;
+            z-index: 1001;
+        }
+        .lightbox-btn:hover {
+            color: var(--primary-accent);
+        }
+        .lightbox-prev { left: 10px; }
+        .lightbox-next { right: 10px; }
     </style>
+
 </head>
 <body>
 
-    <h1>Panel de Control 🛠️</h1>
+<div class="layout-container">
+
+    <div class="sidebar" style="margin-top: 70px;">
+        {% if ultimo_producto %}
+        <h3 style="margin-top:0; color:#aaa;">Último producto cargado:</h3>
+        <article class="store-card">
+            <div class="img-container">
+                <span class="category-badge">{{ ultimo_producto.categoria }}</span>
+                {% if ultimo_producto.imagenes %}
+                <img src="/imagenes/{{ ultimo_producto.imagenes[0] }}" alt="{{ ultimo_producto.titulo }}" style="width: 100%; height: 100%; object-fit: contain;">
+                {% endif %}
+            </div>
+            <div class="store-card-content">
+                <h2 class="store-card-title">{{ ultimo_producto.titulo }}</h2>
+                <p class="store-card-desc">{{ ultimo_producto.descripcion }}</p>
+                <div class="store-price">{{ ultimo_producto.precio }}</div>
+                <div class="whatsapp-btn">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    Consultar por WhatsApp
+                </div>
+            </div>
+        </article>
+        {% endif %}
+    </div>
+
+    <div class="main-content">
+        <h1 style="margin-top:0;">Panel de Control 🛠️</h1>
     
     <button class="btn-git" id="btnGit">🚀 Subir cambios a GitHub ahora</button>
     
@@ -89,13 +272,15 @@
                 <input type="text" name="titulo" required>
             </div>
             <div class="form-group">
-                <label>Categoría (escribe una nueva o elige una de la lista):</label>
-                <input type="text" name="categoria" list="categoriasList" placeholder="Ej: Mouse, Libros, Kits..." required autocomplete="off">
-                <datalist id="categoriasList">
-                    {% for cat in categorias %}
-                    <option value="{{ cat }}">
-                    {% endfor %}
-                </datalist>
+                <label>Categoría:</label>
+                <div style="display: flex; gap: 10px;">
+                    <select name="categoria" id="categoriaSelect" required style="flex-grow: 1;">
+                        {% for cat in categorias %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button" id="btnAddCat" style="width: auto; padding: 10px 15px; font-size: 1.2rem; line-height: 1;">+</button>
+                </div>
             </div>
             <div class="form-group">
                 <label>Precio:</label>
@@ -135,7 +320,20 @@
         </div>
     </div>
 
+        </div>
+</div>
+
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox">
+        <span class="lightbox-close">&times;</span>
+        <button class="lightbox-btn lightbox-prev">❮</button>
+        <button class="lightbox-btn lightbox-next">❯</button>
+        <img class="lightbox-img" id="lightbox-img" src="" alt="Imagen ampliada">
+    </div>
+
     <script>
+
         document.getElementById('btnGit').addEventListener('click', async (e) => {
             const btn = e.target;
             const originalText = btn.innerText;
@@ -157,6 +355,100 @@
             btn.innerText = originalText;
             btn.disabled = false;
         });
+
+        const btnAddCat = document.getElementById('btnAddCat');
+        if(btnAddCat) {
+            btnAddCat.addEventListener('click', async () => {
+                const nueva = prompt("Ingresa el nombre de la nueva categoría:");
+                if(nueva && nueva.trim() !== '') {
+                    try {
+                        const response = await fetch('/api/categorias', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({categoria: nueva})
+                        });
+                        if(response.ok) {
+                            window.location.reload();
+                        } else {
+                            alert("Error al agregar la categoría.");
+                        }
+                    } catch (e) {
+                        alert("Error de conexión al agregar categoría.");
+                    }
+                }
+            });
+        }
+
+        // --- LOGICA DE LIGHTBOX EN ADMIN ---
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxClose = document.querySelector('.lightbox-close');
+        const lightboxPrevBtn = document.querySelector('.lightbox-prev');
+        const lightboxNextBtn = document.querySelector('.lightbox-next');
+
+        let currentLightboxImages = [];
+        let currentLightboxIndex = 0;
+
+        const updateLightboxImage = () => {
+            lightboxImg.src = currentLightboxImages[currentLightboxIndex].src;
+        };
+
+        document.querySelectorAll('.img-container').forEach(container => {
+            const images = Array.from(container.querySelectorAll('img'));
+            
+            images.forEach((img, index) => {
+                img.addEventListener('click', () => {
+                    currentLightboxImages = images;
+                    currentLightboxIndex = index;
+                    updateLightboxImage();
+                    
+                    if (images.length > 1) {
+                        lightboxPrevBtn.style.display = 'block';
+                        lightboxNextBtn.style.display = 'block';
+                    } else {
+                        lightboxPrevBtn.style.display = 'none';
+                        lightboxNextBtn.style.display = 'none';
+                    }
+                    
+                    lightbox.classList.add('active');
+                });
+            });
+        });
+
+        const closeLightbox = () => lightbox.classList.remove('active');
+        
+        if (lightboxClose) lightboxClose.onclick = closeLightbox;
+        
+        if (lightbox) {
+            lightbox.onclick = (e) => {
+                const img = document.getElementById('lightbox-img');
+                const pBtn = document.querySelector('.lightbox-prev');
+                const nBtn = document.querySelector('.lightbox-next');
+                if (e.target !== img && e.target !== pBtn && e.target !== nBtn) {
+                    closeLightbox();
+                }
+            };
+        }
+
+        if (lightboxPrevBtn && lightboxNextBtn) {
+            lightboxPrevBtn.onclick = (e) => {
+                e.stopPropagation();
+                if (currentLightboxImages.length > 1) {
+                    currentLightboxIndex = (currentLightboxIndex > 0) ? currentLightboxIndex - 1 : currentLightboxImages.length - 1;
+                    updateLightboxImage();
+                }
+            };
+            lightboxNextBtn.onclick = (e) => {
+                e.stopPropagation();
+                if (currentLightboxImages.length > 1) {
+                    currentLightboxIndex = (currentLightboxIndex < currentLightboxImages.length - 1) ? currentLightboxIndex + 1 : 0;
+                    updateLightboxImage();
+                }
+            };
+        }
     </script>
+
 </body>
 </html>

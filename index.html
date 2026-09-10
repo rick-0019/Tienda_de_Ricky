@@ -247,7 +247,7 @@
             display: none;
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
         }
         .carousel-images img.active {
             display: block;
@@ -407,7 +407,7 @@
                 products.forEach(prod => {
                     let imagenHtml = '';
                     if (prod.imagenes && prod.imagenes.length === 1) {
-                        imagenHtml = `<img src="imagenes/${prod.imagenes[0]}" alt="${prod.titulo}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                        imagenHtml = `<img src="imagenes/${prod.imagenes[0]}" alt="${prod.titulo}" style="width: 100%; height: 100%; object-fit: contain;">`;
                     } else if (prod.imagenes && prod.imagenes.length > 1) {
                         let imgsStr = prod.imagenes.map((img, i) => `<img src="imagenes/${img}" alt="${prod.titulo}" class="${i === 0 ? 'active' : ''}">`).join('');
                         imagenHtml = `<div class="carousel-images">${imgsStr}</div>

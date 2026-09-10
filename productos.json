@@ -43,11 +43,21 @@
   {
     "id": "1789000080",
     "titulo": "Mouse",
-    "categoria": "diecast",
+    "categoria": "Accesorios Pc",
     "precio": "25000",
     "descripcion": "Loren impsun",
     "imagenes": [
       "1000x1000-GAMER98N.jpg"
+    ]
+  },
+  {
+    "id": "1789002445",
+    "titulo": "Asuna SAO",
+    "categoria": "Figuras",
+    "precio": "85.000",
+    "descripcion": "FIguta de pvc de assuna",
+    "imagenes": [
+      "21a3c38fdc6b95e95ce732132b92c104.jpg"
     ]
   }
 ]
