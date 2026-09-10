@@ -71,13 +71,13 @@
                 <input type="text" name="titulo" value="{{ producto.titulo }}" required>
             </div>
             <div class="form-group">
-                <label>Categoría:</label>
-                <select name="categoria" required>
-                    <option value="kits" {% if producto.categoria == 'kits' %}selected{% endif %}>Kits Plásticos</option>
-                    <option value="libros" {% if producto.categoria == 'libros' %}selected{% endif %}>Libros</option>
-                    <option value="figuras" {% if producto.categoria == 'figuras' %}selected{% endif %}>Figuras</option>
-                    <option value="diecast" {% if producto.categoria == 'diecast' %}selected{% endif %}>Diecast</option>
-                </select>
+                <label>Categoría (escribe una nueva o elige una de la lista):</label>
+                <input type="text" name="categoria" list="categoriasList" value="{{ producto.categoria }}" required autocomplete="off">
+                <datalist id="categoriasList">
+                    {% for cat in categorias %}
+                    <option value="{{ cat }}">
+                    {% endfor %}
+                </datalist>
             </div>
             <div class="form-group">
                 <label>Precio:</label>

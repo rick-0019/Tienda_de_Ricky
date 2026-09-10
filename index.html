@@ -365,12 +365,8 @@
                 }
             </style>
         </div>
-        <div class="filters">
+        <div class="filters" id="filters-container">
             <button class="filter-btn active" data-filter="all">Todos</button>
-            <button class="filter-btn" data-filter="kits">Kits Plásticos</button>
-            <button class="filter-btn" data-filter="libros">Libros</button>
-            <button class="filter-btn" data-filter="figuras">Figuras</button>
-            <button class="filter-btn" data-filter="diecast">Diecast</button>
         </div>
     </header>
 
@@ -394,12 +390,7 @@
             const searchInput = document.getElementById('searchInput');
             let allProducts = [];
 
-            const categoryLabels = {
-                'kits': 'Kits Plásticos',
-                'libros': 'Libros',
-                'figuras': 'Figuras',
-                'diecast': 'Diecast'
-            };
+            
 
             // Fetch and render products
             fetch('productos.json')
@@ -407,6 +398,7 @@
                 .then(data => {
                     allProducts = data;
                     renderProducts(allProducts);
+                    renderFilters(allProducts);
                 })
                 .catch(error => console.error('Error cargando los productos:', error));
 
@@ -425,7 +417,7 @@
                         imagenHtml = `<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>`;
                     }
 
-                    const badgeText = categoryLabels[prod.categoria] || prod.categoria;
+                    const badgeText = prod.categoria;
 
                     const card = document.createElement('article');
                     card.className = 'card';
@@ -453,8 +445,29 @@
             }
 
             // --- LÓGICA DE FILTRADO Y BÚSQUEDA ---
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            
+            function renderFilters(products) {
+                const filterContainer = document.getElementById('filters-container');
+                const categories = [...new Set(products.map(p => p.categoria || 'Otro'))].sort();
+                
+                categories.forEach(cat => {
+                    const btn = document.createElement('button');
+                    btn.className = 'filter-btn';
+                    btn.setAttribute('data-filter', cat);
+                    btn.innerText = cat;
+                    filterContainer.appendChild(btn);
+                });
+
+                // Attach events
+                const filterBtns = document.querySelectorAll('.filter-btn');
+                filterBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        filterBtns.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        applyFilters();
+                    });
+                });
+            }
+
             function applyFilters() {
                 const activeCategory = document.querySelector('.filter-btn.active').getAttribute('data-filter');
                 const searchQuery = searchInput.value.toLowerCase();
@@ -474,15 +487,7 @@
                     }
                 });
             }
-
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    applyFilters();
-                });
-            });
-
+            
             searchInput.addEventListener('input', applyFilters);
 
 

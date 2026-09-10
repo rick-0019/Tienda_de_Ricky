@@ -24,12 +24,14 @@ def write_json(data):
 @app.route('/')
 def index():
     productos = read_json()
-    return render_template('admin.html', productos=productos)
+    categorias = sorted(list(set(p.get('categoria', 'Otro') for p in productos)))
+    return render_template('admin.html', productos=productos, categorias=categorias)
 
 @app.route('/api/productos', methods=['POST'])
 def add_producto():
     titulo = request.form.get('titulo')
-    categoria = request.form.get('categoria')
+    # Capitalizamos la primera letra de cada palabra para que se vea bien como categoría
+    categoria = request.form.get('categoria').strip().title()
     precio = request.form.get('precio')
     descripcion = request.form.get('descripcion')
     
@@ -72,8 +74,9 @@ def delete_producto(prod_id):
 def edit_producto(prod_id):
     productos = read_json()
     producto = next((p for p in productos if str(p.get('id')) == str(prod_id)), None)
+    categorias = sorted(list(set(p.get('categoria', 'Otro') for p in productos)))
     if producto:
-        return render_template('edit.html', producto=producto)
+        return render_template('edit.html', producto=producto, categorias=categorias)
     return redirect(url_for('index'))
 
 @app.route('/api/productos/edit/<prod_id>', methods=['POST'])
@@ -83,7 +86,7 @@ def update_producto(prod_id):
     for p in productos:
         if str(p.get('id')) == str(prod_id):
             p['titulo'] = request.form.get('titulo')
-            p['categoria'] = request.form.get('categoria')
+            p['categoria'] = request.form.get('categoria').strip().title()
             p['precio'] = request.form.get('precio')
             p['descripcion'] = request.form.get('descripcion')
             
