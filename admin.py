@@ -68,6 +68,44 @@ def delete_producto(prod_id):
     write_json(productos)
     return redirect(url_for('index'))
 
+@app.route('/edit/<prod_id>')
+def edit_producto(prod_id):
+    productos = read_json()
+    producto = next((p for p in productos if str(p.get('id')) == str(prod_id)), None)
+    if producto:
+        return render_template('edit.html', producto=producto)
+    return redirect(url_for('index'))
+
+@app.route('/api/productos/edit/<prod_id>', methods=['POST'])
+def update_producto(prod_id):
+    productos = read_json()
+    
+    for p in productos:
+        if str(p.get('id')) == str(prod_id):
+            p['titulo'] = request.form.get('titulo')
+            p['categoria'] = request.form.get('categoria')
+            p['precio'] = request.form.get('precio')
+            p['descripcion'] = request.form.get('descripcion')
+            
+            files = request.files.getlist('imagenes')
+            saved_images = []
+            
+            for file in files:
+                if file and file.filename:
+                    filename = secure_filename(file.filename)
+                    file_path = os.path.join(IMAGE_DIR, filename)
+                    file.save(file_path)
+                    saved_images.append(filename)
+            
+            # Si subió imágenes nuevas, reemplazamos. Si no, mantenemos las viejas.
+            if saved_images:
+                p['imagenes'] = saved_images
+                
+            break
+            
+    write_json(productos)
+    return redirect(url_for('index'))
+
 @app.route('/api/git-push', methods=['POST'])
 def git_push():
     try:

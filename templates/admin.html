@@ -122,9 +122,12 @@
                     <h3>{{ p.titulo }}</h3>
                     <p>{{ p.categoria | upper }} - {{ p.precio }}</p>
                 </div>
-                <form action="/api/productos/delete/{{ p.id }}" method="POST" onsubmit="return confirm('¿Seguro que quieres borrar este producto?');">
-                    <button type="submit" class="btn-danger">Borrar</button>
-                </form>
+                <div style="display: flex; gap: 10px;">
+                    <a href="/edit/{{ p.id }}" style="background-color: var(--primary-accent); color: #000; padding: 10px 15px; text-decoration: none; border-radius: 4px; font-weight: bold;">Editar</a>
+                    <form action="/api/productos/delete/{{ p.id }}" method="POST" onsubmit="return confirm('¿Seguro que quieres borrar este producto?');">
+                        <button type="submit" class="btn-danger">Borrar</button>
+                    </form>
+                </div>
             </div>
             {% else %}
             <p>No hay productos registrados.</p>

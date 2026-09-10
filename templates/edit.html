@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Producto - Mi Tienda Rústica</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --text-color: #e0e0e0;
+            --card-bg: #151515;
+            --primary-accent: #00e5ff;
+            --border-color: #2a2a2a;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 { color: #fff; text-align: center;}
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            background-color: #1a1a1a;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        button {
+            background-color: var(--primary-accent);
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+        }
+        button:hover { background-color: #00b8cc; }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: var(--primary-accent);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Editar Producto ✏️</h1>
+    
+    <div class="card">
+        <form action="/api/productos/edit/{{ producto.id }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Título:</label>
+                <input type="text" name="titulo" value="{{ producto.titulo }}" required>
+            </div>
+            <div class="form-group">
+                <label>Categoría:</label>
+                <select name="categoria" required>
+                    <option value="kits" {% if producto.categoria == 'kits' %}selected{% endif %}>Kits Plásticos</option>
+                    <option value="libros" {% if producto.categoria == 'libros' %}selected{% endif %}>Libros</option>
+                    <option value="figuras" {% if producto.categoria == 'figuras' %}selected{% endif %}>Figuras</option>
+                    <option value="diecast" {% if producto.categoria == 'diecast' %}selected{% endif %}>Diecast</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Precio:</label>
+                <input type="text" name="precio" value="{{ producto.precio }}" required>
+            </div>
+            <div class="form-group">
+                <label>Descripción:</label>
+                <textarea name="descripcion" rows="4" required>{{ producto.descripcion }}</textarea>
+            </div>
+            
+            <div class="form-group" style="background-color: #222; padding: 15px; border-radius: 4px;">
+                <label style="color: #bbb;">Imágenes actuales:</label>
+                <ul style="margin: 5px 0 15px 20px; color: #888;">
+                    {% for img in producto.imagenes %}
+                    <li>{{ img }}</li>
+                    {% endfor %}
+                </ul>
+                <label>Reemplazar imágenes (deja vacío para mantener las actuales):</label>
+                <input type="file" name="imagenes" accept="image/*" multiple>
+            </div>
+            
+            <button type="submit">Guardar Cambios</button>
+        </form>
+    </div>
+
+    <a href="/" class="back-link">← Cancelar y Volver</a>
+
+</body>
+</html>
