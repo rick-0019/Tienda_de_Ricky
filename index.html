@@ -555,40 +555,33 @@
 
                 const closeLightbox = () => lightbox.classList.remove('active');
                 
-                // Limpiar event listeners anteriores (para evitar duplicados al recargar)
-                const newLightboxClose = lightboxClose.cloneNode(true);
-                lightboxClose.parentNode.replaceChild(newLightboxClose, lightboxClose);
-                newLightboxClose.addEventListener('click', closeLightbox);
+                // Aseguramos de no duplicar listeners limpiando el on-click
+                lightboxClose.onclick = closeLightbox;
                 
-                const newLightbox = lightbox.cloneNode(true);
-                lightbox.parentNode.replaceChild(newLightbox, lightbox);
-                newLightbox.addEventListener('click', (e) => {
+                lightbox.onclick = (e) => {
                     const img = document.getElementById('lightbox-img');
                     const pBtn = document.querySelector('.lightbox-prev');
                     const nBtn = document.querySelector('.lightbox-next');
                     if (e.target !== img && e.target !== pBtn && e.target !== nBtn) {
-                        newLightbox.classList.remove('active');
+                        closeLightbox();
                     }
-                });
+                };
 
-                const newPrev = document.querySelector('.lightbox-prev');
-                const newNext = document.querySelector('.lightbox-next');
-                
-                if (newPrev && newNext) {
-                    newPrev.addEventListener('click', (e) => {
+                if (lightboxPrevBtn && lightboxNextBtn) {
+                    lightboxPrevBtn.onclick = (e) => {
                         e.stopPropagation();
                         if (currentLightboxImages.length > 1) {
                             currentLightboxIndex = (currentLightboxIndex > 0) ? currentLightboxIndex - 1 : currentLightboxImages.length - 1;
                             updateLightboxImage();
                         }
-                    });
-                    newNext.addEventListener('click', (e) => {
+                    };
+                    lightboxNextBtn.onclick = (e) => {
                         e.stopPropagation();
                         if (currentLightboxImages.length > 1) {
                             currentLightboxIndex = (currentLightboxIndex < currentLightboxImages.length - 1) ? currentLightboxIndex + 1 : 0;
                             updateLightboxImage();
                         }
-                    });
+                    };
                 }
 
                 // LÓGICA DEL BOTÓN DE WHATSAPP
