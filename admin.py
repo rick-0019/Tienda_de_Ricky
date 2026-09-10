@@ -1,0 +1,84 @@
+import os
+import json
+import subprocess
+import time
+from flask import Flask, render_template, request, jsonify, redirect, url_for
+from werkzeug.utils import secure_filename
+
+app = Flask(__name__)
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+JSON_FILE = os.path.join(BASE_DIR, 'productos.json')
+IMAGE_DIR = os.path.join(BASE_DIR, 'imagenes')
+
+def read_json():
+    if not os.path.exists(JSON_FILE):
+        return []
+    with open(JSON_FILE, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def write_json(data):
+    with open(JSON_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+@app.route('/')
+def index():
+    productos = read_json()
+    return render_template('admin.html', productos=productos)
+
+@app.route('/api/productos', methods=['POST'])
+def add_producto():
+    titulo = request.form.get('titulo')
+    categoria = request.form.get('categoria')
+    precio = request.form.get('precio')
+    descripcion = request.form.get('descripcion')
+    
+    files = request.files.getlist('imagenes')
+    saved_images = []
+    
+    for file in files:
+        if file and file.filename:
+            # Reemplazamos espacios por guiones para que sea seguro en web,
+            # pero mantenemos los nombres simples.
+            filename = secure_filename(file.filename)
+            file_path = os.path.join(IMAGE_DIR, filename)
+            file.save(file_path)
+            saved_images.append(filename)
+            
+    productos = read_json()
+    new_id = str(int(time.time()))
+    
+    nuevo_producto = {
+        "id": new_id,
+        "titulo": titulo,
+        "categoria": categoria,
+        "precio": precio,
+        "descripcion": descripcion,
+        "imagenes": saved_images
+    }
+    
+    productos.append(nuevo_producto)
+    write_json(productos)
+    return redirect(url_for('index'))
+
+@app.route('/api/productos/delete/<prod_id>', methods=['POST'])
+def delete_producto(prod_id):
+    productos = read_json()
+    productos = [p for p in productos if str(p.get('id')) != str(prod_id)]
+    write_json(productos)
+    return redirect(url_for('index'))
+
+@app.route('/api/git-push', methods=['POST'])
+def git_push():
+    try:
+        subprocess.run(['git', 'add', '-A'], cwd=BASE_DIR, check=True)
+        # git commit returns non-zero if there are no changes, so we capture output and don't check=True strictly for commit
+        subprocess.run(['git', 'commit', '-m', 'Actualizar catalogo desde el admin panel'], cwd=BASE_DIR)
+        subprocess.run(['git', 'push'], cwd=BASE_DIR, check=True)
+        return jsonify({"status": "success", "message": "Cambios subidos a GitHub correctamente."})
+    except subprocess.CalledProcessError as e:
+        return jsonify({"status": "error", "message": f"Error al subir a GitHub: Verifica tu conexión o comandos Git."}), 500
+
+if __name__ == '__main__':
+    # Usamos puerto 5005 para no chocar con el puerto 5000 de tu app YT-Downloader
+    app.run(debug=True, port=5005)

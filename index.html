@@ -355,6 +355,16 @@
     <header>
         <h1>Mi Tienda Rústica</h1>
         <p class="description">Catálogo de kits plásticos, libros técnicos, modelos a escala y figuras de colección.</p>
+        
+        <div class="search-container" style="margin-bottom: 25px; display: flex; justify-content: center;">
+            <input type="text" id="searchInput" placeholder="Buscar productos..." style="width: 100%; max-width: 400px; padding: 12px 20px; border-radius: 30px; border: 1px solid var(--border-color); background-color: var(--card-bg); color: var(--text-color); font-family: inherit; font-size: 0.95rem; outline: none; transition: var(--transition);">
+            <style>
+                #searchInput:focus {
+                    border-color: var(--primary-accent);
+                    box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.2);
+                }
+            </style>
+        </div>
         <div class="filters">
             <button class="filter-btn active" data-filter="all">Todos</button>
             <button class="filter-btn" data-filter="kits">Kits Plásticos</button>
@@ -365,92 +375,7 @@
     </header>
 
     <main class="catalog" id="catalog">
-        
-        
-
-               <!-- Tarjeta: Manual de Modelismo de Albert Jackson y David Day -->
-        <article class="card" data-category="libros">
-            <div class="img-container">
-                <span class="category-badge">Libros</span>
-                <div class="carousel-images">
-                <img src="imagenes/manual de modelismo tapa.webp" alt="Manual de Modelismo de Albert Jackson y David Day" class="active">
-                <img src="imagenes/manual de modelismo contratapa.webp" alt="Manual de Modelismo de Albert Jackson y David Day" class="">
-                </div>
-                <button class="carousel-btn carousel-prev">❮</button>
-                <button class="carousel-btn carousel-next">❯</button>
-            </div>
-            <div class="card-content">
-                <h2 class="card-title">Manual de Modelismo de Albert Jackson y David Day</h2>
-                <p class="card-desc">Manual de modelismo ilustrado de 363 paginas con mas de 1000 tecnicas de modelismo</p>
-                <div class="price-container">
-                    <span class="price">$ 49.000</span>
-                </div>
-                <button class="whatsapp-btn" data-product="Manual de Modelismo de Albert Jackson y David Day">
-                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-                    Consultar por WhatsApp
-                </button>
-            </div>
-        </article>
-
-        
-
-                <!-- Tarjeta: Supermarine Spitfire MK VB  1/72 Diecast -->
-        <article class="card" data-category="diecast">
-            <div class="img-container">
-                <span class="category-badge">Diecast</span>
-                <img src="imagenes/Supermarine Spitfire MK VB  1 en 72 Diecast.webp" alt="Supermarine Spitfire MK VB  1/72 Diecast" style="width: 100%; height: 100%; object-fit: cover;">
-            </div>
-            <div class="card-content">
-                <h2 class="card-title">Supermarine Spitfire MK VB  1/72 Diecast</h2>
-                <p class="card-desc">Coleccion Salvat AVIONES II Guerra Mundial Fasiculo N 1</p>
-                <div class="price-container">
-                    <span class="price">$ 28.000</span>
-                </div>
-                <button class="whatsapp-btn" data-product="Supermarine Spitfire MK VB  1/72 Diecast">
-                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-                    Consultar por WhatsApp
-                </button>
-            </div>
-        </article>
-
-                <!-- Tarjeta: Casco Stormtrooper SW -->
-        <article class="card" data-category="figuras">
-            <div class="img-container">
-                <span class="category-badge">Figuras</span>
-                <img src="imagenes/Casco Stormtrooper SW.webp" alt="Casco Stormtrooper SW" style="width: 100%; height: 100%; object-fit: cover;">
-            </div>
-            <div class="card-content">
-                <h2 class="card-title">Casco Stormtrooper SW</h2>
-                <p class="card-desc">Coleccion de cascos de STAR WARS incluye fasiculo</p>
-                <div class="price-container">
-                    <span class="price">$ 38.000</span>
-                </div>
-                <button class="whatsapp-btn" data-product="Casco Stormtrooper SW">
-                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-                    Consultar por WhatsApp
-                </button>
-            </div>
-        </article>
-
-                <!-- Tarjeta: VF-1S Strike Valkirie 1/72 Hasegawa -->
-        <article class="card" data-category="kits">
-            <div class="img-container">
-                <span class="category-badge">Kits Plásticos</span>
-                <img src="imagenes/VF-1S Strike Valkirie 1 en 72 Hasegawa.webp" alt="VF-1S Strike Valkirie 1/72 Hasegawa" style="width: 100%; height: 100%; object-fit: cover;">
-            </div>
-            <div class="card-content">
-                <h2 class="card-title">VF-1S Strike Valkirie 1/72 Hasegawa</h2>
-                <p class="card-desc">Modelos para armar y pintar del mitico Varitech de Robotech "Macross" escala  1/72</p>
-                <div class="price-container">
-                    <span class="price">$ 89.000</span>
-                </div>
-                <button class="whatsapp-btn" data-product="VF-1S Strike Valkirie 1/72 Hasegawa">
-                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-                    Consultar por WhatsApp
-                </button>
-            </div>
-        </article>
-
+        <!-- Productos cargados dinámicamente -->
     </main>
 
     <!-- Lightbox Modal -->
@@ -464,151 +389,222 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             
-            // --- CONFIGURACIÓN ---
-            // Ingresa aquí tu número con el código de país. 
-            // Por ejemplo, para Argentina: '5491165827370'
             const NUMERO_WHATSAPP = '5491165827370'; 
-            
-            // --- LÓGICA DE FILTRADO ---
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            const cards = document.querySelectorAll('.card');
+            const catalog = document.getElementById('catalog');
+            const searchInput = document.getElementById('searchInput');
+            let allProducts = [];
 
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    // 1. Manejo del estado visual del botón activo
-                    filterBtns.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-
-                    // 2. Filtrado de tarjetas
-                    const categoryToFilter = btn.getAttribute('data-filter');
-                    
-                    cards.forEach(card => {
-                        const cardCategory = card.getAttribute('data-category');
-                        
-                        if (categoryToFilter === 'all' || categoryToFilter === cardCategory) {
-                            card.classList.remove('hidden');
-                        } else {
-                            card.classList.add('hidden');
-                        }
-                    });
-                });
-            });
-
-            // --- LÓGICA DE CARRUSEL ---
-            document.querySelectorAll('.img-container').forEach(container => {
-                const images = container.querySelectorAll('.carousel-images img');
-                if (images.length > 1) {
-                    const prevBtn = container.querySelector('.carousel-prev');
-                    const nextBtn = container.querySelector('.carousel-next');
-                    let currentIndex = 0;
-
-                    const updateCarousel = () => {
-                        images.forEach((img, index) => {
-                            img.classList.toggle('active', index === currentIndex);
-                        });
-                    };
-
-                    if (prevBtn && nextBtn) {
-                        prevBtn.addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            currentIndex = (currentIndex > 0) ? currentIndex - 1 : images.length - 1;
-                            updateCarousel();
-                        });
-                        nextBtn.addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            currentIndex = (currentIndex < images.length - 1) ? currentIndex + 1 : 0;
-                            updateCarousel();
-                        });
-                    }
-                }
-            });
-
-            // --- LÓGICA DE LIGHTBOX ---
-            const lightbox = document.getElementById('lightbox');
-            const lightboxImg = document.getElementById('lightbox-img');
-            const lightboxClose = document.querySelector('.lightbox-close');
-            const lightboxPrevBtn = document.querySelector('.lightbox-prev');
-            const lightboxNextBtn = document.querySelector('.lightbox-next');
-
-            let currentLightboxImages = [];
-            let currentLightboxIndex = 0;
-
-            const updateLightboxImage = () => {
-                lightboxImg.src = currentLightboxImages[currentLightboxIndex].src;
+            const categoryLabels = {
+                'kits': 'Kits Plásticos',
+                'libros': 'Libros',
+                'figuras': 'Figuras',
+                'diecast': 'Diecast'
             };
 
-            document.querySelectorAll('.img-container').forEach(container => {
-                const images = Array.from(container.querySelectorAll('img'));
-                
-                images.forEach((img, index) => {
-                    img.addEventListener('click', () => {
-                        currentLightboxImages = images;
-                        currentLightboxIndex = index;
-                        updateLightboxImage();
-                        
-                        if (images.length > 1) {
-                            lightboxPrevBtn.style.display = 'block';
-                            lightboxNextBtn.style.display = 'block';
-                        } else {
-                            lightboxPrevBtn.style.display = 'none';
-                            lightboxNextBtn.style.display = 'none';
-                        }
-                        
-                        lightbox.classList.add('active');
-                    });
-                });
-            });
+            // Fetch and render products
+            fetch('productos.json')
+                .then(response => response.json())
+                .then(data => {
+                    allProducts = data;
+                    renderProducts(allProducts);
+                })
+                .catch(error => console.error('Error cargando los productos:', error));
 
-            const closeLightbox = () => lightbox.classList.remove('active');
-            
-            lightboxClose.addEventListener('click', closeLightbox);
-            
-            lightbox.addEventListener('click', (e) => {
-                if (e.target !== lightboxImg && e.target !== lightboxPrevBtn && e.target !== lightboxNextBtn) {
-                    closeLightbox();
-                }
-            });
-
-            if (lightboxPrevBtn && lightboxNextBtn) {
-                lightboxPrevBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    if (currentLightboxImages.length > 1) {
-                        currentLightboxIndex = (currentLightboxIndex > 0) ? currentLightboxIndex - 1 : currentLightboxImages.length - 1;
-                        updateLightboxImage();
+            function renderProducts(products) {
+                catalog.innerHTML = ''; // Limpiar
+                products.forEach(prod => {
+                    let imagenHtml = '';
+                    if (prod.imagenes && prod.imagenes.length === 1) {
+                        imagenHtml = `<img src="imagenes/${prod.imagenes[0]}" alt="${prod.titulo}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                    } else if (prod.imagenes && prod.imagenes.length > 1) {
+                        let imgsStr = prod.imagenes.map((img, i) => `<img src="imagenes/${img}" alt="${prod.titulo}" class="${i === 0 ? 'active' : ''}">`).join('
+');
+                        imagenHtml = `<div class="carousel-images">${imgsStr}</div>
+                            <button class="carousel-btn carousel-prev">❮</button>
+                            <button class="carousel-btn carousel-next">❯</button>`;
+                    } else {
+                        imagenHtml = `<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>`;
                     }
+
+                    const badgeText = categoryLabels[prod.categoria] || prod.categoria;
+
+                    const card = document.createElement('article');
+                    card.className = 'card';
+                    card.setAttribute('data-category', prod.categoria);
+                    card.innerHTML = `
+                        <div class="img-container">
+                            <span class="category-badge">${badgeText}</span>
+                            ${imagenHtml}
+                        </div>
+                        <div class="card-content">
+                            <h2 class="card-title">${prod.titulo}</h2>
+                            <p class="card-desc">${prod.descripcion}</p>
+                            <div class="price-container">
+                                <span class="price">${prod.precio}</span>
+                            </div>
+                            <button class="whatsapp-btn" data-product="${prod.titulo}">
+                                <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                                Consultar por WhatsApp
+                            </button>
+                        </div>
+                    `;
+                    catalog.appendChild(card);
                 });
+                initUI(); // Rebind events after rendering
+            }
+
+            // --- LÓGICA DE FILTRADO Y BÚSQUEDA ---
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            
+            function applyFilters() {
+                const activeCategory = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+                const searchQuery = searchInput.value.toLowerCase();
                 
-                lightboxNextBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    if (currentLightboxImages.length > 1) {
-                        currentLightboxIndex = (currentLightboxIndex < currentLightboxImages.length - 1) ? currentLightboxIndex + 1 : 0;
-                        updateLightboxImage();
+                const cards = document.querySelectorAll('.card');
+                cards.forEach(card => {
+                    const cardCategory = card.getAttribute('data-category');
+                    const cardTitle = card.querySelector('.card-title').innerText.toLowerCase();
+                    
+                    const matchCategory = (activeCategory === 'all' || activeCategory === cardCategory);
+                    const matchSearch = cardTitle.includes(searchQuery);
+                    
+                    if (matchCategory && matchSearch) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
                     }
                 });
             }
 
-            // --- LÓGICA DEL BOTÓN DE WHATSAPP ---
-            const whatsappBtns = document.querySelectorAll('.whatsapp-btn');
-            
-            whatsappBtns.forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    
-                    const productName = btn.getAttribute('data-product');
-                    
-                    // Mensaje predeterminado que le llegará al vendedor
-                    const textMessage = `¡Hola! Me interesa el producto: *${productName}*. ¿Podrías confirmarme si hay stock y cómo es el proceso de compra?`;
-                    
-                    // Codificamos el mensaje para que sea válido en una URL
-                    const encodedMessage = encodeURIComponent(textMessage);
-                    
-                    // Construcción dinámica del enlace
-                    const waURL = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodedMessage}`;
-                    
-                    // Abrir en una nueva pestaña (funciona en Web y App móvil)
-                    window.open(waURL, '_blank');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    applyFilters();
                 });
             });
+
+            searchInput.addEventListener('input', applyFilters);
+
+
+            // --- INIT UI FUNC (CAROUSEL, LIGHTBOX, WHATSAPP) ---
+            function initUI() {
+                // LÓGICA DE CARRUSEL
+                document.querySelectorAll('.img-container').forEach(container => {
+                    const images = container.querySelectorAll('.carousel-images img');
+                    if (images.length > 1) {
+                        const prevBtn = container.querySelector('.carousel-prev');
+                        const nextBtn = container.querySelector('.carousel-next');
+                        let currentIndex = 0;
+
+                        const updateCarousel = () => {
+                            images.forEach((img, index) => {
+                                img.classList.toggle('active', index === currentIndex);
+                            });
+                        };
+
+                        if (prevBtn && nextBtn) {
+                            prevBtn.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                currentIndex = (currentIndex > 0) ? currentIndex - 1 : images.length - 1;
+                                updateCarousel();
+                            });
+                            nextBtn.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                currentIndex = (currentIndex < images.length - 1) ? currentIndex + 1 : 0;
+                                updateCarousel();
+                            });
+                        }
+                    }
+                });
+
+                // LÓGICA DE LIGHTBOX
+                const lightbox = document.getElementById('lightbox');
+                const lightboxImg = document.getElementById('lightbox-img');
+                const lightboxClose = document.querySelector('.lightbox-close');
+                const lightboxPrevBtn = document.querySelector('.lightbox-prev');
+                const lightboxNextBtn = document.querySelector('.lightbox-next');
+
+                let currentLightboxImages = [];
+                let currentLightboxIndex = 0;
+
+                const updateLightboxImage = () => {
+                    lightboxImg.src = currentLightboxImages[currentLightboxIndex].src;
+                };
+
+                document.querySelectorAll('.img-container').forEach(container => {
+                    const images = Array.from(container.querySelectorAll('img'));
+                    
+                    images.forEach((img, index) => {
+                        img.addEventListener('click', () => {
+                            currentLightboxImages = images;
+                            currentLightboxIndex = index;
+                            updateLightboxImage();
+                            
+                            if (images.length > 1) {
+                                lightboxPrevBtn.style.display = 'block';
+                                lightboxNextBtn.style.display = 'block';
+                            } else {
+                                lightboxPrevBtn.style.display = 'none';
+                                lightboxNextBtn.style.display = 'none';
+                            }
+                            
+                            lightbox.classList.add('active');
+                        });
+                    });
+                });
+
+                const closeLightbox = () => lightbox.classList.remove('active');
+                
+                // Limpiar event listeners anteriores (para evitar duplicados al recargar)
+                const newLightboxClose = lightboxClose.cloneNode(true);
+                lightboxClose.parentNode.replaceChild(newLightboxClose, lightboxClose);
+                newLightboxClose.addEventListener('click', closeLightbox);
+                
+                const newLightbox = lightbox.cloneNode(true);
+                lightbox.parentNode.replaceChild(newLightbox, lightbox);
+                newLightbox.addEventListener('click', (e) => {
+                    const img = document.getElementById('lightbox-img');
+                    const pBtn = document.querySelector('.lightbox-prev');
+                    const nBtn = document.querySelector('.lightbox-next');
+                    if (e.target !== img && e.target !== pBtn && e.target !== nBtn) {
+                        newLightbox.classList.remove('active');
+                    }
+                });
+
+                const newPrev = document.querySelector('.lightbox-prev');
+                const newNext = document.querySelector('.lightbox-next');
+                
+                if (newPrev && newNext) {
+                    newPrev.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (currentLightboxImages.length > 1) {
+                            currentLightboxIndex = (currentLightboxIndex > 0) ? currentLightboxIndex - 1 : currentLightboxImages.length - 1;
+                            updateLightboxImage();
+                        }
+                    });
+                    newNext.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (currentLightboxImages.length > 1) {
+                            currentLightboxIndex = (currentLightboxIndex < currentLightboxImages.length - 1) ? currentLightboxIndex + 1 : 0;
+                            updateLightboxImage();
+                        }
+                    });
+                }
+
+                // LÓGICA DEL BOTÓN DE WHATSAPP
+                const whatsappBtns = document.querySelectorAll('.whatsapp-btn');
+                whatsappBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const productName = btn.getAttribute('data-product');
+                        const textMessage = `¡Hola! Me interesa el producto: *${productName}*. ¿Podrías confirmarme si hay stock y cómo es el proceso de compra?`;
+                        const encodedMessage = encodeURIComponent(textMessage);
+                        const waURL = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodedMessage}`;
+                        window.open(waURL, '_blank');
+                    });
+                });
+            }
         });
     </script>
 

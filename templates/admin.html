@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control - Mi Tienda Rústica</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --text-color: #e0e0e0;
+            --card-bg: #151515;
+            --primary-accent: #00e5ff;
+            --border-color: #2a2a2a;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1, h2 { color: #fff; }
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            background-color: #1a1a1a;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        button {
+            background-color: var(--primary-accent);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { background-color: #00b8cc; }
+        
+        .btn-danger { background-color: #ff4444; color: white; }
+        .btn-danger:hover { background-color: #cc0000; }
+        
+        .btn-git { background-color: #25D366; width: 100%; font-size: 1.2rem; padding: 15px; margin-bottom: 20px;}
+        .btn-git:hover { background-color: #1ebe57; }
+
+        .product-list {
+            display: grid;
+            gap: 15px;
+        }
+        .product-item {
+            background-color: #1a1a1a;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .product-info h3 { margin: 0 0 5px 0; color: var(--primary-accent); }
+        .product-info p { margin: 0; font-size: 0.9rem; color: #888; }
+    </style>
+</head>
+<body>
+
+    <h1>Panel de Control 🛠️</h1>
+    
+    <button class="btn-git" id="btnGit">🚀 Subir cambios a GitHub ahora</button>
+    
+    <div class="card">
+        <h2>Agregar Nuevo Producto</h2>
+        <form action="/api/productos" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Título:</label>
+                <input type="text" name="titulo" required>
+            </div>
+            <div class="form-group">
+                <label>Categoría:</label>
+                <select name="categoria" required>
+                    <option value="kits">Kits Plásticos</option>
+                    <option value="libros">Libros</option>
+                    <option value="figuras">Figuras</option>
+                    <option value="diecast">Diecast</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Precio:</label>
+                <input type="text" name="precio" placeholder="Ej: $ 45.000" required>
+            </div>
+            <div class="form-group">
+                <label>Descripción:</label>
+                <textarea name="descripcion" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Imágenes (puedes seleccionar varias para un carrusel):</label>
+                <input type="file" name="imagenes" accept="image/*" multiple required>
+            </div>
+            <button type="submit">Guardar Producto</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Productos Actuales</h2>
+        <div class="product-list">
+            {% for p in productos %}
+            <div class="product-item">
+                <div class="product-info">
+                    <h3>{{ p.titulo }}</h3>
+                    <p>{{ p.categoria | upper }} - {{ p.precio }}</p>
+                </div>
+                <form action="/api/productos/delete/{{ p.id }}" method="POST" onsubmit="return confirm('¿Seguro que quieres borrar este producto?');">
+                    <button type="submit" class="btn-danger">Borrar</button>
+                </form>
+            </div>
+            {% else %}
+            <p>No hay productos registrados.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('btnGit').addEventListener('click', async (e) => {
+            const btn = e.target;
+            const originalText = btn.innerText;
+            btn.innerText = "Subiendo...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/git-push', { method: 'POST' });
+                const result = await response.json();
+                if(response.ok) {
+                    alert('¡Subido a GitHub con éxito! Los cambios tardarán un minutito en aparecer en tu web pública.');
+                } else {
+                    alert(result.message);
+                }
+            } catch (err) {
+                alert('Error al comunicarse con el servidor local.');
+            }
+            
+            btn.innerText = originalText;
+            btn.disabled = false;
+        });
+    </script>
+</body>
+</html>

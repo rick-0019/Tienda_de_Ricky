@@ -1,0 +1,53 @@
+[
+  {
+    "id": "1",
+    "titulo": "Manual de Modelismo de Albert Jackson y David Day",
+    "categoria": "libros",
+    "precio": "$ 49.000",
+    "descripcion": "Manual de modelismo ilustrado de 363 paginas con mas de 1000 tecnicas de modelismo",
+    "imagenes": [
+      "manual de modelismo tapa.webp",
+      "manual de modelismo contratapa.webp"
+    ]
+  },
+  {
+    "id": "2",
+    "titulo": "Supermarine Spitfire MK VB  1/72 Diecast",
+    "categoria": "diecast",
+    "precio": "$ 28.000",
+    "descripcion": "Coleccion Salvat AVIONES II Guerra Mundial Fasiculo N 1",
+    "imagenes": [
+      "Supermarine Spitfire MK VB  1 en 72 Diecast.webp"
+    ]
+  },
+  {
+    "id": "3",
+    "titulo": "Casco Stormtrooper SW",
+    "categoria": "figuras",
+    "precio": "$ 38.000",
+    "descripcion": "Coleccion de cascos de STAR WARS incluye fasiculo",
+    "imagenes": [
+      "Casco Stormtrooper SW.webp"
+    ]
+  },
+  {
+    "id": "4",
+    "titulo": "VF-1S Strike Valkirie 1/72 Hasegawa",
+    "categoria": "kits",
+    "precio": "$ 89.000",
+    "descripcion": "Modelos para armar y pintar del mitico Varitech de Robotech \"Macross\" escala  1/72",
+    "imagenes": [
+      "VF-1S Strike Valkirie 1 en 72 Hasegawa.webp"
+    ]
+  },
+  {
+    "id": "1789000080",
+    "titulo": "Mouse",
+    "categoria": "diecast",
+    "precio": "50000",
+    "descripcion": "Loren impsun",
+    "imagenes": [
+      "1000x1000-GAMER98N.jpg"
+    ]
+  }
+]
