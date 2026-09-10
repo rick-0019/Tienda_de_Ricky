@@ -140,13 +140,21 @@ def update_producto(prod_id):
 @app.route('/api/git-push', methods=['POST'])
 def git_push():
     try:
-        subprocess.run(['git', 'add', '-A'], cwd=BASE_DIR, check=True)
-        # git commit returns non-zero if there are no changes, so we capture output and don't check=True strictly for commit
-        subprocess.run(['git', 'commit', '-m', 'Actualizar catalogo desde el admin panel'], cwd=BASE_DIR)
-        subprocess.run(['git', 'push'], cwd=BASE_DIR, check=True)
-        return jsonify({"status": "success", "message": "Cambios subidos a GitHub correctamente."})
+        subprocess.run(["git", "add", "."], cwd=BASE_DIR, check=True)
+        # Check if there are changes to commit
+        status = subprocess.run(["git", "status", "--porcelain"], cwd=BASE_DIR, capture_output=True, text=True)
+        if status.stdout.strip():
+            subprocess.run(["git", "commit", "-m", "Actualizar catalogo desde el admin panel"], cwd=BASE_DIR, check=True)
+        
+        # Siempre hacemos un pull --rebase primero por si hay cambios en GitHub
+        subprocess.run(["git", "pull", "--rebase"], cwd=BASE_DIR, check=True)
+        
+        # Hacemos el push
+        subprocess.run(["git", "push"], cwd=BASE_DIR, check=True)
+        
+        return jsonify({"message": "Exito"})
     except subprocess.CalledProcessError as e:
-        return jsonify({"status": "error", "message": f"Error al subir a GitHub: Verifica tu conexión o comandos Git."}), 500
+        return jsonify({"message": f"Error al ejecutar git: {e}"}), 500
 
 if __name__ == '__main__':
     # Usamos puerto 5005 para no chocar con el puerto 5000 de tu app YT-Downloader
