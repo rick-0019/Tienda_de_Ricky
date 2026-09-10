@@ -2,7 +2,7 @@
   {
     "id": "1",
     "titulo": "Manual de Modelismo de Albert Jackson y David Day",
-    "categoria": "libros",
+    "categoria": "Libros",
     "precio": "$ 49.000",
     "descripcion": "Manual de modelismo ilustrado de 363 paginas con mas de 1000 tecnicas de modelismo",
     "imagenes": [
@@ -13,7 +13,7 @@
   {
     "id": "2",
     "titulo": "Supermarine Spitfire MK VB  1/72 Diecast",
-    "categoria": "diecast",
+    "categoria": "Diecast",
     "precio": "$ 28.000",
     "descripcion": "Coleccion Salvat AVIONES II Guerra Mundial Fasiculo N 1",
     "imagenes": [
@@ -23,7 +23,7 @@
   {
     "id": "3",
     "titulo": "Casco Stormtrooper SW",
-    "categoria": "figuras",
+    "categoria": "Figuras",
     "precio": "$ 38.000",
     "descripcion": "Coleccion de cascos de STAR WARS incluye fasiculo",
     "imagenes": [
@@ -33,7 +33,7 @@
   {
     "id": "4",
     "titulo": "VF-1S Strike Valkirie 1/72 Hasegawa",
-    "categoria": "kits",
+    "categoria": "Kits",
     "precio": "$ 89.000",
     "descripcion": "Modelos para armar y pintar del mitico Varitech de Robotech \"Macross\" escala  1/72",
     "imagenes": [

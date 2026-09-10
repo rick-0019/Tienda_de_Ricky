@@ -392,15 +392,22 @@
 
             
 
-            // Fetch and render products
-            fetch('productos.json')
-                .then(response => response.json())
-                .then(data => {
-                    allProducts = data;
-                    renderProducts(allProducts);
-                    renderFilters(allProducts);
-                })
-                .catch(error => console.error('Error cargando los productos:', error));
+            // Fetch products and categories
+            Promise.all([
+                fetch('productos.json').then(r => r.json()),
+                fetch('categorias.json').then(r => r.json()).catch(() => [])
+            ]).then(([products, categories]) => {
+                allProducts = products;
+                renderProducts(allProducts);
+                
+                // If categorias.json failed or is empty, fallback to extracting from products
+                if (!categories || categories.length === 0) {
+                    categories = [...new Set(products.map(p => p.categoria || 'Otro'))].sort();
+                } else {
+                    categories.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                }
+                renderFilters(categories);
+            }).catch(error => console.error('Error cargando datos:', error));
 
             function renderProducts(products) {
                 catalog.innerHTML = ''; // Limpiar
@@ -445,9 +452,8 @@
             }
 
             // --- LÓGICA DE FILTRADO Y BÚSQUEDA ---
-            function renderFilters(products) {
+            function renderFilters(categories) {
                 const filterContainer = document.getElementById('filters-container');
-                const categories = [...new Set(products.map(p => p.categoria || 'Otro'))].sort();
                 
                 categories.forEach(cat => {
                     const btn = document.createElement('button');
@@ -469,12 +475,12 @@
             }
 
             function applyFilters() {
-                const activeCategory = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+                const activeCategory = document.querySelector('.filter-btn.active').getAttribute('data-filter').toLowerCase();
                 const searchQuery = searchInput.value.toLowerCase();
                 
                 const cards = document.querySelectorAll('.card');
                 cards.forEach(card => {
-                    const cardCategory = card.getAttribute('data-category');
+                    const cardCategory = (card.getAttribute('data-category') || '').toLowerCase();
                     const cardTitle = card.querySelector('.card-title').innerText.toLowerCase();
                     
                     const matchCategory = (activeCategory === 'all' || activeCategory === cardCategory);
