@@ -48,6 +48,13 @@ def fetch_bytes(url, timeout=6):
         return resp.read()
 
 
+def parse_version(v):
+    try:
+        return tuple(int(x) for x in str(v).strip().split('.'))
+    except Exception:
+        return (0,)
+
+
 def main():
     base_url = get_update_base()
     local_ver = read_local_version()
@@ -60,7 +67,7 @@ def main():
         return
 
     remote_ver = str(remote_info.get('version', '')).strip()
-    if not remote_ver or remote_ver == local_ver:
+    if not remote_ver or parse_version(remote_ver) <= parse_version(local_ver):
         return
 
     archivos = remote_info.get('archivos') or []

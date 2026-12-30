@@ -1,6 +1,7 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "archivos": [
+    "actualizar.py",
     "admin.py",
     "requirements.txt",
     "templates/admin.html",
