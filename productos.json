@@ -14,11 +14,14 @@
     "id": "2",
     "titulo": "Supermarine Spitfire MK VB  1/72 Diecast",
     "categoria": "Diecast",
-    "precio": "$ 28.000",
+    "precio": "$ 30.000",
     "descripcion": "Coleccion Salvat AVIONES II Guerra Mundial Fasiculo N 1",
     "imagenes": [
-      "Supermarine Spitfire MK VB  1 en 72 Diecast.webp"
-    ]
+      "Supermarine_Spitfire_MK_VB_1_en_72_Diecast.webp"
+    ],
+    "estado": "Disponible",
+    "condicion": "Nuevo - Sellado",
+    "detalles": "Escala 1/72"
   },
   {
     "id": "3",
@@ -37,7 +40,7 @@
     "precio": "25000",
     "descripcion": "Loren impsun",
     "imagenes": [
-      "1000x1000-GAMER98N.jpg"
+      "1000x1000-GAMER98N.webp"
     ]
   },
   {
@@ -47,7 +50,7 @@
     "precio": "85.000",
     "descripcion": "FIguta de pvc de assuna",
     "imagenes": [
-      "21a3c38fdc6b95e95ce732132b92c104.jpg"
+      "21a3c38fdc6b95e95ce732132b92c104.webp"
     ]
   },
   {
@@ -57,7 +60,7 @@
     "precio": "95.000",
     "descripcion": "Vf1 de Macross",
     "imagenes": [
-      "VF-1S_Strike_Valkirie_1_en_72_Hasegawa.jpg"
+      "VF-1S_Strike_Valkirie_1_en_72_Hasegawa.webp"
     ]
   },
   {
@@ -67,7 +70,7 @@
     "precio": "39.000",
     "descripcion": "Material PVC",
     "imagenes": [
-      "aac5f0367da8f138d6ac567214bf0b55.jpg"
+      "aac5f0367da8f138d6ac567214bf0b55.webp"
     ]
   },
   {

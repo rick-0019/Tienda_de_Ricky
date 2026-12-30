@@ -184,6 +184,126 @@ function base64ToUtf8(b64) {
   return new TextDecoder().decode(bytes);
 }
 
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatPriceSimple(priceStr) {
+  const raw = String(priceStr || "").trim();
+  if (!raw) return "";
+  const digits = raw.replace(/[^\d]/g, "");
+  if (digits && /^[\$\s\d.,]+$/.test(raw)) {
+    return "$ " + Number(digits).toLocaleString("es-AR");
+  }
+  return raw;
+}
+
+async function handleProductPreview(env, globalId, requestUrl) {
+  const owner = (env.GITHUB_OWNER || "rick-0019").trim();
+  const storeRepo = (env.STORE_REPO || "Tienda_de_Ricky").trim();
+  const branch = (env.GITHUB_BRANCH || "main").trim();
+  const storePublicBase = `https://${owner}.github.io/${storeRepo}/`;
+  const targetRedirect = `${storePublicBase}?p=${encodeURIComponent(globalId)}`;
+
+  let title = "Tienda de Ricky - Catálogo";
+  let description = "Kits plásticos, libros técnicos, modelos a escala, figuras y coleccionables.";
+  let imageUrl = "";
+
+  try {
+    const vUrl = `https://raw.githubusercontent.com/${owner}/${storeRepo}/${branch}/vendedores.json?t=${Date.now()}`;
+    const vRes = await fetch(vUrl, { headers: { "User-Agent": "TiendaRusticaPortero/1.0" }, cf: { cacheTtl: 30 } });
+    const vendors = vRes.ok ? await vRes.json() : [];
+
+    let matchedVendor = null;
+    let rawProdId = globalId;
+
+    for (const v of vendors) {
+      if (!v || v.activo === false) continue;
+      if (!v.esPrincipal && globalId.startsWith(`${v.id}-`)) {
+        matchedVendor = v;
+        rawProdId = globalId.slice(v.id.length + 1);
+        break;
+      }
+    }
+    if (!matchedVendor) {
+      matchedVendor = vendors.find((v) => v && v.esPrincipal) || {
+        id: "ricky",
+        nombre: "Ricky",
+        baseUrl: "./",
+        esPrincipal: true,
+      };
+    }
+
+    const baseUrl =
+      !matchedVendor.baseUrl || matchedVendor.baseUrl === "./"
+        ? storePublicBase
+        : matchedVendor.baseUrl.endsWith("/")
+          ? matchedVendor.baseUrl
+          : `${matchedVendor.baseUrl}/`;
+
+    const pRes = await fetch(`${baseUrl}productos.json?t=${Date.now()}`, {
+      headers: { "User-Agent": "TiendaRusticaPortero/1.0" },
+      cf: { cacheTtl: 30 },
+    });
+    if (pRes.ok) {
+      const prods = await pRes.json();
+      const prod = (prods || []).find((p) => String(p.id) === String(rawProdId));
+      if (prod) {
+        const priceTxt = formatPriceSimple(prod.precio);
+        title = priceTxt ? `${prod.titulo} (${priceTxt}) | Mi Tiendita` : `${prod.titulo} | Mi Tiendita`;
+        const parts = [];
+        if (prod.condicion) parts.push(prod.condicion);
+        if (prod.descripcion) parts.push(prod.descripcion);
+        if (matchedVendor.nombre) parts.push(`Vendido por ${matchedVendor.nombre}`);
+        description = parts.join(" · ") || description;
+
+        const firstImg = Array.isArray(prod.imagenes) && prod.imagenes[0] ? prod.imagenes[0] : "";
+        if (firstImg) {
+          imageUrl = /^https?:\/\//i.test(firstImg)
+            ? firstImg
+            : `${baseUrl}imagenes/${encodeURIComponent(firstImg).replace(/%2F/g, "/")}`;
+        }
+      }
+    }
+  } catch (e) {
+    // Fallback al título genérico si algo falla
+  }
+
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(title)}</title>
+  <meta property="og:type" content="product">
+  <meta property="og:site_name" content="Mi Tiendita">
+  <meta property="og:title" content="${escapeHtml(title)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  ${imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}">` : ""}
+  <meta property="og:url" content="${escapeHtml(requestUrl)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta http-equiv="refresh" content="0;url=${escapeHtml(targetRedirect)}">
+</head>
+<body style="background:#0d0d0d;color:#e0e0e0;font-family:sans-serif;text-align:center;padding:40px;">
+  <p>Abriendo producto...</p>
+  <p><a href="${escapeHtml(targetRedirect)}" style="color:#00e5ff;">Hacé clic acá si no redirige automáticamente</a></p>
+  <script>window.location.replace(${JSON.stringify(targetRedirect)});</script>
+</body>
+</html>`;
+
+  return new Response(html, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=60",
+    },
+  });
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -198,6 +318,13 @@ export default {
         service: "Tienda Rustica - Portero Seguro",
         configured: Boolean(env.GITHUB_TOKEN && env.MASTER_SECRET),
       });
+    }
+
+    if (request.method === "GET" && url.pathname.startsWith("/p/")) {
+      const globalId = decodeURIComponent(url.pathname.slice(3)).trim();
+      if (globalId) {
+        return handleProductPreview(env, globalId, request.url);
+      }
     }
 
     if (request.method === "POST" && url.pathname === "/sync") {

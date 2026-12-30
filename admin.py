@@ -13,9 +13,47 @@ from flask import Flask, render_template, request, jsonify, redirect, url_for, s
 from werkzeug.utils import secure_filename
 from PIL import Image, ImageOps
 
+MAX_IMAGES_PER_PRODUCT = 3
 MAX_IMG_DIMENSION = 1200
 MAX_IMG_INPUT_BYTES = 15 * 1024 * 1024  # 15 MB entrada antes de comprimir
 WEBP_QUALITY = 82
+IMAGE_EXTENSIONS = {'.webp', '.jpg', '.jpeg', '.png', '.gif', '.bmp'}
+PROTECTED_IMAGE_FILES = {'.gitkeep', 'qr-tienda.png'}
+
+
+def cleanup_and_sync_images(productos, image_dir):
+    """Quita referencias a fotos inexistentes, limita a 3 fotos/producto y borra fotos huérfanas."""
+    changed = False
+    used = set()
+    for p in productos:
+        imgs = p.get('imagenes') or []
+        valid_imgs = []
+        for img in imgs:
+            if not img:
+                changed = True
+                continue
+            if os.path.exists(os.path.join(image_dir, img)) and img not in valid_imgs:
+                valid_imgs.append(img)
+            else:
+                changed = True
+        if len(valid_imgs) > MAX_IMAGES_PER_PRODUCT:
+            valid_imgs = valid_imgs[:MAX_IMAGES_PER_PRODUCT]
+            changed = True
+        p['imagenes'] = valid_imgs
+        used.update(valid_imgs)
+
+    if os.path.isdir(image_dir):
+        for fname in os.listdir(image_dir):
+            if fname in PROTECTED_IMAGE_FILES or fname in used:
+                continue
+            ext = os.path.splitext(fname)[1].lower()
+            if ext in IMAGE_EXTENSIONS:
+                try:
+                    os.remove(os.path.join(image_dir, fname))
+                except OSError:
+                    pass
+
+    return changed
 
 def save_image_as_webp(file_storage, dest_dir):
     """Convierte y redimensiona cualquier imagen subida a WebP optimizado."""
@@ -139,6 +177,8 @@ def normalize_base_url(url):
 @app.route('/')
 def index():
     productos = read_json()
+    if cleanup_and_sync_images(productos, IMAGE_DIR):
+        write_json(productos)
     categorias = read_categorias()
     vendedores = read_vendedores()
     gh_config = read_local_gh_config()
@@ -203,7 +243,7 @@ def add_producto():
     condicion = request.form.get('condicion', '').strip()
     detalles = request.form.get('detalles', '').strip()
     
-    files = request.files.getlist('imagenes')
+    files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
     saved_images = []
     
     for file in files:
@@ -230,6 +270,7 @@ def add_producto():
     }
     
     productos.append(nuevo_producto)
+    cleanup_and_sync_images(productos, IMAGE_DIR)
     write_json(productos)
     return redirect(url_for('index'))
 
@@ -248,6 +289,7 @@ def update_estado(prod_id):
 def delete_producto(prod_id):
     productos = read_json()
     productos = [p for p in productos if str(p.get('id')) != str(prod_id)]
+    cleanup_and_sync_images(productos, IMAGE_DIR)
     write_json(productos)
     return redirect(url_for('index'))
 
@@ -274,25 +316,25 @@ def update_producto(prod_id):
             p['condicion'] = request.form.get('condicion', '').strip()
             p['detalles'] = request.form.get('detalles', '').strip()
             
-            files = request.files.getlist('imagenes')
+            files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
             saved_images = []
             
             for file in files:
                 if file and file.filename:
-                    filename = secure_filename(file.filename)
-                    file_path = os.path.join(IMAGE_DIR, filename)
-                    file.save(file_path)
-                    saved_images.append(filename)
+                    saved_name = save_image_as_webp(file, IMAGE_DIR)
+                    if saved_name:
+                        saved_images.append(saved_name)
             
             keep_existing = request.form.get('mantener_imagenes') == 'on'
             if saved_images:
                 if keep_existing:
-                    p['imagenes'] = p.get('imagenes', []) + saved_images
+                    p['imagenes'] = (p.get('imagenes', []) + saved_images)[:MAX_IMAGES_PER_PRODUCT]
                 else:
                     p['imagenes'] = saved_images
                 
             break
             
+    cleanup_and_sync_images(productos, IMAGE_DIR)
     write_json(productos)
     return redirect(url_for('index'))
 
