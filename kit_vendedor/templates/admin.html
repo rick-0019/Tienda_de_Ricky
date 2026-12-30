@@ -339,9 +339,14 @@
     <div class="main-content">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
             <h1 style="margin: 0;">Panel de {{ vendedor_nombre }} 🛠️</h1>
-            <a href="https://wa.me/5491165827370?text={{ ('¡Hola Ricky! Soy ' ~ vendedor_nombre ~ ' (vendedor en Mi Tiendita). Te escribo por: ') | urlencode }}" target="_blank" style="display: inline-flex; align-items: center; gap: 7px; background: transparent; color: #25D366; border: 1px solid #25D366; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.88rem; white-space: nowrap;">
-                💬 Contactar a Ricky (Soporte)
-            </a>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <a href="https://rick-0019.github.io/Tienda_de_Ricky/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 7px; background: transparent; color: var(--primary-accent); border: 1px solid var(--primary-accent); padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.88rem; white-space: nowrap;">
+                    👁️ Ver tienda
+                </a>
+                <a href="https://wa.me/5491165827370?text={{ ('¡Hola Ricky! Soy ' ~ vendedor_nombre ~ ' (vendedor en Mi Tiendita). Te escribo por: ') | urlencode }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 7px; background: transparent; color: #25D366; border: 1px solid #25D366; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.88rem; white-space: nowrap;">
+                    💬 Contactar a Ricky (Soporte)
+                </a>
+            </div>
         </div>
         <button class="btn-git" id="btnGit">🚀 Publicar productos en la tienda</button>
 
