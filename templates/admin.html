@@ -952,6 +952,29 @@
     </div>
 
 
+    <!-- Modal de Vista Previa de Producto de Vendedor (sin salir del panel) -->
+    <div id="vendorPreviewModal" class="custom-modal-overlay" style="z-index: 1900;">
+        <div class="custom-modal-box" style="max-width: 780px; width: 94%; text-align: left; padding: 24px; max-height: 90vh; overflow-y: auto; position: relative;">
+            <button type="button" id="vpClose" aria-label="Cerrar" style="position: absolute; top: 14px; right: 14px; background: #2a2a2a; color: #fff; border: 1px solid #444; width: 34px; height: 34px; border-radius: 50%; padding: 0; font-size: 1.2rem; line-height: 1;">&times;</button>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; align-items: start;">
+                <div>
+                    <div id="vpMainImgWrap" style="width: 100%; height: 280px; background: #1d1d1d; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid #2a2a2a;"></div>
+                    <div id="vpThumbs" style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;"></div>
+                </div>
+                <div>
+                    <div id="vpBadges" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;"></div>
+                    <h2 id="vpTitle" style="margin: 0 0 8px 0; color: #fff; font-size: 1.35rem; padding-right: 28px;"></h2>
+                    <div id="vpPrice" style="font-size: 1.45rem; font-weight: 700; color: #b3ff00; margin-bottom: 12px;"></div>
+                    <p id="vpDesc" style="color: #ccc; font-size: 0.94rem; margin: 0 0 14px 0; white-space: pre-line;"></p>
+                    <div id="vpSpecsBox" style="display: none; background: #121212; border: 1px solid #2a2a2a; border-radius: 8px; padding: 12px; margin-bottom: 14px;">
+                        <strong style="color: var(--primary-accent); font-size: 0.85rem; text-transform: uppercase;">Detalles</strong>
+                        <ul id="vpSpecsList" style="list-style: none; padding: 0; margin: 8px 0 0 0; font-size: 0.88rem; color: #ccc;"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Custom Modal -->
     <div id="customModal" class="custom-modal-overlay">
         <div class="custom-modal-box">
@@ -1605,13 +1628,108 @@
                         return;
                     }
                     box.innerHTML = '';
+
+                    if (data.productos.length > 4) {
+                        const searchEl = document.createElement('input');
+                        searchEl.type = 'text';
+                        searchEl.placeholder = '🔍 Filtrar productos de este vendedor...';
+                        searchEl.style.marginBottom = '10px';
+                        searchEl.addEventListener('input', () => {
+                            const q = searchEl.value.trim().toLowerCase();
+                            box.querySelectorAll('.vendor-prod-row').forEach(r => {
+                                r.style.display = (r.getAttribute('data-q') || '').includes(q) ? 'flex' : 'none';
+                            });
+                        });
+                        box.appendChild(searchEl);
+                    }
+
                     data.productos.forEach(p => {
                         const row = document.createElement('div');
                         row.className = 'vendor-prod-row';
+                        row.setAttribute('data-q', `${p.titulo || ''} ${p.categoria || ''} ${p.marca || ''} ${p.escala || ''} ${p.descripcion || ''}`.toLowerCase());
+
+                        const left = document.createElement('div');
+                        left.style.display = 'flex';
+                        left.style.alignItems = 'center';
+                        left.style.gap = '12px';
+                        left.style.minWidth = '0';
+                        left.style.flex = '1 1 300px';
+
+                        if (p.thumb_url) {
+                            const img = document.createElement('img');
+                            img.src = p.thumb_url;
+                            img.alt = p.titulo;
+                            img.className = 'product-row-thumb';
+                            img.style.width = '54px';
+                            img.style.height = '54px';
+                            img.style.flexShrink = '0';
+                            left.appendChild(img);
+                        } else {
+                            const empty = document.createElement('div');
+                            empty.className = 'product-row-thumb-empty';
+                            empty.style.width = '54px';
+                            empty.style.height = '54px';
+                            empty.style.flexShrink = '0';
+                            empty.textContent = 'Sin';
+                            left.appendChild(empty);
+                        }
+
                         const info = document.createElement('div');
-                        info.innerHTML = `<strong style="color:#fff;"></strong><div style="font-size:0.8rem; color:#888;"></div>`;
-                        info.querySelector('strong').textContent = p.titulo;
-                        info.querySelector('div').textContent = `${p.categoria || 'General'} · ${p.precio || ''} · ${p.estado || 'Disponible'}`;
+                        info.style.minWidth = '0';
+
+                        const titleEl = document.createElement('strong');
+                        titleEl.style.color = '#fff';
+                        titleEl.style.display = 'block';
+                        titleEl.textContent = p.titulo;
+
+                        const metaParts = [p.categoria || 'General'];
+                        if (p.subcategoria) metaParts.push(p.subcategoria);
+                        if (p.marca) metaParts.push(p.marca);
+                        if (p.escala) metaParts.push(p.escala);
+                        if (p.condicion) metaParts.push(p.condicion);
+                        if (p.precio) metaParts.push(p.precio);
+                        metaParts.push(p.estado || 'Disponible');
+
+                        const metaEl = document.createElement('div');
+                        metaEl.style.fontSize = '0.8rem';
+                        metaEl.style.color = '#9adcf0';
+                        metaEl.style.marginTop = '2px';
+                        metaEl.textContent = metaParts.join(' · ');
+
+                        info.appendChild(titleEl);
+                        info.appendChild(metaEl);
+
+                        if (p.descripcion) {
+                            const descEl = document.createElement('div');
+                            descEl.style.fontSize = '0.8rem';
+                            descEl.style.color = '#888';
+                            descEl.style.marginTop = '2px';
+                            descEl.style.whiteSpace = 'nowrap';
+                            descEl.style.overflow = 'hidden';
+                            descEl.style.textOverflow = 'ellipsis';
+                            descEl.style.maxWidth = '520px';
+                            descEl.title = p.descripcion;
+                            descEl.textContent = p.descripcion;
+                            info.appendChild(descEl);
+                        }
+
+                        left.appendChild(info);
+
+                        const actionsDiv = document.createElement('div');
+                        actionsDiv.style.display = 'flex';
+                        actionsDiv.style.gap = '6px';
+                        actionsDiv.style.flexWrap = 'wrap';
+                        actionsDiv.style.alignItems = 'center';
+
+                        const linkBtn = document.createElement('button');
+                        linkBtn.type = 'button';
+                        linkBtn.className = 'btn-star';
+                        linkBtn.style.borderColor = 'var(--primary-accent)';
+                        linkBtn.style.color = 'var(--primary-accent)';
+                        linkBtn.textContent = '🔎 Ver';
+                        linkBtn.title = 'Ver la publicación completa aquí mismo sin salir de la lista';
+                        linkBtn.addEventListener('click', () => openVendorPreviewModal(p));
+
                         const starBtn = document.createElement('button');
                         starBtn.type = 'button';
                         starBtn.className = 'btn-star' + (p.destacado ? ' is-featured' : '');
@@ -1619,8 +1737,33 @@
                         starBtn.setAttribute('data-id', p.id);
                         starBtn.textContent = p.destacado ? '★ Destacado' : '☆ Destacar';
                         starBtn.addEventListener('click', () => toggleDestacadoBtn(starBtn));
-                        row.appendChild(info);
-                        row.appendChild(starBtn);
+
+                        const hideBtn = document.createElement('button');
+                        hideBtn.type = 'button';
+                        hideBtn.className = 'btn-star';
+                        hideBtn.style.borderColor = p.oculto ? '#ff5252' : '#444';
+                        hideBtn.style.color = p.oculto ? '#ff6b6b' : '#aaa';
+                        hideBtn.textContent = p.oculto ? '🚫 Oculto' : '👁️ Ocultar';
+                        hideBtn.title = 'Ocultar esta publicación puntual de la tienda';
+                        hideBtn.addEventListener('click', async () => {
+                            const r = await fetch(`/api/vendedores/${encodeURIComponent(vid)}/ocultar`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ prod_id: p.id })
+                            });
+                            const d = await r.json();
+                            if (r.ok) {
+                                hideBtn.textContent = d.oculto ? '🚫 Oculto' : '👁️ Ocultar';
+                                hideBtn.style.borderColor = d.oculto ? '#ff5252' : '#444';
+                                hideBtn.style.color = d.oculto ? '#ff6b6b' : '#aaa';
+                            }
+                        });
+
+                        actionsDiv.appendChild(linkBtn);
+                        actionsDiv.appendChild(starBtn);
+                        actionsDiv.appendChild(hideBtn);
+                        row.appendChild(left);
+                        row.appendChild(actionsDiv);
                         box.appendChild(row);
                     });
                 } catch (e) {
@@ -1628,6 +1771,116 @@
                 }
             });
         });
+
+        // --- MODAL DE VISTA PREVIA DE PRODUCTO DE VENDEDOR (EN EL LUGAR) ---
+        const vpModal = document.getElementById('vendorPreviewModal');
+        const vpClose = document.getElementById('vpClose');
+        function closeVendorPreviewModal() {
+            if (vpModal) vpModal.classList.remove('active');
+        }
+        if (vpClose) vpClose.addEventListener('click', closeVendorPreviewModal);
+        if (vpModal) {
+            vpModal.addEventListener('click', (e) => {
+                if (e.target === vpModal) closeVendorPreviewModal();
+            });
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && vpModal && vpModal.classList.contains('active')) {
+                closeVendorPreviewModal();
+            }
+        });
+
+        function openVendorPreviewModal(p) {
+            if (!vpModal) return;
+            const mainWrap = document.getElementById('vpMainImgWrap');
+            const thumbsEl = document.getElementById('vpThumbs');
+            const badgesEl = document.getElementById('vpBadges');
+            const titleEl = document.getElementById('vpTitle');
+            const priceEl = document.getElementById('vpPrice');
+            const descEl = document.getElementById('vpDesc');
+            const specsBox = document.getElementById('vpSpecsBox');
+            const specsList = document.getElementById('vpSpecsList');
+
+            const imgs = Array.isArray(p.imagenes_urls) ? p.imagenes_urls : (p.thumb_url ? [p.thumb_url] : []);
+            mainWrap.innerHTML = '';
+            thumbsEl.innerHTML = '';
+
+            if (imgs.length > 0) {
+                const mainImg = document.createElement('img');
+                mainImg.src = imgs[0];
+                mainImg.alt = p.titulo || '';
+                mainImg.style.width = '100%';
+                mainImg.style.height = '100%';
+                mainImg.style.objectFit = 'contain';
+                mainWrap.appendChild(mainImg);
+
+                if (imgs.length > 1) {
+                    imgs.forEach((src, i) => {
+                        const t = document.createElement('img');
+                        t.src = src;
+                        t.style.width = '56px';
+                        t.style.height = '56px';
+                        t.style.objectFit = 'cover';
+                        t.style.borderRadius = '6px';
+                        t.style.cursor = 'pointer';
+                        t.style.border = i === 0 ? '2px solid var(--primary-accent)' : '1px solid #333';
+                        t.addEventListener('click', () => {
+                            mainImg.src = src;
+                            thumbsEl.querySelectorAll('img').forEach((el, idx) => {
+                                el.style.border = idx === i ? '2px solid var(--primary-accent)' : '1px solid #333';
+                            });
+                        });
+                        thumbsEl.appendChild(t);
+                    });
+                }
+            } else {
+                mainWrap.innerHTML = '<span style="color:#666;">Sin imágenes</span>';
+            }
+
+            badgesEl.innerHTML = '';
+            const addPill = (txt, bg, color) => {
+                const sp = document.createElement('span');
+                sp.textContent = txt;
+                sp.style.cssText = `padding: 3px 10px; border-radius: 16px; font-size: 0.76rem; font-weight: 700; background: ${bg}; color: ${color};`;
+                badgesEl.appendChild(sp);
+            };
+            if (p.categoria) addPill(p.categoria, '#262626', '#fff');
+            if (p.vendedor_nombre) addPill('👤 ' + p.vendedor_nombre, '#222', '#ccc');
+            if (p.condicion) addPill(p.condicion, 'rgba(0,229,255,0.15)', 'var(--primary-accent)');
+            if (p.estado && p.estado !== 'Disponible') addPill(p.estado, 'rgba(255,193,7,0.2)', '#ffc107');
+
+            titleEl.textContent = p.titulo || '';
+            priceEl.textContent = p.precio || 'Consultar';
+            descEl.textContent = p.descripcion || '';
+
+            specsList.innerHTML = '';
+            const specs = [];
+            if (p.subcategoria) specs.push(['Subcategoría', p.subcategoria]);
+            if (p.marca) specs.push(['Marca', p.marca]);
+            if (p.escala) specs.push(['Escala', p.escala]);
+            if (p.detalles) {
+                p.detalles.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
+                    const sep = line.indexOf(':');
+                    if (sep > 0 && sep < 40) specs.push([line.slice(0, sep).trim(), line.slice(sep + 1).trim()]);
+                    else specs.push(['•', line]);
+                });
+            }
+            if (specs.length > 0) {
+                specs.forEach(([k, v]) => {
+                    const li = document.createElement('li');
+                    li.style.cssText = 'display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #222;';
+                    const sk = document.createElement('span'); sk.style.color = '#888'; sk.textContent = k;
+                    const sv = document.createElement('span'); sv.style.color = '#fff'; sv.textContent = v;
+                    li.appendChild(sk); li.appendChild(sv);
+                    specsList.appendChild(li);
+                });
+                specsBox.style.display = 'block';
+            } else {
+                specsBox.style.display = 'none';
+            }
+
+            vpModal.classList.add('active');
+        }
 
         // --- LOGICA DE LIGHTBOX EN ADMIN ---
         const lightbox = document.getElementById('lightbox');

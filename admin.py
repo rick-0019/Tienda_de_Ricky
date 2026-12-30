@@ -606,7 +606,8 @@ def add_vendedor():
         "activo": True,
         "esPrincipal": False,
         "key_version": 1,
-        "destacados": []
+        "destacados": [],
+        "ocultos": []
     }
     vendedores.append(nuevo)
     write_vendedores(vendedores)
@@ -714,6 +715,28 @@ def toggle_destacado(vid):
             return jsonify({"status": "ok", "destacado": is_featured})
     return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
 
+@app.route('/api/vendedores/<vid>/ocultar', methods=['POST'])
+def toggle_oculto_vendedor(vid):
+    data = request.get_json(silent=True) or {}
+    prod_id = str(data.get('prod_id', '')).strip()
+    if not prod_id:
+        return jsonify({"status": "error", "message": "Falta el ID del producto."}), 400
+
+    vendedores = read_vendedores()
+    for v in vendedores:
+        if v.get('id') == vid:
+            ocultos = [str(x) for x in v.get('ocultos', [])]
+            if prod_id in ocultos:
+                ocultos.remove(prod_id)
+                is_hidden = False
+            else:
+                ocultos.append(prod_id)
+                is_hidden = True
+            v['ocultos'] = ocultos
+            write_vendedores(vendedores)
+            return jsonify({"status": "ok", "oculto": is_hidden})
+    return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
+
 @app.route('/api/vendedores/<vid>/productos', methods=['GET'])
 def get_vendedor_productos(vid):
     vendedores = read_vendedores()
@@ -722,6 +745,7 @@ def get_vendedor_productos(vid):
         return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
 
     destacados = set(str(x) for x in vendor.get('destacados', []))
+    ocultos = set(str(x) for x in vendor.get('ocultos', []))
     base_url = normalize_base_url(vendor.get('baseUrl', './'))
 
     try:
@@ -733,15 +757,40 @@ def get_vendedor_productos(vid):
             with urllib.request.urlopen(req, timeout=8) as resp:
                 prods = json.loads(resp.read().decode('utf-8'))
         result = []
+        is_principal = bool(vendor.get('esPrincipal'))
         for p in reversed(prods or []):
             pid = str(p.get('id', ''))
+            imgs = p.get('imagenes') or []
+            img_urls = []
+            for im_name in imgs:
+                if not im_name:
+                    continue
+                if im_name.startswith(('http://', 'https://')):
+                    img_urls.append(im_name)
+                elif base_url == './':
+                    img_urls.append(f"/imagenes/{im_name}")
+                else:
+                    img_urls.append(f"{base_url}imagenes/{im_name}")
+            thumb_url = img_urls[0] if img_urls else ''
+            global_id = pid if is_principal else f"{vid}-{pid}"
             result.append({
                 "id": pid,
+                "global_id": global_id,
+                "vendedor_nombre": vendor.get('nombre', vid),
                 "titulo": p.get('titulo', 'Sin título'),
                 "categoria": p.get('categoria', ''),
+                "subcategoria": p.get('subcategoria', ''),
+                "marca": p.get('marca', ''),
+                "escala": p.get('escala', ''),
+                "condicion": p.get('condicion', ''),
+                "descripcion": p.get('descripcion', ''),
+                "detalles": p.get('detalles', ''),
                 "precio": p.get('precio', ''),
                 "estado": p.get('estado', 'Disponible'),
-                "destacado": pid in destacados
+                "thumb_url": thumb_url,
+                "imagenes_urls": img_urls,
+                "destacado": pid in destacados,
+                "oculto": pid in ocultos
             })
         return jsonify({"status": "ok", "productos": result})
     except Exception as e:
