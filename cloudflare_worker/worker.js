@@ -1,0 +1,302 @@
+/**
+ * Portero Seguro (Cloudflare Worker) para Tienda de Ricky
+ * -------------------------------------------------------
+ * Este Worker recibe las publicaciones de los Kits de Vendedores,
+ * verifica su clave personal (HMAC) y que estén activos en vendedores.json,
+ * valida límites de seguridad y escribe ÚNICAMENTE en su propia carpeta
+ * dentro del repo auxiliar `vendedores-tienda`.
+ *
+ * Variables de entorno / Secretos en Cloudflare:
+ * - GITHUB_TOKEN   (Secret): Fine-grained token solo para `vendedores-tienda` (Contents: Read & Write)
+ * - MASTER_SECRET  (Secret): Clave maestra idéntica a la guardada en tu panel admin local
+ * - GITHUB_OWNER   (Texto, opcional): "rick-0019"
+ * - VENDORS_REPO   (Texto, opcional): "vendedores-tienda"
+ * - STORE_REPO     (Texto, opcional): "Tienda_de_Ricky"
+ * - GITHUB_BRANCH  (Texto, opcional): "main"
+ */
+
+const MAX_PRODUCTS = 50;
+const MAX_IMAGES_PER_PRODUCT = 3;
+const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024; // 1.5 MB máx por imagen optimizada
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, X-Vendor-Id, X-Vendor-Key",
+    },
+  });
+}
+
+async function computeExpectedKey(masterSecret, vendorId, keyVersion = 1) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(masterSecret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(`${vendorId}:${keyVersion}`));
+  const hex = Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return `vdr_${keyVersion}_${hex.slice(0, 32)}`;
+}
+
+function timingSafeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function isSafeVendorId(vid) {
+  return typeof vid === "string" && /^[a-z0-9][a-z0-9-]{0,40}$/.test(vid);
+}
+
+function isSafeImageFilename(name) {
+  return (
+    typeof name === "string" &&
+    /^[a-zA-Z0-9._-]{1,120}\.(webp|jpg|jpeg|png)$/i.test(name) &&
+    !name.includes("..")
+  );
+}
+
+async function fetchActiveVendor(env, vendorId) {
+  const owner = (env.GITHUB_OWNER || "rick-0019").trim();
+  const storeRepo = (env.STORE_REPO || "Tienda_de_Ricky").trim();
+  const branch = (env.GITHUB_BRANCH || "main").trim();
+  const url = `https://raw.githubusercontent.com/${owner}/${storeRepo}/${branch}/vendedores.json?t=${Date.now()}`;
+
+  const res = await fetch(url, {
+    headers: { "User-Agent": "TiendaRusticaPortero/1.0" },
+    cf: { cacheTtl: 0 },
+  });
+  if (!res.ok) {
+    throw new Error(`No se pudo consultar vendedores.json (HTTP ${res.status})`);
+  }
+  const list = await res.json();
+  if (!Array.isArray(list)) return null;
+  return list.find((v) => v && v.id === vendorId) || null;
+}
+
+async function verifyVendorAuth(request, env) {
+  if (!env.MASTER_SECRET || !env.GITHUB_TOKEN) {
+    return { error: "El servidor no tiene configurados MASTER_SECRET o GITHUB_TOKEN.", status: 500 };
+  }
+
+  const vendorId = (request.headers.get("X-Vendor-Id") || "").trim().toLowerCase();
+  const vendorKey = (request.headers.get("X-Vendor-Key") || "").trim();
+
+  if (!isSafeVendorId(vendorId) || !vendorKey) {
+    return { error: "Credenciales de vendedor inválidas.", status: 401 };
+  }
+
+  const vendor = await fetchActiveVendor(env, vendorId);
+  if (!vendor || vendor.esPrincipal) {
+    return { error: "Vendedor no registrado en la tienda.", status: 403 };
+  }
+  if (vendor.activo === false) {
+    return { error: "Tu cuenta de vendedor está pausada. Consultá con el administrador.", status: 403 };
+  }
+
+  const keyVersion = Number(vendor.key_version || 1);
+  const expectedKey = await computeExpectedKey(env.MASTER_SECRET, vendorId, keyVersion);
+  if (!timingSafeEqual(vendorKey, expectedKey)) {
+    return { error: "Clave de vendedor incorrecta o revocada. Consultá con el administrador.", status: 403 };
+  }
+
+  return { vendorId, vendor };
+}
+
+async function githubRequest(env, method, path, payload = null, query = "") {
+  const owner = (env.GITHUB_OWNER || "rick-0019").trim();
+  const repo = (env.VENDORS_REPO || "vendedores-tienda").trim();
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  const url = `https://api.github.com/repos/${owner}/${repo}/contents/${encodedPath}${query}`;
+
+  const headers = {
+    Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "TiendaRusticaPortero/1.0",
+  };
+  const init = { method, headers };
+  if (payload !== null) {
+    headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(payload);
+  }
+  return fetch(url, init);
+}
+
+async function githubGetMeta(env, path) {
+  const branch = (env.GITHUB_BRANCH || "main").trim();
+  const res = await githubRequest(env, "GET", path, null, `?ref=${encodeURIComponent(branch)}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`GitHub GET error ${res.status}`);
+  return res.json();
+}
+
+async function githubPutBase64(env, path, contentBase64, commitMsg, skipSameSizeBytes = null) {
+  const branch = (env.GITHUB_BRANCH || "main").trim();
+  const existing = await githubGetMeta(env, path);
+  if (skipSameSizeBytes !== null && existing && existing.size === skipSameSizeBytes) {
+    return false;
+  }
+  const payload = {
+    message: commitMsg,
+    content: contentBase64,
+    branch,
+  };
+  if (existing && existing.sha) {
+    payload.sha = existing.sha;
+  }
+  const res = await githubRequest(env, "PUT", path, payload);
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`GitHub PUT error ${res.status}: ${errText.slice(0, 160)}`);
+  }
+  return true;
+}
+
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function base64ToUtf8(b64) {
+  const clean = b64.replace(/\s/g, "");
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return jsonResponse({ ok: true });
+    }
+
+    const url = new URL(request.url);
+
+    if (request.method === "GET" && url.pathname === "/") {
+      return jsonResponse({
+        status: "ok",
+        service: "Tienda Rustica - Portero Seguro",
+        configured: Boolean(env.GITHUB_TOKEN && env.MASTER_SECRET),
+      });
+    }
+
+    if (request.method === "POST" && url.pathname === "/sync") {
+      try {
+        const auth = await verifyVendorAuth(request, env);
+        if (auth.error) return jsonResponse({ message: auth.error }, auth.status);
+
+        const { vendorId } = auth;
+        const meta = await githubGetMeta(env, `${vendorId}/productos.json`);
+        if (!meta || !meta.content) {
+          return jsonResponse({ productos: [], imageBaseUrl: "" });
+        }
+        const productos = JSON.parse(base64ToUtf8(meta.content));
+        const owner = (env.GITHUB_OWNER || "rick-0019").trim();
+        const repo = (env.VENDORS_REPO || "vendedores-tienda").trim();
+        const branch = (env.GITHUB_BRANCH || "main").trim();
+        const imageBaseUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${vendorId}/imagenes/`;
+
+        return jsonResponse({ productos: Array.isArray(productos) ? productos : [], imageBaseUrl });
+      } catch (e) {
+        return jsonResponse({ message: `Error al sincronizar: ${e.message}` }, 500);
+      }
+    }
+
+    if (request.method === "POST" && url.pathname === "/publish") {
+      try {
+        const auth = await verifyVendorAuth(request, env);
+        if (auth.error) return jsonResponse({ message: auth.error }, auth.status);
+
+        const { vendorId, vendor } = auth;
+        const body = await request.json();
+        const productos = body.productos;
+        const imagenes = Array.isArray(body.imagenes) ? body.imagenes : [];
+
+        if (!Array.isArray(productos)) {
+          return jsonResponse({ message: "Formato de productos inválido." }, 400);
+        }
+        if (productos.length > MAX_PRODUCTS) {
+          return jsonResponse({ message: `Límite excedido: máximo ${MAX_PRODUCTS} productos.` }, 400);
+        }
+
+        const allowedImages = new Set();
+        for (const p of productos) {
+          const imgs = Array.isArray(p.imagenes) ? p.imagenes : [];
+          if (imgs.length > MAX_IMAGES_PER_PRODUCT) {
+            return jsonResponse(
+              { message: `Cada producto puede tener como máximo ${MAX_IMAGES_PER_PRODUCT} fotos.` },
+              400
+            );
+          }
+          for (const img of imgs) {
+            if (!isSafeImageFilename(img)) {
+              return jsonResponse({ message: `Nombre de imagen no permitido: ${img}` }, 400);
+            }
+            allowedImages.add(img);
+          }
+        }
+
+        // Subir solo imágenes permitidas y válidas dentro de {vendorId}/imagenes/
+        let uploadedImgs = 0;
+        for (const item of imagenes) {
+          const fname = item && item.filename;
+          const b64 = item && item.content_base64;
+          if (!fname || !b64 || !allowedImages.has(fname) || !isSafeImageFilename(fname)) {
+            continue;
+          }
+          const padding = b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0;
+          const exactBytes = Math.floor((b64.length * 3) / 4) - padding;
+          if (exactBytes > MAX_IMAGE_BYTES) {
+            return jsonResponse({ message: `La imagen ${fname} supera el tamaño máximo permitido.` }, 400);
+          }
+          const wasUploaded = await githubPutBase64(
+            env,
+            `${vendorId}/imagenes/${fname}`,
+            b64,
+            `Imagen ${fname} (${vendor.nombre})`,
+            exactBytes
+          );
+          if (wasUploaded) uploadedImgs += 1;
+        }
+
+        // Subir {vendorId}/productos.json
+        const jsonStr = JSON.stringify(productos, null, 2);
+        await githubPutBase64(
+          env,
+          `${vendorId}/productos.json`,
+          utf8ToBase64(jsonStr),
+          `Actualizar catalogo de ${vendor.nombre}`
+        );
+
+        return jsonResponse({
+          status: "ok",
+          uploaded_imgs: uploadedImgs,
+        });
+      } catch (e) {
+        return jsonResponse({ message: `Error al publicar: ${e.message}` }, 500);
+      }
+    }
+
+    return jsonResponse({ message: "Ruta no encontrada." }, 404);
+  },
+};

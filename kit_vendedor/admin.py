@@ -1,4 +1,5 @@
 import os
+import io
 import json
 import time
 import base64
@@ -9,6 +10,7 @@ import urllib.parse
 import urllib.error
 from flask import Flask, render_template, request, jsonify, redirect, url_for, send_from_directory
 from werkzeug.utils import secure_filename
+from PIL import Image, ImageOps
 
 app = Flask(__name__)
 
@@ -20,9 +22,41 @@ PUBLISH_STATE_FILE = os.path.join(BASE_DIR, '.last_publish.json')
 IMAGE_DIR = os.path.join(BASE_DIR, 'imagenes')
 
 PUBLISH_COOLDOWN_SECONDS = 60
+MAX_PRODUCTS_PER_VENDOR = 50
+MAX_IMAGES_PER_PRODUCT = 3
+MAX_IMG_DIMENSION = 1200
+MAX_IMG_INPUT_BYTES = 15 * 1024 * 1024  # 15 MB entrada antes de comprimir
+WEBP_QUALITY = 82
 PUBLISH_LOCK = threading.Lock()
 
 os.makedirs(IMAGE_DIR, exist_ok=True)
+
+
+def save_image_as_webp(file_storage, dest_dir):
+    """Convierte y redimensiona cualquier imagen subida a WebP optimizado."""
+    raw = file_storage.read()
+    if not raw or len(raw) > MAX_IMG_INPUT_BYTES:
+        return None
+    try:
+        img = Image.open(io.BytesIO(raw))
+        img = ImageOps.exif_transpose(img)
+        if img.mode in ('RGBA', 'LA') or (img.mode == 'P' and 'transparency' in img.info):
+            img = img.convert('RGBA')
+        else:
+            img = img.convert('RGB')
+        img.thumbnail((MAX_IMG_DIMENSION, MAX_IMG_DIMENSION), Image.Resampling.LANCZOS)
+
+        stem = os.path.splitext(secure_filename(file_storage.filename))[0] or f"img_{int(time.time())}"
+        out_name = f"{stem}.webp"
+        out_path = os.path.join(dest_dir, out_name)
+        if os.path.exists(out_path):
+            out_name = f"{stem}_{int(time.time())}.webp"
+            out_path = os.path.join(dest_dir, out_name)
+
+        img.save(out_path, format='WEBP', quality=WEBP_QUALITY, method=6)
+        return out_name
+    except Exception:
+        return None
 
 
 def read_publish_state():
@@ -132,20 +166,69 @@ def github_put_file(owner, repo, branch, remote_path, raw_bytes, commit_msg, tok
     return True
 
 
+def worker_api_request(worker_url, path, vendor_id, vendor_key, payload=None, timeout=30):
+    url = f"{worker_url.rstrip('/')}{path}"
+    headers = {
+        "X-Vendor-Id": vendor_id,
+        "X-Vendor-Key": vendor_key,
+        "User-Agent": "TiendaRusticaKitVendedor/1.1",
+        "Content-Type": "application/json",
+    }
+    data = json.dumps(payload if payload is not None else {}).encode('utf-8')
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode('utf-8'))
+
+
 def sync_from_github_if_needed(force=False):
-    """Si el catálogo local está vacío (o force=True), baja productos.json y fotos desde GitHub."""
+    """Si el catálogo local está vacío (o force=True), baja productos.json y fotos desde el Portero."""
     cfg = read_config()
+    worker_url = (cfg.get('worker_url') or '').strip()
+    vendor_id = (cfg.get('vendedor_id') or '').strip()
+    vendor_key = (cfg.get('vendor_key') or '').strip()
+
+    local_prods = read_json()
+    if local_prods and not force:
+        return False
+
+    # Modo seguro: Cloudflare Worker
+    if worker_url and vendor_id and vendor_key:
+        try:
+            data = worker_api_request(worker_url, '/sync', vendor_id, vendor_key, {}, timeout=15)
+            remote_prods = data.get('productos') or []
+            img_base = (data.get('imageBaseUrl') or '').rstrip('/')
+            if not isinstance(remote_prods, list) or len(remote_prods) == 0:
+                return False
+
+            if img_base:
+                for p in remote_prods:
+                    for img in (p.get('imagenes') or []):
+                        if not img:
+                            continue
+                        local_img = os.path.join(IMAGE_DIR, img)
+                        if not os.path.exists(local_img):
+                            try:
+                                img_url = f"{img_base}/{urllib.parse.quote(img)}"
+                                req = urllib.request.Request(img_url, headers={"User-Agent": "TiendaRusticaKitVendedor/1.1"})
+                                with urllib.request.urlopen(req, timeout=15) as r:
+                                    with open(local_img, 'wb') as out:
+                                        out.write(r.read())
+                            except Exception:
+                                pass
+
+            write_json(remote_prods)
+            write_publish_state(0, compute_catalog_hash(remote_prods))
+            return True
+        except Exception:
+            return False
+
+    # Fallback legado (solo para kits viejos con github_token)
     owner = (cfg.get('github_owner') or '').strip()
     repo = (cfg.get('github_repo') or '').strip()
     branch = (cfg.get('github_branch') or 'main').strip()
     carpeta = (cfg.get('carpeta') or '').strip().strip('/')
     token = (cfg.get('github_token') or '').strip()
-
     if not owner or not repo or not token:
-        return False
-
-    local_prods = read_json()
-    if local_prods and not force:
         return False
 
     prefix = f"{carpeta}/" if carpeta else ""
@@ -158,7 +241,6 @@ def sync_from_github_if_needed(force=False):
         if not isinstance(remote_prods, list) or len(remote_prods) == 0:
             return False
 
-        # Bajar imágenes que falten en local
         for p in remote_prods:
             for img in (p.get('imagenes') or []):
                 if not img:
@@ -220,6 +302,10 @@ def add_categoria():
 
 @app.route('/api/productos', methods=['POST'])
 def add_producto():
+    productos = read_json()
+    if len(productos) >= MAX_PRODUCTS_PER_VENDOR:
+        return redirect(url_for('index', msg=f'Alcanzaste el límite máximo de {MAX_PRODUCTS_PER_VENDOR} productos.'))
+
     titulo = request.form.get('titulo', '').strip()
     categoria = request.form.get('categoria', '').strip().title()
     precio = request.form.get('precio', '').strip()
@@ -228,17 +314,15 @@ def add_producto():
     condicion = request.form.get('condicion', '').strip()
     detalles = request.form.get('detalles', '').strip()
 
-    files = request.files.getlist('imagenes')
+    files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
     saved_images = []
 
     for file in files:
         if file and file.filename:
-            filename = secure_filename(file.filename)
-            file_path = os.path.join(IMAGE_DIR, filename)
-            file.save(file_path)
-            saved_images.append(filename)
+            saved_name = save_image_as_webp(file, IMAGE_DIR)
+            if saved_name:
+                saved_images.append(saved_name)
 
-    productos = read_json()
     now_ts = int(time.time())
     new_id = str(now_ts)
 
@@ -304,20 +388,19 @@ def update_producto(prod_id):
             p['condicion'] = request.form.get('condicion', '').strip()
             p['detalles'] = request.form.get('detalles', '').strip()
 
-            files = request.files.getlist('imagenes')
+            files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
             saved_images = []
 
             for file in files:
                 if file and file.filename:
-                    filename = secure_filename(file.filename)
-                    file_path = os.path.join(IMAGE_DIR, filename)
-                    file.save(file_path)
-                    saved_images.append(filename)
+                    saved_name = save_image_as_webp(file, IMAGE_DIR)
+                    if saved_name:
+                        saved_images.append(saved_name)
 
             keep_existing = request.form.get('mantener_imagenes') == 'on'
             if saved_images:
                 if keep_existing:
-                    p['imagenes'] = p.get('imagenes', []) + saved_images
+                    p['imagenes'] = (p.get('imagenes', []) + saved_images)[:MAX_IMAGES_PER_PRODUCT]
                 else:
                     p['imagenes'] = saved_images
             break
@@ -335,6 +418,10 @@ def publicar():
 
     try:
         cfg = read_config()
+        worker_url = (cfg.get('worker_url') or '').strip()
+        vendor_id = (cfg.get('vendedor_id') or '').strip()
+        vendor_key = (cfg.get('vendor_key') or '').strip()
+
         owner = (cfg.get('github_owner') or '').strip()
         repo = (cfg.get('github_repo') or '').strip()
         branch = (cfg.get('github_branch') or 'main').strip()
@@ -342,16 +429,19 @@ def publicar():
         token = (cfg.get('github_token') or '').strip()
         nombre = cfg.get('nombre', 'Vendedor')
 
-        if not owner or not repo or not token:
+        use_worker = bool(worker_url and vendor_id and vendor_key)
+        use_legacy_gh = bool(owner and repo and token)
+
+        if not use_worker and not use_legacy_gh:
             return jsonify({
-                "message": "Falta el archivo config_vendedor.json con los datos de publicación. Pedile a Ricky que te reenvíe el Kit."
+                "message": "Falta configurar config_vendedor.json. Pedile al administrador un Kit actualizado."
             }), 400
 
         productos = read_json()
         current_hash = compute_catalog_hash(productos)
         pub_state = read_publish_state()
 
-        # 1. Evitar commits vacíos si no cambió nada desde la última publicación
+        # 1. Evitar publicaciones vacías si no cambió nada
         if pub_state.get('last_hash') == current_hash:
             return jsonify({
                 "message": "✅ Ya está todo publicado. No hay cambios nuevos para subir.",
@@ -368,35 +458,56 @@ def publicar():
                 "retry_after": wait_sec
             }), 429
 
-        prefix = f"{carpeta}/" if carpeta else ""
-
-        # 3. Subir imágenes nuevas referenciadas en productos.json
-        uploaded_imgs = 0
         referenced_imgs = []
         for p in productos:
             for img in (p.get('imagenes') or []):
                 if img and img not in referenced_imgs:
                     referenced_imgs.append(img)
 
-        for img in referenced_imgs:
-            local_path = os.path.join(IMAGE_DIR, img)
-            if os.path.exists(local_path):
-                with open(local_path, 'rb') as fh:
-                    raw = fh.read()
-                remote_img_path = f"{prefix}imagenes/{img}"
-                was_uploaded = github_put_file(
-                    owner, repo, branch, remote_img_path, raw,
-                    f"Imagen {img} ({nombre})", token, skip_if_same_size=True
-                )
-                if was_uploaded:
-                    uploaded_imgs += 1
+        if use_worker:
+            # --- MODO SEGURO: PUBLICAR A TRAVÉS DEL PORTERO DE CLOUDFLARE ---
+            imagenes_payload = []
+            for img in referenced_imgs:
+                local_path = os.path.join(IMAGE_DIR, img)
+                if os.path.exists(local_path):
+                    with open(local_path, 'rb') as fh:
+                        raw = fh.read()
+                    imagenes_payload.append({
+                        "filename": img,
+                        "content_base64": base64.b64encode(raw).decode('ascii'),
+                    })
 
-        # 4. Subir productos.json
-        json_bytes = json.dumps(productos, ensure_ascii=False, indent=2).encode('utf-8')
-        github_put_file(
-            owner, repo, branch, f"{prefix}productos.json", json_bytes,
-            f"Actualizar catalogo de {nombre}", token, skip_if_same_size=False
-        )
+            result = worker_api_request(
+                worker_url,
+                '/publish',
+                vendor_id,
+                vendor_key,
+                {"productos": productos, "imagenes": imagenes_payload},
+                timeout=45,
+            )
+            uploaded_imgs = int(result.get('uploaded_imgs', 0))
+        else:
+            # --- MODO LEGADO DIRECTO ---
+            prefix = f"{carpeta}/" if carpeta else ""
+            uploaded_imgs = 0
+            for img in referenced_imgs:
+                local_path = os.path.join(IMAGE_DIR, img)
+                if os.path.exists(local_path):
+                    with open(local_path, 'rb') as fh:
+                        raw = fh.read()
+                    remote_img_path = f"{prefix}imagenes/{img}"
+                    was_uploaded = github_put_file(
+                        owner, repo, branch, remote_img_path, raw,
+                        f"Imagen {img} ({nombre})", token, skip_if_same_size=True
+                    )
+                    if was_uploaded:
+                        uploaded_imgs += 1
+
+            json_bytes = json.dumps(productos, ensure_ascii=False, indent=2).encode('utf-8')
+            github_put_file(
+                owner, repo, branch, f"{prefix}productos.json", json_bytes,
+                f"Actualizar catalogo de {nombre}", token, skip_if_same_size=False
+            )
 
         write_publish_state(time.time(), current_hash)
 
@@ -406,9 +517,17 @@ def publicar():
             "cooldown": PUBLISH_COOLDOWN_SECONDS
         })
     except urllib.error.HTTPError as e:
+        err_msg = None
+        try:
+            err_body = json.loads(e.read().decode('utf-8'))
+            err_msg = err_body.get('message')
+        except Exception:
+            pass
+        if err_msg:
+            return jsonify({"message": err_msg}), e.code
         if e.code in (401, 403):
-            return jsonify({"message": "Tu acceso fue desactivado o el token expiró. Consultá con Ricky."}), 403
-        return jsonify({"message": f"Error al publicar en GitHub (HTTP {e.code})."}), 500
+            return jsonify({"message": "Tu acceso fue pausado o revocado. Consultá con el administrador."}), 403
+        return jsonify({"message": f"Error al publicar (HTTP {e.code})."}), 500
     except Exception as e:
         return jsonify({"message": f"Error de conexión al publicar: {e}"}), 500
     finally:

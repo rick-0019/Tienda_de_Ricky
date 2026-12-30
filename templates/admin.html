@@ -647,15 +647,15 @@
     <div id="tab-vendedores" class="tab-panel">
         <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <h2 style="margin: 0;">⚙️ Configuración del Repo de Vendedores</h2>
-                {% if gh_config.github_token %}
-                <span class="vendor-badge active">✓ Token guardado localmente</span>
+                <h2 style="margin: 0;">🔒 Configuración del Portero Seguro (Cloudflare)</h2>
+                {% if gh_config.worker_url and gh_config.master_secret %}
+                <span class="vendor-badge active">✓ Portero seguro listo</span>
                 {% else %}
-                <span class="vendor-badge paused">Falta configurar token</span>
+                <span class="vendor-badge paused">Falta configurar Worker y Clave Maestra</span>
                 {% endif %}
             </div>
             <p style="color: #999; font-size: 0.88rem; margin: 8px 0 14px 0;">
-                Se configura <strong>una sola vez</strong>. Estos datos se guardan solo en tu PC (<code>.gitignore</code> evita que el token se suba a tu repo público) y se usan para generar los Kits <code>.zip</code> listos para tus amigos.
+                Se configura <strong>una sola vez</strong>. Tu token de GitHub vive <strong>solo en Cloudflare</strong>; los Kits que descargás acá llevan únicamente una clave única por vendedor (nunca tu token).
             </p>
             <form id="formGhConfig">
                 <div class="form-row">
@@ -664,20 +664,23 @@
                         <input type="text" id="ghOwner" value="{{ gh_config.github_owner }}" placeholder="Ej: rick-0019" required>
                     </div>
                     <div class="form-group">
-                        <label>Nombre del repo para vendedores:</label>
+                        <label>Repo auxiliar de vendedores:</label>
                         <input type="text" id="ghRepo" value="{{ gh_config.github_repo }}" placeholder="Ej: vendedores-tienda" required>
                     </div>
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Rama (branch):</label>
-                        <input type="text" id="ghBranch" value="{{ gh_config.github_branch or 'main' }}" placeholder="main" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Token de GitHub (solo para ese repo):</label>
-                        <input type="password" id="ghToken" placeholder="{% if gh_config.github_token %}•••••••• (dejá vacío para mantener el actual){% else %}Pegá acá tu github_pat_...{% endif %}">
-                    </div>
+                <div class="form-group">
+                    <label>URL de tu Cloudflare Worker:</label>
+                    <input type="url" id="ghWorkerUrl" value="{{ gh_config.worker_url }}" placeholder="Ej: https://tienda-portero.tu-usuario.workers.dev" required>
                 </div>
+                <div class="form-group">
+                    <label>Clave Maestra (debe ser la misma que pegás en MASTER_SECRET de Cloudflare):</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="ghMasterSecret" placeholder="{% if gh_config.master_secret %}•••••••• (guardada — dejá vacío para mantenerla){% else %}Apretá 'Generar' o escribí una clave larga{% endif %}" style="flex-grow: 1;">
+                        <button type="button" id="btnGenSecret" class="btn-secondary" style="white-space: nowrap;">🎲 Generar</button>
+                    </div>
+                    <span class="field-hint">Tip: apretá 🎲 Generar, copiá esa clave para pegarla en Cloudflare como MASTER_SECRET, y guardá acá.</span>
+                </div>
+                <input type="hidden" id="ghBranch" value="{{ gh_config.github_branch or 'main' }}">
                 <button type="submit" class="btn-secondary">💾 Guardar configuración local</button>
             </form>
         </div>
@@ -729,6 +732,7 @@
                         <button type="button" class="btn-secondary btn-load-vendor-prods" data-vendor="{{ v.id }}">★ Ver productos / Destacar</button>
                         {% if not v.esPrincipal %}
                         <button type="button" class="btn-secondary btn-download-kit" data-vendor="{{ v.id }}" style="border: 1px solid var(--primary-accent); color: var(--primary-accent);">📦 Descargar Kit (.zip)</button>
+                        <button type="button" class="btn-secondary btn-rotate-key" data-vendor="{{ v.id }}" data-name="{{ v.nombre }}" title="Invalida la clave anterior de este vendedor sin afectar a los demás">🔑 Rotar clave</button>
                         <button type="button" class="btn-secondary btn-toggle-vendor" data-vendor="{{ v.id }}">
                             {% if v.activo %}⏸️ Pausar{% else %}▶️ Activar{% endif %}
                         </button>
@@ -945,7 +949,42 @@
             btn.addEventListener('click', () => toggleDestacadoBtn(btn));
         });
 
-        // --- GUARDAR CONFIG LOCAL DE GITHUB VENDEDORES ---
+        // --- GENERAR CLAVE MAESTRA ALEATORIA ---
+        const btnGenSecret = document.getElementById('btnGenSecret');
+        if (btnGenSecret) {
+            btnGenSecret.addEventListener('click', async () => {
+                try {
+                    const res = await fetch('/api/vendedores/generate-secret', { method: 'POST' });
+                    const data = await res.json();
+                    if (data.secret) {
+                        const input = document.getElementById('ghMasterSecret');
+                        input.value = data.secret;
+                        input.select();
+                    }
+                } catch (e) {}
+            });
+        }
+
+        // --- ROTAR CLAVE DE UN VENDEDOR ---
+        document.querySelectorAll('.btn-rotate-key').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const vid = btn.getAttribute('data-vendor');
+                const vname = btn.getAttribute('data-name');
+                showModal({
+                    type: 'confirm',
+                    message: `¿Rotar la clave de "${vname}"? Su clave anterior dejará de funcionar apenas subas cambios a GitHub (después tendrás que pasarle un nuevo Kit).`,
+                    onConfirm: async (ok) => {
+                        if (!ok) return;
+                        const res = await fetch(`/api/vendedores/${encodeURIComponent(vid)}/rotate-key`, { method: 'POST' });
+                        if (res.ok) {
+                            showModal({ message: `🔑 Clave de "${vname}" rotada. Apretá "Subir cambios a GitHub" para activar el cambio.`, onConfirm: () => window.location.reload() });
+                        }
+                    }
+                });
+            });
+        });
+
+        // --- GUARDAR CONFIG LOCAL DEL PORTERO ---
         const formGhConfig = document.getElementById('formGhConfig');
         if (formGhConfig) {
             formGhConfig.addEventListener('submit', async (e) => {
@@ -954,7 +993,8 @@
                     github_owner: document.getElementById('ghOwner').value,
                     github_repo: document.getElementById('ghRepo').value,
                     github_branch: document.getElementById('ghBranch').value,
-                    github_token: document.getElementById('ghToken').value
+                    worker_url: document.getElementById('ghWorkerUrl').value,
+                    master_secret: document.getElementById('ghMasterSecret').value
                 };
                 try {
                     const res = await fetch('/api/vendedores/github-config', {
@@ -963,7 +1003,7 @@
                         body: JSON.stringify(payload)
                     });
                     if (res.ok) {
-                        showModal({ message: '✅ Configuración guardada en tu PC (no se sube a GitHub).', onConfirm: () => window.location.reload() });
+                        showModal({ message: '✅ Configuración del Portero guardada en tu PC (no se sube a GitHub).', onConfirm: () => window.location.reload() });
                     } else {
                         showModal({ message: 'Error al guardar configuración.' });
                     }

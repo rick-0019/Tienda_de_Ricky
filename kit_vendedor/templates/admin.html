@@ -278,10 +278,10 @@
                     <span class="field-hint">Tip: las líneas con ":" se muestran como ficha técnica prolija.</span>
                 </div>
                 <div class="form-group">
-                    <label>Imágenes:</label>
+                    <label>Imágenes (máx. 3 — se convierten automáticamente a WebP liviano):</label>
                     <input type="file" name="imagenes" accept="image/*" multiple required>
                 </div>
-                <button type="submit">Guardar Producto</button>
+                <button type="submit" id="btnGuardarProd">Guardar Producto</button>
             </form>
         </div>
 
@@ -400,6 +400,23 @@
         btn.innerText = originalText;
         btn.disabled = false;
     });
+
+    const formAddProd = document.querySelector('form[action="/api/productos"]');
+    if (formAddProd) {
+        formAddProd.addEventListener('submit', () => {
+            const btn = document.getElementById('btnGuardarProd');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Optimizando fotos y guardando...';
+            }
+        });
+    }
+
+    const urlMsg = new URLSearchParams(window.location.search).get('msg');
+    if (urlMsg) {
+        showModal({ message: urlMsg });
+        window.history.replaceState({}, '', '/');
+    }
 
     document.getElementById('btnAddCat').addEventListener('click', () => {
         showModal({

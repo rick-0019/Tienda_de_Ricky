@@ -1,6 +1,9 @@
 import os
 import io
 import re
+import hmac
+import hashlib
+import secrets
 import json
 import zipfile
 import subprocess
@@ -8,6 +11,37 @@ import time
 import urllib.request
 from flask import Flask, render_template, request, jsonify, redirect, url_for, send_file
 from werkzeug.utils import secure_filename
+from PIL import Image, ImageOps
+
+MAX_IMG_DIMENSION = 1200
+MAX_IMG_INPUT_BYTES = 15 * 1024 * 1024  # 15 MB entrada antes de comprimir
+WEBP_QUALITY = 82
+
+def save_image_as_webp(file_storage, dest_dir):
+    """Convierte y redimensiona cualquier imagen subida a WebP optimizado."""
+    raw = file_storage.read()
+    if not raw or len(raw) > MAX_IMG_INPUT_BYTES:
+        return None
+    try:
+        img = Image.open(io.BytesIO(raw))
+        img = ImageOps.exif_transpose(img)
+        if img.mode in ('RGBA', 'LA') or (img.mode == 'P' and 'transparency' in img.info):
+            img = img.convert('RGBA')
+        else:
+            img = img.convert('RGB')
+        img.thumbnail((MAX_IMG_DIMENSION, MAX_IMG_DIMENSION), Image.Resampling.LANCZOS)
+
+        stem = os.path.splitext(secure_filename(file_storage.filename))[0] or f"img_{int(time.time())}"
+        out_name = f"{stem}.webp"
+        out_path = os.path.join(dest_dir, out_name)
+        if os.path.exists(out_path):
+            out_name = f"{stem}_{int(time.time())}.webp"
+            out_path = os.path.join(dest_dir, out_name)
+
+        img.save(out_path, format='WEBP', quality=WEBP_QUALITY, method=6)
+        return out_name
+    except Exception:
+        return None
 
 app = Flask(__name__)
 
@@ -67,6 +101,8 @@ def read_local_gh_config():
         "github_owner": "rick-0019",
         "github_repo": "vendedores-tienda",
         "github_branch": "main",
+        "worker_url": "",
+        "master_secret": "",
         "github_token": ""
     }
     if not os.path.exists(LOCAL_GH_FILE):
@@ -78,6 +114,11 @@ def read_local_gh_config():
     except Exception:
         pass
     return default_cfg
+
+def compute_vendor_key(master_secret, vendor_id, key_version=1):
+    msg = f"{vendor_id}:{key_version}".encode('utf-8')
+    digest = hmac.new(master_secret.encode('utf-8'), msg, hashlib.sha256).hexdigest()
+    return f"vdr_{key_version}_{digest[:32]}"
 
 def write_local_gh_config(data):
     with open(LOCAL_GH_FILE, 'w', encoding='utf-8') as f:
@@ -167,10 +208,9 @@ def add_producto():
     
     for file in files:
         if file and file.filename:
-            filename = secure_filename(file.filename)
-            file_path = os.path.join(IMAGE_DIR, filename)
-            file.save(file_path)
-            saved_images.append(filename)
+            saved_name = save_image_as_webp(file, IMAGE_DIR)
+            if saved_name:
+                saved_images.append(saved_name)
             
     productos = read_json()
     now_ts = int(time.time())
@@ -265,12 +305,31 @@ def save_github_config():
     cfg['github_owner'] = (data.get('github_owner') or cfg['github_owner']).strip()
     cfg['github_repo'] = (data.get('github_repo') or cfg['github_repo']).strip()
     cfg['github_branch'] = (data.get('github_branch') or 'main').strip()
-    # Si viene vacío pero ya había uno guardado, mantenemos el existente salvo que manden nuevo
-    new_token = (data.get('github_token') or '').strip()
-    if new_token:
-        cfg['github_token'] = new_token
+    cfg['worker_url'] = (data.get('worker_url') or '').strip().rstrip('/')
+
+    new_secret = (data.get('master_secret') or '').strip()
+    if new_secret:
+        cfg['master_secret'] = new_secret
+    # Limpiamos token viejo de GitHub si ya configuraron el Worker
+    if cfg['worker_url'] and cfg['master_secret']:
+        cfg['github_token'] = ''
+
     write_local_gh_config(cfg)
-    return jsonify({"status": "ok", "has_token": bool(cfg.get('github_token'))})
+    return jsonify({"status": "ok", "ready": bool(cfg.get('worker_url') and cfg.get('master_secret'))})
+
+@app.route('/api/vendedores/generate-secret', methods=['POST'])
+def generate_master_secret():
+    return jsonify({"secret": secrets.token_hex(24)})
+
+@app.route('/api/vendedores/<vid>/rotate-key', methods=['POST'])
+def rotate_vendor_key(vid):
+    vendedores = read_vendedores()
+    for v in vendedores:
+        if v.get('id') == vid and not v.get('esPrincipal'):
+            v['key_version'] = int(v.get('key_version', 1)) + 1
+            write_vendedores(vendedores)
+            return jsonify({"status": "ok", "key_version": v['key_version']})
+    return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
 
 @app.route('/api/vendedores', methods=['POST'])
 def add_vendedor():
@@ -308,6 +367,7 @@ def add_vendedor():
         "baseUrl": base_url,
         "activo": True,
         "esPrincipal": False,
+        "key_version": 1,
         "destacados": []
     }
     vendedores.append(nuevo)
@@ -322,23 +382,27 @@ def download_vendor_kit(vid):
         return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
 
     gh = read_local_gh_config()
-    if not gh.get('github_owner') or not gh.get('github_repo') or not gh.get('github_token'):
+    worker_url = (gh.get('worker_url') or '').strip().rstrip('/')
+    master_secret = (gh.get('master_secret') or '').strip()
+
+    if not worker_url or not master_secret:
         return jsonify({
             "status": "error",
-            "message": "Primero guardá tu usuario, repo y token en 'Configuración del Repo de Vendedores'."
+            "message": "Primero guardá la URL del Worker de Cloudflare y tu Clave Maestra en 'Configuración del Portero Seguro'."
         }), 400
 
     if not os.path.isdir(KIT_DIR):
         return jsonify({"status": "error", "message": "No se encontró la carpeta kit_vendedor."}), 500
 
+    key_version = int(vendor.get('key_version', 1))
+    vendor_key = compute_vendor_key(master_secret, vendor['id'], key_version)
+
+    # SIN ningún token de GitHub: solo su clave única personal que únicamente abre su carpeta
     vendor_cfg = {
         "vendedor_id": vendor['id'],
         "nombre": vendor['nombre'],
-        "github_owner": gh['github_owner'],
-        "github_repo": gh['github_repo'],
-        "github_branch": gh.get('github_branch', 'main'),
-        "carpeta": vendor['id'],
-        "github_token": gh['github_token'],
+        "worker_url": worker_url,
+        "vendor_key": vendor_key,
     }
 
     mem_zip = io.BytesIO()
