@@ -157,7 +157,7 @@
         }
         .product-list-header {
             display: grid;
-            grid-template-columns: minmax(220px, 1fr) 118px 124px 72px 72px;
+            grid-template-columns: 52px minmax(200px, 1fr) 118px 124px 72px 72px;
             gap: 10px;
             padding: 0 14px 6px 14px;
             font-size: 0.78rem;
@@ -168,14 +168,56 @@
         }
         .product-item {
             background-color: #1a1a1a;
-            padding: 12px 14px;
+            padding: 10px 14px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
             display: grid;
-            grid-template-columns: minmax(220px, 1fr) 118px 124px 72px 72px;
+            grid-template-columns: 52px minmax(200px, 1fr) 118px 124px 72px 72px;
             align-items: center;
             gap: 10px;
         }
+        .product-row-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: #242424;
+            border: 1px solid #333;
+            display: block;
+        }
+        .product-row-thumb-empty {
+            width: 48px;
+            height: 48px;
+            border-radius: 6px;
+            background: #222;
+            border: 1px dashed #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-size: 0.7rem;
+        }
+        .admin-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .admin-page-btn {
+            background: #1f1f1f;
+            color: #ddd;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .admin-page-btn:hover:not(:disabled) { border-color: var(--primary-accent); color: var(--primary-accent); }
+        .admin-page-btn.active { background: var(--primary-accent); color: #000; border-color: var(--primary-accent); }
+        .admin-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .product-info {
             min-width: 0;
         }
@@ -251,6 +293,7 @@
         }
         .estado-select.is-reservado { border-color: #ffc107; color: #ffc107; }
         .estado-select.is-vendido { border-color: #ff4444; color: #ff4444; }
+        .estado-select.is-pausado { border-color: #888; color: #aaa; }
         .field-hint { font-size: 0.8rem; color: #888; margin-top: 4px; display: block; }
 
         /* --- Lightbox --- */
@@ -487,6 +530,77 @@
             font-size: 0.85rem;
         }
         .btn-secondary:hover { background: #3a3a3a; }
+
+        /* --- Previsualización y Orden de Imágenes --- */
+        .img-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .img-preview-card {
+            background: #121212;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .img-preview-card.is-cover {
+            border-color: #ffc107;
+            box-shadow: 0 0 0 1px rgba(255, 193, 7, 0.35);
+        }
+        .img-preview-thumb {
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+            background: #1d1d1d;
+        }
+        .img-cover-tag {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: #ffc107;
+            color: #000;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 12px;
+        }
+        .img-order-tag {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(0,0,0,0.75);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 12px;
+        }
+        .img-preview-actions {
+            display: flex;
+            gap: 4px;
+            padding: 6px;
+            justify-content: space-between;
+            background: #181818;
+        }
+        .img-mini-btn {
+            background: #2a2a2a;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 7px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .img-mini-btn:hover:not(:disabled) { background: #3f3f3f; }
+        .img-mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .img-mini-btn.cover-btn { color: #ffd54f; }
+        .img-mini-btn.del-btn { background: #5a1f1f; color: #ff8a8a; }
+        .img-mini-btn.del-btn:hover { background: #8a2020; color: #fff; }
     </style>
 
 
@@ -585,6 +699,7 @@
                         <option value="Disponible" selected>Disponible</option>
                         <option value="Reservado">Reservado</option>
                         <option value="Vendido">Vendido</option>
+                        <option value="Pausado">Pausado (oculto)</option>
                     </select>
                 </div>
             </div>
@@ -638,20 +753,43 @@
             </div>
             <div class="form-group">
                 <label>Imágenes (máx. 3 — se convierten automáticamente a WebP liviano):</label>
-                <input type="file" name="imagenes" accept="image/*" multiple required>
+                <input type="file" name="imagenes" id="addImagesInput" accept="image/*" multiple required>
+                <input type="hidden" name="imagenes_rotaciones" id="addImagesRotations" value="[]">
+                <span class="field-hint">La primera foto (★ Portada) es la que se ve en la tarjeta. Podés reordenarlas, rotarlas (↻) o elegir portada antes de guardar.</span>
+                <div class="img-preview-grid" id="addImagesPreview"></div>
             </div>
             <button type="submit">Guardar Producto</button>
         </form>
     </div>
 
     <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
-            <h2 style="margin: 0;">Productos Actuales ({{ productos | length }})</h2>
-            <input type="text" id="adminSearch" placeholder="Filtrar productos..." style="max-width: 260px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+            <h2 style="margin: 0;">Productos Actuales (<span id="adminVisibleCount">{{ productos | length }}</span> / {{ productos | length }})</h2>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px;">
+            <div style="position: relative; flex: 1 1 280px;">
+                <input type="text" id="adminSearch" placeholder="🔍 Buscar por nombre, marca, escala, categoría, subcategoría o precio..." style="padding-right: 36px;">
+                <button type="button" id="adminSearchClear" title="Limpiar búsqueda" style="display:none; position:absolute; right:6px; top:50%; transform:translateY(-50%); background:#333; color:#fff; padding:4px 8px; font-size:0.8rem; border-radius:4px;">✕</button>
+            </div>
+            <select id="adminEstadoFilter" style="width: auto; min-width: 170px;">
+                <option value="all">Todos los estados</option>
+                <option value="disponible">Disponible</option>
+                <option value="reservado">Reservado</option>
+                <option value="vendido">Vendido</option>
+                <option value="pausado">Pausado (oculto)</option>
+            </select>
+            <select id="adminPerPage" style="width: auto; min-width: 120px;" title="Productos por página">
+                <option value="8" selected>8 / pág</option>
+                <option value="12">12 / pág</option>
+                <option value="16">16 / pág</option>
+                <option value="24">24 / pág</option>
+                <option value="9999">Ver todos</option>
+            </select>
         </div>
         <div class="product-list-scroll">
         <div class="product-list-inner">
         <div class="product-list-header">
+            <span>Foto</span>
             <span>Producto</span>
             <span style="text-align:center;">Destacado</span>
             <span style="text-align:center;">Estado</span>
@@ -662,7 +800,12 @@
             {% for p in productos | reverse %}
             {% set est = p.estado or 'Disponible' %}
             {% set is_dest = (p.id | string) in principal_destacados %}
-            <div class="product-item" data-search="{{ (p.titulo ~ ' ' ~ p.categoria ~ ' ' ~ est) | lower }}">
+            <div class="product-item" data-estado="{{ est | lower }}" data-search="{{ (p.titulo ~ ' ' ~ (p.categoria or '') ~ ' ' ~ (p.subcategoria or '') ~ ' ' ~ (p.marca or '') ~ ' ' ~ (p.escala or '') ~ ' ' ~ (p.condicion or '') ~ ' ' ~ (p.precio or '') ~ ' ' ~ est) | lower }}">
+                {% if p.imagenes and p.imagenes[0] %}
+                <img class="product-row-thumb" src="/imagenes/{{ p.imagenes[0] }}" alt="{{ p.titulo }}" loading="lazy">
+                {% else %}
+                <div class="product-row-thumb-empty">Sin</div>
+                {% endif %}
                 <div class="product-info">
                     <h3 title="{{ p.titulo }}">{{ p.titulo }}</h3>
                     <p title="{{ p.categoria | upper }} - {{ p.precio }}">{{ p.categoria | upper }} - {{ p.precio }}{% if p.condicion %} · {{ p.condicion }}{% endif %}</p>
@@ -670,10 +813,11 @@
                 <button type="button" class="btn-star {% if is_dest %}is-featured{% endif %}" data-vendor="{{ principal_id }}" data-id="{{ p.id }}" title="Destacar este producto en portada">
                     {% if is_dest %}★ Destacado{% else %}☆ Destacar{% endif %}
                 </button>
-                <select class="estado-select {% if est == 'Reservado' %}is-reservado{% elif est == 'Vendido' %}is-vendido{% endif %}" data-id="{{ p.id }}" title="Cambiar estado">
+                <select class="estado-select {% if est == 'Reservado' %}is-reservado{% elif est == 'Vendido' %}is-vendido{% elif est == 'Pausado' %}is-pausado{% endif %}" data-id="{{ p.id }}" title="Cambiar estado">
                     <option value="Disponible" {% if est == 'Disponible' %}selected{% endif %}>Disponible</option>
                     <option value="Reservado" {% if est == 'Reservado' %}selected{% endif %}>Reservado</option>
                     <option value="Vendido" {% if est == 'Vendido' %}selected{% endif %}>Vendido</option>
+                    <option value="Pausado" {% if est == 'Pausado' %}selected{% endif %}>Pausado (oculto)</option>
                 </select>
                 <a href="/edit/{{ p.id }}" class="btn-edit-row">Editar</a>
                 <form action="/api/productos/delete/{{ p.id }}" method="POST" style="margin:0;" onsubmit="event.preventDefault(); showModal({type: 'confirm', message: '¿Seguro que quieres borrar este producto?', onConfirm: (res) => { if(res) this.submit(); } });">
@@ -686,6 +830,7 @@
         </div>
         </div>
         </div>
+        <div class="admin-pagination" id="adminPagination"></div>
     </div>
     </div> <!-- fin tab-productos -->
 
@@ -1064,26 +1209,163 @@
             });
         }
 
-        // --- FILTRO RÁPIDO EN ADMIN ---
-        const adminSearch = document.getElementById('adminSearch');
-        if (adminSearch) {
-            adminSearch.addEventListener('input', () => {
-                const q = adminSearch.value.trim().toLowerCase();
-                document.querySelectorAll('#adminProductList .product-item').forEach(item => {
-                    const txt = item.getAttribute('data-search') || '';
-                    item.style.display = txt.includes(q) ? 'grid' : 'none';
+        // --- PREVISUALIZACIÓN, PORTADA, ROTACIÓN Y ORDEN AL CREAR PRODUCTO ---
+        (function initAddImagePreview() {
+            const input = document.getElementById('addImagesInput');
+            const rotInput = document.getElementById('addImagesRotations');
+            const grid = document.getElementById('addImagesPreview');
+            if (!input || !grid) return;
+            const MAX_IMGS = 3;
+            let selectedItems = []; // { file, rot }
+
+            function syncInputFiles() {
+                const dt = new DataTransfer();
+                selectedItems.forEach(item => dt.items.add(item.file));
+                input.files = dt.files;
+                if (rotInput) rotInput.value = JSON.stringify(selectedItems.map(item => item.rot));
+            }
+
+            function renderPreview() {
+                grid.innerHTML = '';
+                selectedItems.forEach((item, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'img-preview-card' + (idx === 0 ? ' is-cover' : '');
+                    const url = URL.createObjectURL(item.file);
+                    card.innerHTML = `
+                        ${idx === 0 ? '<span class="img-cover-tag">★ Portada</span>' : ''}
+                        <span class="img-order-tag">#${idx + 1}</span>
+                        <div style="width:100%; height:120px; background:#1d1d1d; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                            <img class="img-preview-thumb" src="${url}" alt="Foto ${idx + 1}" style="transform: rotate(${item.rot}deg); transition: transform 0.2s;">
+                        </div>
+                        <div class="img-preview-actions">
+                            <button type="button" class="img-mini-btn" data-act="left" ${idx === 0 ? 'disabled' : ''} title="Mover a la izquierda">◀</button>
+                            <button type="button" class="img-mini-btn cover-btn" data-act="cover" ${idx === 0 ? 'disabled' : ''} title="Elegir como portada">★</button>
+                            <button type="button" class="img-mini-btn" data-act="rot" title="Rotar 90° a la derecha">↻</button>
+                            <button type="button" class="img-mini-btn" data-act="right" ${idx === selectedItems.length - 1 ? 'disabled' : ''} title="Mover a la derecha">▶</button>
+                            <button type="button" class="img-mini-btn del-btn" data-act="del" title="Quitar">✕</button>
+                        </div>
+                    `;
+                    card.querySelectorAll('.img-mini-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const act = btn.getAttribute('data-act');
+                            if (act === 'left' && idx > 0) {
+                                [selectedItems[idx - 1], selectedItems[idx]] = [selectedItems[idx], selectedItems[idx - 1]];
+                            } else if (act === 'right' && idx < selectedItems.length - 1) {
+                                [selectedItems[idx + 1], selectedItems[idx]] = [selectedItems[idx], selectedItems[idx + 1]];
+                            } else if (act === 'cover' && idx > 0) {
+                                const [picked] = selectedItems.splice(idx, 1);
+                                selectedItems.unshift(picked);
+                            } else if (act === 'rot') {
+                                item.rot = (item.rot + 90) % 360;
+                            } else if (act === 'del') {
+                                selectedItems.splice(idx, 1);
+                            }
+                            syncInputFiles();
+                            renderPreview();
+                        });
+                    });
+                    grid.appendChild(card);
                 });
+            }
+
+            input.addEventListener('change', () => {
+                const incoming = Array.from(input.files || []).map(file => ({ file, rot: 0 }));
+                if (!incoming.length) return;
+                const combined = selectedItems.concat(incoming);
+                if (combined.length > MAX_IMGS) {
+                    showModal({ message: `Máximo ${MAX_IMGS} fotos por producto. Se conservaron las primeras ${MAX_IMGS}.` });
+                }
+                selectedItems = combined.slice(0, MAX_IMGS);
+                syncInputFiles();
+                renderPreview();
+            });
+        })();
+
+        // --- FILTRO RÁPIDO Y PAGINACIÓN EN ADMIN ---
+        const adminSearch = document.getElementById('adminSearch');
+        const adminSearchClear = document.getElementById('adminSearchClear');
+        const adminEstadoFilter = document.getElementById('adminEstadoFilter');
+        const adminPerPage = document.getElementById('adminPerPage');
+        const adminVisibleCount = document.getElementById('adminVisibleCount');
+        const adminPagination = document.getElementById('adminPagination');
+        let adminPage = 1;
+
+        function applyAdminFilters(resetPage = false) {
+            if (resetPage) adminPage = 1;
+            const q = (adminSearch ? adminSearch.value : '').trim().toLowerCase();
+            const estFilter = adminEstadoFilter ? adminEstadoFilter.value : 'all';
+            const perPage = parseInt(adminPerPage ? adminPerPage.value : '10', 10) || 10;
+            if (adminSearchClear) adminSearchClear.style.display = q ? 'inline-block' : 'none';
+
+            const allItems = Array.from(document.querySelectorAll('#adminProductList .product-item'));
+            const matched = [];
+            allItems.forEach(item => {
+                const txt = item.getAttribute('data-search') || '';
+                const itemEst = item.getAttribute('data-estado') || 'disponible';
+                const show = (!q || txt.includes(q)) && (estFilter === 'all' || itemEst === estFilter);
+                if (show) matched.push(item);
+                item.style.display = 'none';
+            });
+
+            const total = matched.length;
+            const totalPages = Math.max(1, Math.ceil(total / perPage));
+            if (adminPage > totalPages) adminPage = totalPages;
+
+            const start = (adminPage - 1) * perPage;
+            matched.slice(start, start + perPage).forEach(item => {
+                item.style.display = 'grid';
+            });
+
+            if (adminVisibleCount) adminVisibleCount.textContent = total;
+            renderAdminPagination(totalPages);
+        }
+
+        function renderAdminPagination(totalPages) {
+            if (!adminPagination) return;
+            adminPagination.innerHTML = '';
+            if (totalPages <= 1) return;
+
+            const addBtn = (label, page, disabled, active) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'admin-page-btn' + (active ? ' active' : '');
+                b.textContent = label;
+                b.disabled = disabled;
+                b.addEventListener('click', () => { adminPage = page; applyAdminFilters(false); });
+                adminPagination.appendChild(b);
+            };
+
+            addBtn('« Anterior', adminPage - 1, adminPage === 1, false);
+            for (let i = 1; i <= totalPages; i++) {
+                addBtn(String(i), i, false, i === adminPage);
+            }
+            addBtn('Siguiente »', adminPage + 1, adminPage === totalPages, false);
+        }
+
+        if (adminSearch) adminSearch.addEventListener('input', () => applyAdminFilters(true));
+        if (adminEstadoFilter) adminEstadoFilter.addEventListener('change', () => applyAdminFilters(true));
+        if (adminPerPage) adminPerPage.addEventListener('change', () => applyAdminFilters(true));
+        if (adminSearchClear) {
+            adminSearchClear.addEventListener('click', () => {
+                adminSearch.value = '';
+                applyAdminFilters(true);
+                adminSearch.focus();
             });
         }
+        applyAdminFilters(true);
 
         // --- CAMBIO RÁPIDO DE ESTADO EN ADMIN ---
         document.querySelectorAll('.estado-select').forEach(sel => {
             sel.addEventListener('change', async () => {
                 const id = sel.getAttribute('data-id');
                 const estado = sel.value;
-                sel.classList.remove('is-reservado', 'is-vendido');
+                sel.classList.remove('is-reservado', 'is-vendido', 'is-pausado');
                 if (estado === 'Reservado') sel.classList.add('is-reservado');
                 if (estado === 'Vendido') sel.classList.add('is-vendido');
+                if (estado === 'Pausado') sel.classList.add('is-pausado');
+                const row = sel.closest('.product-item');
+                if (row) row.setAttribute('data-estado', estado.toLowerCase());
+                applyAdminFilters();
                 try {
                     const res = await fetch(`/api/productos/estado/${id}`, {
                         method: 'POST',

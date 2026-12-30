@@ -17,11 +17,16 @@
     "precio": "$ 30.000",
     "descripcion": "Coleccion Salvat AVIONES II Guerra Mundial Fasiculo N 1",
     "imagenes": [
-      "Supermarine_Spitfire_MK_VB_1_en_72_Diecast.webp"
+      "Supermarine_Spitfire_MK_VB_1_en_72_Diecast.webp",
+      "WhatsApp_Image_2026-04-06_at_20.16.51.webp",
+      "WhatsApp_Image_2026-04-06_at_20.16.51_1.webp"
     ],
     "estado": "Disponible",
     "condicion": "Nuevo - Sellado",
-    "detalles": "Escala 1/72"
+    "detalles": "Escala 1/72",
+    "subcategoria": "",
+    "marca": "",
+    "escala": ""
   },
   {
     "id": "3",
@@ -41,7 +46,8 @@
     "descripcion": "Loren impsun",
     "imagenes": [
       "1000x1000-GAMER98N.webp"
-    ]
+    ],
+    "estado": "Pausado"
   },
   {
     "id": "1789002445",
@@ -57,11 +63,17 @@
     "id": "1789004333",
     "titulo": "VF-1S Strike Valkirie 1/72 Hasegawa",
     "categoria": "Kits Plásticos",
-    "precio": "95.000",
+    "precio": "125.000",
     "descripcion": "Vf1 de Macross",
     "imagenes": [
       "VF-1S_Strike_Valkirie_1_en_72_Hasegawa.webp"
-    ]
+    ],
+    "subcategoria": "Espacial",
+    "estado": "Disponible",
+    "condicion": "Nuevo - Caja abierta",
+    "marca": "Hasegawa",
+    "escala": "1/72",
+    "detalles": ""
   },
   {
     "id": "1789005110",
@@ -85,6 +97,25 @@
     "detalles": "",
     "imagenes": [
       "D80160-16-WWII-German-Panzer-Commander-Jager-11.webp"
+    ]
+  },
+  {
+    "id": "1798645270",
+    "creado_en": 1798645270,
+    "titulo": "Star Wars Episodio I Tank Federation",
+    "categoria": "Kits Plásticos",
+    "subcategoria": "Terrestre",
+    "precio": "85.000",
+    "estado": "Disponible",
+    "condicion": "Nuevo - Sellado",
+    "marca": "AMT",
+    "escala": "",
+    "descripcion": "Star Wars Episodio !",
+    "detalles": "",
+    "imagenes": [
+      "WhatsApp_Image_2026-11-11_at_17.26.39.webp",
+      "WhatsApp_Image_2026-11-11_at_17.26.39_2.webp",
+      "WhatsApp_Image_2026-11-11_at_17.26.39_1.webp"
     ]
   }
 ]

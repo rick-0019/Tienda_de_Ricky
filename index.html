@@ -159,40 +159,217 @@
             font-weight: 600;
         }
 
-        /* --- Barra de controles (contador, ocultar vendidos, orden) --- */
-        .catalog-controls {
-            max-width: 1200px;
-            margin: 0 auto 20px auto;
+        /* --- Layout con Sidebar Izquierdo de Filtros --- */
+        header {
+            max-width: 1380px;
+        }
+
+        .store-layout {
+            max-width: 1380px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (min-width: 900px) {
+            .store-layout {
+                grid-template-columns: 265px 1fr;
+                gap: 28px;
+            }
+        }
+
+        .filters-sidebar {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .filters-sidebar {
+                position: sticky;
+                top: 20px;
+            }
+        }
+
+        @media (max-width: 899px) {
+            .filters-sidebar {
+                display: none;
+            }
+            .filters-sidebar.open {
+                display: block;
+            }
+        }
+
+        .sidebar-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clear-filters-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 68, 68, 0.5);
+            color: #ff6b6b;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: var(--transition);
+            display: none;
+        }
+
+        .clear-filters-btn:hover {
+            background: rgba(255, 68, 68, 0.15);
+        }
+
+        .filter-group {
+            margin-bottom: 15px;
+        }
+
+        .filter-group label.filter-label {
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .filter-select {
+            width: 100%;
+            background-color: #101010;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus {
+            border-color: var(--primary-accent);
+        }
+
+        .sidebar-divider {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 16px 0;
+        }
+
+        .mobile-filter-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background-color: var(--card-bg);
+            color: var(--primary-accent);
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media (min-width: 900px) {
+            .mobile-filter-toggle {
+                display: none;
+            }
+        }
+
+        .active-filters-bar {
+            display: none;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .active-filters-bar.has-chips {
+            display: flex;
+        }
+
+        .active-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            color: var(--primary-accent);
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .active-chip:hover {
+            background: rgba(0, 229, 255, 0.24);
+        }
+
+        /* --- Barra de controles (contador, orden) --- */
+        .catalog-controls {
+            margin: 0 0 16px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
             flex-wrap: wrap;
             font-size: 0.9rem;
             color: var(--text-muted);
         }
 
+        .controls-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         .controls-right {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
             flex-wrap: wrap;
         }
 
         .toggle-sold {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             cursor: pointer;
             user-select: none;
             color: var(--text-color);
+            font-size: 0.9rem;
         }
 
         .toggle-sold input {
             accent-color: var(--primary-accent);
             cursor: pointer;
-            width: 15px;
-            height: 15px;
+            width: 16px;
+            height: 16px;
         }
 
         .sort-select {
@@ -215,20 +392,18 @@
         .catalog {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 24px;
-            max-width: 1200px;
-            margin: 0 auto;
+            gap: 22px;
         }
 
         @media (min-width: 600px) {
             .catalog { grid-template-columns: repeat(2, 1fr); }
         }
 
-        @media (min-width: 900px) {
+        @media (min-width: 1120px) {
             .catalog { grid-template-columns: repeat(3, 1fr); }
         }
 
-        @media (min-width: 1200px) {
+        @media (min-width: 1420px) {
             .catalog { grid-template-columns: repeat(4, 1fr); }
         }
 
@@ -937,6 +1112,54 @@
         }
         .lightbox-prev { left: 10px; }
         .lightbox-next { right: 10px; }
+
+        /* --- Footer / Sumate como vendedor --- */
+        .store-footer {
+            max-width: 1380px;
+            margin: 50px auto 10px auto;
+            padding: 24px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            background: rgba(21, 21, 21, 0.9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .footer-text h3 {
+            color: #fff;
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+        .footer-text p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .footer-wa-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+            color: var(--whatsapp-color);
+            border: 1px solid var(--whatsapp-color);
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .footer-wa-btn:hover {
+            background: var(--whatsapp-color);
+            color: #fff;
+        }
+        .footer-wa-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
     </style>
 </head>
 <body>
@@ -959,40 +1182,105 @@
         </div>
     </header>
 
-    <div class="catalog-controls">
-        <span id="resultsCount">Cargando catálogo...</span>
-        <div class="controls-right">
+    <div class="store-layout">
+        <aside class="filters-sidebar" id="filtersSidebar" aria-label="Filtros de búsqueda">
+            <div class="sidebar-header">
+                <span class="sidebar-title">🎛️ Filtros</span>
+                <button type="button" class="clear-filters-btn" id="clearFiltersBtn">Limpiar</button>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="categorySelect">Categoría</label>
+                <select id="categorySelect" class="filter-select">
+                    <option value="all">Todas las categorías</option>
+                </select>
+            </div>
+
+            <div class="filter-group" id="subcatGroup">
+                <label class="filter-label" for="subcatSelect">Subcategoría</label>
+                <select id="subcatSelect" class="filter-select">
+                    <option value="all">Todas las subcategorías</option>
+                </select>
+            </div>
+
+            <div class="filter-group" id="scaleGroup">
+                <label class="filter-label" for="scaleSelect">Escala</label>
+                <select id="scaleSelect" class="filter-select">
+                    <option value="all">Todas las escalas</option>
+                </select>
+            </div>
+
+            <div class="filter-group" id="brandGroup">
+                <label class="filter-label" for="brandSelect">Marca</label>
+                <select id="brandSelect" class="filter-select">
+                    <option value="all">Todas las marcas</option>
+                </select>
+            </div>
+
+            <div class="filter-group" id="condGroup">
+                <label class="filter-label" for="condSelect">Condición</label>
+                <select id="condSelect" class="filter-select">
+                    <option value="all">Todas las condiciones</option>
+                </select>
+            </div>
+
+            <div class="filter-group" id="vendorGroup" style="display: none;">
+                <label class="filter-label" for="vendorSelect">Vendedor</label>
+                <select id="vendorSelect" class="filter-select">
+                    <option value="all">Todos los vendedores</option>
+                </select>
+            </div>
+
+            <hr class="sidebar-divider">
+
             <label class="toggle-sold">
                 <input type="checkbox" id="hideSoldCheckbox">
                 Ocultar vendidos
             </label>
-            <select id="vendorSelect" class="sort-select" aria-label="Filtrar por vendedor" style="display: none;">
-                <option value="all">Todos los vendedores</option>
-            </select>
-            <select id="subcatSelect" class="sort-select" aria-label="Filtrar por subcategoría" style="display: none;">
-                <option value="all">Todas las subcategorías</option>
-            </select>
-            <select id="brandSelect" class="sort-select" aria-label="Filtrar por marca" style="display: none;">
-                <option value="all">Todas las marcas</option>
-            </select>
-            <select id="scaleSelect" class="sort-select" aria-label="Filtrar por escala" style="display: none;">
-                <option value="all">Todas las escalas</option>
-            </select>
-            <select id="sortSelect" class="sort-select" aria-label="Ordenar productos">
-                <option value="featured">Destacados y más nuevos</option>
-                <option value="recent">Más nuevos primero</option>
-                <option value="price-asc">Menor precio</option>
-                <option value="price-desc">Mayor precio</option>
-                <option value="az">Nombre (A-Z)</option>
-            </select>
+        </aside>
+
+        <div class="store-main">
+            <div class="catalog-controls">
+                <div class="controls-left">
+                    <button type="button" class="mobile-filter-toggle" id="mobileFilterToggle">🎛️ Filtros</button>
+                    <span id="resultsCount">Cargando catálogo...</span>
+                </div>
+                <div class="controls-right">
+                    <select id="perPageSelect" class="sort-select" aria-label="Productos por página" title="Productos por página">
+                        <option value="8" selected>8 / pág</option>
+                        <option value="12">12 / pág</option>
+                        <option value="16">16 / pág</option>
+                        <option value="24">24 / pág</option>
+                    </select>
+                    <select id="sortSelect" class="sort-select" aria-label="Ordenar productos">
+                        <option value="featured">Destacados y más nuevos</option>
+                        <option value="recent">Más nuevos primero</option>
+                        <option value="price-asc">Menor precio</option>
+                        <option value="price-desc">Mayor precio</option>
+                        <option value="az">Nombre (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="active-filters-bar" id="activeFiltersBar"></div>
+
+            <main class="catalog" id="catalog">
+                <!-- Productos cargados dinámicamente -->
+            </main>
+
+            <nav class="pagination" id="pagination" aria-label="Paginación"></nav>
         </div>
     </div>
 
-    <main class="catalog" id="catalog">
-        <!-- Productos cargados dinámicamente -->
-    </main>
-
-    <nav class="pagination" id="pagination" aria-label="Paginación"></nav>
+    <footer class="store-footer">
+        <div class="footer-text">
+            <h3>🤝 ¿Sos vendedor o coleccionista y querés publicar acá?</h3>
+            <p>Escribile directo a Ricky por WhatsApp para sumarte a la tienda o hacer consultas.</p>
+        </div>
+        <a id="footerSellerWa" class="footer-wa-btn" href="https://wa.me/5491165827370?text=%C2%A1Hola%20Ricky!%20Quisiera%20consultar%20para%20vender%20mis%20productos%20en%20Mi%20Tiendita." target="_blank" rel="noopener">
+            💬 Contactar a Ricky por WhatsApp
+        </a>
+    </footer>
 
     <!-- Modal de Detalle de Producto -->
     <div id="productModal" class="detail-modal" aria-hidden="true">
@@ -1044,7 +1332,8 @@
                 destacados: []
             };
             const SHARE_WORKER_URL = 'https://tienda-portero.hrsossio.workers.dev';
-            const ITEMS_PER_PAGE = 12;
+            const perPageSelect = document.getElementById('perPageSelect');
+            let itemsPerPage = parseInt(perPageSelect ? perPageSelect.value : '8', 10) || 8;
             const WA_ICON = '<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>';
             const PLACEHOLDER_SVG = '<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
 
@@ -1052,10 +1341,17 @@
             const paginationEl = document.getElementById('pagination');
             const resultsCountEl = document.getElementById('resultsCount');
             const searchInput = document.getElementById('searchInput');
+            const filtersSidebar = document.getElementById('filtersSidebar');
+            const mobileFilterToggle = document.getElementById('mobileFilterToggle');
+            const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+            const activeFiltersBar = document.getElementById('activeFiltersBar');
+            const categorySelect = document.getElementById('categorySelect');
+            const vendorGroup = document.getElementById('vendorGroup');
             const vendorSelect = document.getElementById('vendorSelect');
             const subcatSelect = document.getElementById('subcatSelect');
             const brandSelect = document.getElementById('brandSelect');
             const scaleSelect = document.getElementById('scaleSelect');
+            const condSelect = document.getElementById('condSelect');
             const sortSelect = document.getElementById('sortSelect');
             const hideSoldCheckbox = document.getElementById('hideSoldCheckbox');
 
@@ -1066,6 +1362,7 @@
             let activeSubcat = 'all';
             let activeBrand = 'all';
             let activeScale = 'all';
+            let activeCond = 'all';
             let currentPage = 1;
 
             // --- Helpers ---
@@ -1339,6 +1636,8 @@
                 const sortBy = sortSelect.value;
 
                 let list = allProducts.filter(p => {
+                    if ((p.estado || 'Disponible') === 'Pausado') return false;
+
                     const cat = (p.categoria || '').toLowerCase();
                     const matchCat = activeCategory === 'all' || activeCategory === cat;
                     if (!matchCat) return false;
@@ -1347,6 +1646,7 @@
                     if (activeSubcat !== 'all' && (p.subcategoria || '').toLowerCase() !== activeSubcat) return false;
                     if (activeBrand !== 'all' && (p.marca || '').toLowerCase() !== activeBrand) return false;
                     if (activeScale !== 'all' && (p.escala || '').toLowerCase() !== activeScale) return false;
+                    if (activeCond !== 'all' && (p.condicion || '').toLowerCase() !== activeCond) return false;
 
                     if (hideSold && (p.estado || 'Disponible') === 'Vendido') return false;
 
@@ -1377,21 +1677,74 @@
                 return list;
             }
 
+            function renderActiveChips() {
+                const chips = [];
+                if (activeCategory !== 'all') {
+                    const label = categorySelect.options[categorySelect.selectedIndex]?.text || activeCategory;
+                    chips.push({ label, clear: () => setCategory('all') });
+                }
+                if (activeSubcat !== 'all') {
+                    const label = subcatSelect.options[subcatSelect.selectedIndex]?.text || activeSubcat;
+                    chips.push({ label, clear: () => { activeSubcat = 'all'; subcatSelect.value = 'all'; } });
+                }
+                if (activeScale !== 'all') {
+                    const label = 'Escala ' + (scaleSelect.options[scaleSelect.selectedIndex]?.text || activeScale);
+                    chips.push({ label, clear: () => { activeScale = 'all'; scaleSelect.value = 'all'; } });
+                }
+                if (activeBrand !== 'all') {
+                    const label = brandSelect.options[brandSelect.selectedIndex]?.text || activeBrand;
+                    chips.push({ label, clear: () => { activeBrand = 'all'; brandSelect.value = 'all'; } });
+                }
+                if (activeCond !== 'all') {
+                    const label = condSelect.options[condSelect.selectedIndex]?.text || activeCond;
+                    chips.push({ label, clear: () => { activeCond = 'all'; condSelect.value = 'all'; } });
+                }
+                if (activeVendor !== 'all') {
+                    const label = 'Vendedor: ' + (vendorSelect.options[vendorSelect.selectedIndex]?.text || activeVendor);
+                    chips.push({ label, clear: () => { activeVendor = 'all'; vendorSelect.value = 'all'; } });
+                }
+                if (searchInput.value.trim()) {
+                    chips.push({ label: `"${searchInput.value.trim()}"`, clear: () => { searchInput.value = ''; } });
+                }
+                if (hideSoldCheckbox.checked) {
+                    chips.push({ label: 'Solo disponibles', clear: () => { hideSoldCheckbox.checked = false; } });
+                }
+
+                clearFiltersBtn.style.display = chips.length > 0 ? 'inline-block' : 'none';
+                mobileFilterToggle.textContent = chips.length > 0 ? `🎛️ Filtros (${chips.length})` : '🎛️ Filtros';
+
+                activeFiltersBar.innerHTML = '';
+                activeFiltersBar.classList.toggle('has-chips', chips.length > 0);
+                chips.forEach(ch => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'active-chip';
+                    btn.innerHTML = `${escapeHtml(ch.label)} <span>✕</span>`;
+                    btn.addEventListener('click', () => {
+                        ch.clear();
+                        currentPage = 1;
+                        renderPage();
+                    });
+                    activeFiltersBar.appendChild(btn);
+                });
+            }
+
             function renderPage() {
+                renderActiveChips();
                 const filtered = getFilteredProducts();
                 const total = filtered.length;
-                const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
+                const totalPages = Math.max(1, Math.ceil(total / itemsPerPage));
                 if (currentPage > totalPages) currentPage = totalPages;
 
-                const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
-                const pageItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+                const startIdx = (currentPage - 1) * itemsPerPage;
+                const pageItems = filtered.slice(startIdx, startIdx + itemsPerPage);
 
                 // Contador
                 if (total === 0) {
                     resultsCountEl.textContent = '0 productos encontrados';
                 } else {
                     const from = startIdx + 1;
-                    const to = Math.min(startIdx + ITEMS_PER_PAGE, total);
+                    const to = Math.min(startIdx + itemsPerPage, total);
                     resultsCountEl.textContent = `Mostrando ${from}–${to} de ${total} ${total === 1 ? 'producto' : 'productos'}`;
                 }
 
@@ -1564,6 +1917,14 @@
                 paginationEl.appendChild(next);
             }
 
+            function setCategory(catLower) {
+                activeCategory = catLower;
+                categorySelect.value = catLower;
+                document.querySelectorAll('#filters-container .filter-btn').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-filter').toLowerCase() === catLower);
+                });
+            }
+
             function renderFilters(categories) {
                 const filterContainer = document.getElementById('filters-container');
                 categories.forEach(cat => {
@@ -1572,26 +1933,55 @@
                     btn.setAttribute('data-filter', cat);
                     btn.textContent = cat;
                     filterContainer.appendChild(btn);
+
+                    const opt = document.createElement('option');
+                    opt.value = cat.toLowerCase();
+                    opt.textContent = cat;
+                    categorySelect.appendChild(opt);
                 });
 
                 const filterBtns = document.querySelectorAll('.filter-btn');
                 filterBtns.forEach(btn => {
                     btn.addEventListener('click', () => {
-                        filterBtns.forEach(b => b.classList.remove('active'));
-                        btn.classList.add('active');
-                        activeCategory = btn.getAttribute('data-filter').toLowerCase();
+                        setCategory(btn.getAttribute('data-filter').toLowerCase());
                         currentPage = 1;
                         renderPage();
                     });
                 });
             }
 
+            mobileFilterToggle.addEventListener('click', () => {
+                filtersSidebar.classList.toggle('open');
+            });
+
+            clearFiltersBtn.addEventListener('click', () => {
+                setCategory('all');
+                activeSubcat = 'all'; subcatSelect.value = 'all';
+                activeBrand = 'all'; brandSelect.value = 'all';
+                activeScale = 'all'; scaleSelect.value = 'all';
+                activeCond = 'all'; condSelect.value = 'all';
+                activeVendor = 'all'; vendorSelect.value = 'all';
+                searchInput.value = '';
+                hideSoldCheckbox.checked = false;
+                currentPage = 1;
+                renderPage();
+            });
+
             searchInput.addEventListener('input', () => { currentPage = 1; renderPage(); });
+            categorySelect.addEventListener('change', () => { setCategory(categorySelect.value); currentPage = 1; renderPage(); });
             vendorSelect.addEventListener('change', () => { activeVendor = vendorSelect.value; currentPage = 1; renderPage(); });
             subcatSelect.addEventListener('change', () => { activeSubcat = subcatSelect.value; currentPage = 1; renderPage(); });
             brandSelect.addEventListener('change', () => { activeBrand = brandSelect.value; currentPage = 1; renderPage(); });
             scaleSelect.addEventListener('change', () => { activeScale = scaleSelect.value; currentPage = 1; renderPage(); });
+            condSelect.addEventListener('change', () => { activeCond = condSelect.value; currentPage = 1; renderPage(); });
             sortSelect.addEventListener('change', () => { currentPage = 1; renderPage(); });
+            if (perPageSelect) {
+                perPageSelect.addEventListener('change', () => {
+                    itemsPerPage = parseInt(perPageSelect.value, 10) || 8;
+                    currentPage = 1;
+                    renderPage();
+                });
+            }
             hideSoldCheckbox.addEventListener('change', () => { currentPage = 1; renderPage(); });
 
             // --- Carga inicial (multi-vendedor federado) ---
@@ -1611,19 +2001,31 @@
 
                 activeVendors = vendors.filter(v => v && v.activo !== false);
 
+                // Actualizar enlace de contacto del footer con el WhatsApp del vendedor principal
+                const principalVendor = vendors.find(v => v && v.esPrincipal) || DEFAULT_VENDOR;
+                const footerWaEl = document.getElementById('footerSellerWa');
+                if (footerWaEl && principalVendor.whatsapp) {
+                    const msg = '¡Hola Ricky! Quisiera consultar para vender mis productos en Mi Tiendita.';
+                    footerWaEl.href = `https://wa.me/${principalVendor.whatsapp}?text=${encodeURIComponent(msg)}`;
+                    footerWaEl.innerHTML = `${WA_ICON} Contactar a Ricky por WhatsApp`;
+                }
+
                 // Mostrar filtro por vendedor solo si hay más de 1 vendedor activo
                 if (activeVendors.length > 1) {
-                    vendorSelect.style.display = 'inline-block';
+                    vendorGroup.style.display = 'block';
                     activeVendors.forEach(v => {
                         const opt = document.createElement('option');
                         opt.value = v.id;
-                        opt.textContent = `Vendedor: ${v.nombre}`;
+                        opt.textContent = v.nombre;
                         vendorSelect.appendChild(opt);
                     });
                 }
 
-                const [baseCats, vendorResults] = await Promise.all([
+                const [baseCats, baseSubcats, baseBrands, baseScales, vendorResults] = await Promise.all([
                     fetch(`categorias.json?v=${cacheKey}`).then(r => r.ok ? r.json() : []).catch(() => []),
+                    fetch(`subcategorias.json?v=${cacheKey}`).then(r => r.ok ? r.json() : []).catch(() => []),
+                    fetch(`marcas.json?v=${cacheKey}`).then(r => r.ok ? r.json() : []).catch(() => []),
+                    fetch(`escalas.json?v=${cacheKey}`).then(r => r.ok ? r.json() : []).catch(() => []),
                     Promise.allSettled(activeVendors.map(async vendor => {
                         const baseUrl = normalizeBaseUrl(vendor.baseUrl);
                         const jsonUrl = baseUrl === './'
@@ -1669,48 +2071,64 @@
                 });
                 const categories = Array.from(catMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
 
-                // Poblar filtros de Subcategoría, Marca y Escala solo con los que tienen productos
+                // Poblar filtros del sidebar (Subcategoría, Marca, Escala, Condición) combinando listas oficiales + productos
                 const subcatMap = new Map();
                 const brandMap = new Map();
                 const scaleMap = new Map();
+                const condMap = new Map();
+
+                (baseSubcats || []).forEach(x => { const s = String(x || '').trim(); if (s) subcatMap.set(s.toLowerCase(), s); });
+                (baseBrands || []).forEach(x => { const s = String(x || '').trim(); if (s) brandMap.set(s.toLowerCase(), s); });
+                (baseScales || []).forEach(x => { const s = String(x || '').trim(); if (s) scaleMap.set(s.toLowerCase(), s); });
+
                 allProducts.forEach(p => {
                     const sc = String(p.subcategoria || '').trim();
                     const m = String(p.marca || '').trim();
                     const s = String(p.escala || '').trim();
+                    const cd = String(p.condicion || '').trim();
                     if (sc && !subcatMap.has(sc.toLowerCase())) subcatMap.set(sc.toLowerCase(), sc);
                     if (m && !brandMap.has(m.toLowerCase())) brandMap.set(m.toLowerCase(), m);
                     if (s && !scaleMap.has(s.toLowerCase())) scaleMap.set(s.toLowerCase(), s);
+                    if (cd && !condMap.has(cd.toLowerCase())) condMap.set(cd.toLowerCase(), cd);
                 });
-                const subcats = Array.from(subcatMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-                if (subcats.length > 0) {
-                    subcatSelect.style.display = 'inline-block';
-                    subcats.forEach(sc => {
-                        const opt = document.createElement('option');
-                        opt.value = sc.toLowerCase();
-                        opt.textContent = `Subcategoría: ${sc}`;
-                        subcatSelect.appendChild(opt);
-                    });
-                }
-                const brands = Array.from(brandMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-                if (brands.length > 0) {
-                    brandSelect.style.display = 'inline-block';
-                    brands.forEach(b => {
-                        const opt = document.createElement('option');
-                        opt.value = b.toLowerCase();
-                        opt.textContent = `Marca: ${b}`;
-                        brandSelect.appendChild(opt);
-                    });
-                }
-                const scales = Array.from(scaleMap.values()).sort((a, b) => a.localeCompare(b, 'es', { numeric: true, sensitivity: 'base' }));
-                if (scales.length > 0) {
-                    scaleSelect.style.display = 'inline-block';
-                    scales.forEach(s => {
-                        const opt = document.createElement('option');
-                        opt.value = s.toLowerCase();
-                        opt.textContent = `Escala: ${s}`;
-                        scaleSelect.appendChild(opt);
-                    });
-                }
+
+                Array.from(subcatMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })).forEach(sc => {
+                    const opt = document.createElement('option');
+                    opt.value = sc.toLowerCase();
+                    opt.textContent = sc;
+                    subcatSelect.appendChild(opt);
+                });
+                Array.from(brandMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })).forEach(b => {
+                    const opt = document.createElement('option');
+                    opt.value = b.toLowerCase();
+                    opt.textContent = b;
+                    brandSelect.appendChild(opt);
+                });
+                const parseScaleKey = (s) => {
+                    const m = String(s || '').trim().match(/^(\d+)\s*[/:\-]\s*(\d+)$/);
+                    return m ? [0, parseInt(m[1], 10), parseInt(m[2], 10), ''] : [1, 0, 0, String(s || '').toLowerCase()];
+                };
+                Array.from(scaleMap.values()).sort((a, b) => {
+                    const ka = parseScaleKey(a), kb = parseScaleKey(b);
+                    if (ka[0] !== kb[0]) return ka[0] - kb[0];
+                    if (ka[1] !== kb[1]) return ka[1] - kb[1];
+                    if (ka[2] !== kb[2]) return ka[2] - kb[2];
+                    return ka[3].localeCompare(kb[3], 'es', { sensitivity: 'base' });
+                }).forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.toLowerCase();
+                    opt.textContent = s;
+                    scaleSelect.appendChild(opt);
+                });
+                ['Nuevo - Sellado', 'Nuevo - Caja abierta', 'Usado - Como nuevo', 'Usado - Buen estado', 'Con faltantes'].forEach(cd => {
+                    if (!condMap.has(cd.toLowerCase())) condMap.set(cd.toLowerCase(), cd);
+                });
+                Array.from(condMap.values()).forEach(cd => {
+                    const opt = document.createElement('option');
+                    opt.value = cd.toLowerCase();
+                    opt.textContent = cd;
+                    condSelect.appendChild(opt);
+                });
 
                 renderFilters(categories);
                 renderPage();

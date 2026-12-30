@@ -4,6 +4,7 @@ import re
 import hmac
 import hashlib
 import secrets
+import unicodedata
 import json
 import zipfile
 import subprocess
@@ -55,14 +56,16 @@ def cleanup_and_sync_images(productos, image_dir):
 
     return changed
 
-def save_image_as_webp(file_storage, dest_dir):
-    """Convierte y redimensiona cualquier imagen subida a WebP optimizado."""
+def save_image_as_webp(file_storage, dest_dir, rotate_cw=0):
+    """Convierte y redimensiona cualquier imagen subida a WebP optimizado (con rotación opcional)."""
     raw = file_storage.read()
     if not raw or len(raw) > MAX_IMG_INPUT_BYTES:
         return None
     try:
         img = Image.open(io.BytesIO(raw))
         img = ImageOps.exif_transpose(img)
+        if rotate_cw in (90, 180, 270):
+            img = img.rotate(-rotate_cw, expand=True)
         if img.mode in ('RGBA', 'LA') or (img.mode == 'P' and 'transparency' in img.info):
             img = img.convert('RGBA')
         else:
@@ -104,46 +107,64 @@ def write_json(data):
     with open(JSON_FILE, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
+def sort_es(items):
+    """Ordena alfabéticamente A-Z en español ignorando mayúsculas y tildes."""
+    def key_fn(s):
+        norm = unicodedata.normalize('NFKD', str(s or '').strip())
+        return ''.join(c for c in norm if not unicodedata.combining(c)).lower()
+    return sorted(items, key=key_fn)
+
 def read_categorias():
     if not os.path.exists(CATS_FILE):
-        return sorted(["Kits Plásticos", "Libros", "Figuras", "Diecast"])
+        return sort_es(["Kits Plásticos", "Libros", "Figuras", "Diecast"])
     with open(CATS_FILE, 'r', encoding='utf-8') as f:
-        cats = json.load(f)
-        return sorted(cats, key=str.lower)
+        return sort_es(json.load(f))
 
 def write_categorias(data):
     with open(CATS_FILE, 'w', encoding='utf-8') as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+        json.dump(sort_es(data), f, ensure_ascii=False, indent=2)
 
 def read_subcategorias():
     if not os.path.exists(SUBCATS_FILE):
-        return ["Aéreo", "Espacial", "Marítimo", "Terrestre"]
+        return sort_es(["Aéreo", "Espacial", "Marítimo", "Terrestre"])
     with open(SUBCATS_FILE, 'r', encoding='utf-8') as f:
-        return sorted(json.load(f), key=str.lower)
+        return sort_es(json.load(f))
 
 def write_subcategorias(data):
     with open(SUBCATS_FILE, 'w', encoding='utf-8') as f:
-        json.dump(sorted(data, key=str.lower), f, ensure_ascii=False, indent=2)
+        json.dump(sort_es(data), f, ensure_ascii=False, indent=2)
 
 def read_marcas():
     if not os.path.exists(MARCAS_FILE):
-        return sorted(["Bandai", "Good Smile Company", "Hasegawa", "Italeri", "Revell", "Salvat", "Tamiya"], key=str.lower)
+        return sort_es(["Bandai", "Good Smile Company", "Hasegawa", "Italeri", "Revell", "Salvat", "Tamiya"])
     with open(MARCAS_FILE, 'r', encoding='utf-8') as f:
-        return sorted(json.load(f), key=str.lower)
+        return sort_es(json.load(f))
 
 def write_marcas(data):
     with open(MARCAS_FILE, 'w', encoding='utf-8') as f:
-        json.dump(sorted(data, key=str.lower), f, ensure_ascii=False, indent=2)
+        json.dump(sort_es(data), f, ensure_ascii=False, indent=2)
+
+def sort_escalas(items):
+    """Ordena escalas numéricas (1/12, 1/35, 1/350...) de menor a mayor y texto abajo A-Z."""
+    def key_fn(s):
+        txt = str(s or '').strip()
+        m = re.match(r'^(\d+)\s*[/:\-]\s*(\d+)$', txt)
+        if m:
+            return (0, int(m.group(1)), int(m.group(2)), '')
+        norm = unicodedata.normalize('NFKD', txt)
+        clean = ''.join(c for c in norm if not unicodedata.combining(c)).lower()
+        return (1, 0, 0, clean)
+    return sorted(items, key=key_fn)
 
 def read_escalas():
     if not os.path.exists(ESCALAS_FILE):
-        return ["1/12", "1/18", "1/24", "1/32", "1/35", "1/48", "1/64", "1/72", "1/100", "1/144", "Sin escala"]
+        return sort_escalas(["1/12", "1/18", "1/24", "1/32", "1/35", "1/48", "1/64", "1/72", "1/100", "1/144", "Sin escala"])
     with open(ESCALAS_FILE, 'r', encoding='utf-8') as f:
-        return json.load(f)
+        return sort_escalas(json.load(f))
 
 def write_escalas(data):
     with open(ESCALAS_FILE, 'w', encoding='utf-8') as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+        json.dump(sort_escalas(data), f, ensure_ascii=False, indent=2)
 
 def read_vendedores():
     if not os.path.exists(VENDORS_FILE):
@@ -240,6 +261,29 @@ def index():
 def serve_image(filename):
     from flask import send_from_directory
     return send_from_directory(IMAGE_DIR, filename)
+
+@app.route('/api/imagenes/rotate', methods=['POST'])
+def rotate_existing_image():
+    fname = os.path.basename((request.json.get('filename') or '').strip())
+    if not fname:
+        return jsonify({"status": "error"}), 400
+    full_path = os.path.join(IMAGE_DIR, fname)
+    if not os.path.exists(full_path):
+        return jsonify({"status": "error"}), 404
+    try:
+        with Image.open(full_path) as im:
+            im = ImageOps.exif_transpose(im)
+            rotated = im.rotate(-90, expand=True)
+            ext = os.path.splitext(fname)[1].lower()
+            if ext == '.webp':
+                rotated.save(full_path, format='WEBP', quality=WEBP_QUALITY, method=6)
+            elif ext in ('.jpg', '.jpeg'):
+                rotated.convert('RGB').save(full_path, format='JPEG', quality=88)
+            else:
+                rotated.save(full_path)
+        return jsonify({"status": "ok"})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 @app.route('/tienda')
 def preview_store():
@@ -363,11 +407,16 @@ def add_producto():
     detalles = request.form.get('detalles', '').strip()
     
     files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
+    try:
+        rotations = json.loads(request.form.get('imagenes_rotaciones') or '[]')
+    except Exception:
+        rotations = []
     saved_images = []
     
-    for file in files:
+    for idx, file in enumerate(files):
         if file and file.filename:
-            saved_name = save_image_as_webp(file, IMAGE_DIR)
+            rot = int(rotations[idx]) % 360 if idx < len(rotations) else 0
+            saved_name = save_image_as_webp(file, IMAGE_DIR, rotate_cw=rot)
             if saved_name:
                 saved_images.append(saved_name)
             
@@ -444,21 +493,40 @@ def update_producto(prod_id):
             p['escala'] = request.form.get('escala', '').strip()
             p['detalles'] = request.form.get('detalles', '').strip()
             
+            # Orden y conservación de imágenes existentes elegidas en edit.html
+            existing_imgs = p.get('imagenes', [])
+            orden_raw = request.form.get('imagenes_orden')
+            if orden_raw is not None:
+                try:
+                    parsed_orden = json.loads(orden_raw)
+                    if isinstance(parsed_orden, list):
+                        existing_set = set(existing_imgs)
+                        existing_imgs = [x for x in parsed_orden if x in existing_set]
+                except Exception:
+                    pass
+
             files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
+            try:
+                rotations = json.loads(request.form.get('imagenes_rotaciones') or '[]')
+            except Exception:
+                rotations = []
             saved_images = []
             
-            for file in files:
+            for idx, file in enumerate(files):
                 if file and file.filename:
-                    saved_name = save_image_as_webp(file, IMAGE_DIR)
+                    rot = int(rotations[idx]) % 360 if idx < len(rotations) else 0
+                    saved_name = save_image_as_webp(file, IMAGE_DIR, rotate_cw=rot)
                     if saved_name:
                         saved_images.append(saved_name)
             
             keep_existing = request.form.get('mantener_imagenes') == 'on'
             if saved_images:
                 if keep_existing:
-                    p['imagenes'] = (p.get('imagenes', []) + saved_images)[:MAX_IMAGES_PER_PRODUCT]
+                    p['imagenes'] = (existing_imgs + saved_images)[:MAX_IMAGES_PER_PRODUCT]
                 else:
-                    p['imagenes'] = saved_images
+                    p['imagenes'] = saved_images[:MAX_IMAGES_PER_PRODUCT]
+            else:
+                p['imagenes'] = existing_imgs[:MAX_IMAGES_PER_PRODUCT]
                 
             break
             

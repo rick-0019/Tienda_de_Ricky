@@ -6,10 +6,7 @@
     "baseUrl": "./",
     "activo": true,
     "esPrincipal": true,
-    "destacados": [
-      "1789004333",
-      "2"
-    ]
+    "destacados": []
   },
   {
     "id": "seineldo",
