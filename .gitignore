@@ -1,0 +1,6 @@
+# Configuracion local con tokens privados (NUNCA subir a GitHub)
+github_vendedores_local.json
+kit_vendedor/config_vendedor.json
+kit_vendedor/.synced_images.json
+__pycache__/
+*.pyc

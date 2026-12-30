@@ -263,6 +263,57 @@
             opacity: 0.72;
         }
 
+        .card.is-featured {
+            border-color: rgba(255, 200, 0, 0.55);
+            box-shadow: 0 0 0 1px rgba(255, 200, 0, 0.18), 0 8px 24px rgba(255, 200, 0, 0.08);
+        }
+
+        .card.is-featured:hover {
+            border-color: #ffc107;
+            box-shadow: 0 12px 30px rgba(255, 193, 7, 0.18);
+        }
+
+        .featured-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, #ffd54f, #ffb300);
+            color: #111;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            z-index: 2;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        }
+
+        .vendor-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+            color: #bdbdbd;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 3px 9px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+
+        .detail-pill.featured {
+            background: rgba(255, 193, 7, 0.18);
+            border-color: rgba(255, 193, 7, 0.55);
+            color: #ffd54f;
+        }
+
+        .detail-pill.vendor {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: #3a3a3a;
+            color: #d8d8d8;
+        }
+
         .card.is-sold .img-container img {
             filter: grayscale(40%);
         }
@@ -915,8 +966,12 @@
                 <input type="checkbox" id="hideSoldCheckbox">
                 Ocultar vendidos
             </label>
+            <select id="vendorSelect" class="sort-select" aria-label="Filtrar por vendedor" style="display: none;">
+                <option value="all">Todos los vendedores</option>
+            </select>
             <select id="sortSelect" class="sort-select" aria-label="Ordenar productos">
-                <option value="recent">Más recientes</option>
+                <option value="featured">Destacados y más nuevos</option>
+                <option value="recent">Más nuevos primero</option>
                 <option value="price-asc">Menor precio</option>
                 <option value="price-desc">Mayor precio</option>
                 <option value="az">Nombre (A-Z)</option>
@@ -970,7 +1025,15 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const NUMERO_WHATSAPP = '5491165827370';
+            const DEFAULT_VENDOR = {
+                id: 'ricky',
+                nombre: 'Ricky',
+                whatsapp: '5491165827370',
+                baseUrl: './',
+                activo: true,
+                esPrincipal: true,
+                destacados: []
+            };
             const ITEMS_PER_PAGE = 12;
             const WA_ICON = '<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>';
             const PLACEHOLDER_SVG = '<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
@@ -979,14 +1042,39 @@
             const paginationEl = document.getElementById('pagination');
             const resultsCountEl = document.getElementById('resultsCount');
             const searchInput = document.getElementById('searchInput');
+            const vendorSelect = document.getElementById('vendorSelect');
             const sortSelect = document.getElementById('sortSelect');
             const hideSoldCheckbox = document.getElementById('hideSoldCheckbox');
 
             let allProducts = [];
+            let activeVendors = [];
             let activeCategory = 'all';
+            let activeVendor = 'all';
             let currentPage = 1;
 
             // --- Helpers ---
+            function normalizeBaseUrl(url) {
+                const u = String(url || './').trim();
+                if (!u || u === './') return './';
+                return u.endsWith('/') ? u : u + '/';
+            }
+
+            function resolveImgUrl(prod, filename) {
+                if (!filename) return '';
+                if (/^https?:\/\//i.test(filename)) return filename;
+                const base = prod._baseUrl || './';
+                return base === './' ? `imagenes/${filename}` : `${base}imagenes/${filename}`;
+            }
+
+            function getProductTimestamp(prod, fallbackIndex) {
+                if (typeof prod.creado_en === 'number' && !Number.isNaN(prod.creado_en)) return prod.creado_en;
+                const parsedDate = prod.creado_en ? Date.parse(prod.creado_en) : NaN;
+                if (!Number.isNaN(parsedDate)) return Math.floor(parsedDate / 1000);
+                const numericId = Number(prod.id);
+                if (!Number.isNaN(numericId) && numericId > 0) return numericId;
+                return fallbackIndex;
+            }
+
             function escapeHtml(str) {
                 return String(str || '')
                     .replace(/&/g, '&amp;')
@@ -1013,8 +1101,9 @@
 
             function openWhatsApp(prod) {
                 const priceText = formatPrice(prod.precio);
-                const textMessage = `¡Hola! Me interesa el producto: *${prod.titulo}* (${priceText}). ¿Podrías confirmarme si sigue disponible?`;
-                const waURL = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(textMessage)}`;
+                const waNum = prod._vendorWa || DEFAULT_VENDOR.whatsapp;
+                const textMessage = `¡Hola${prod._vendorName ? ' ' + prod._vendorName : ''}! Me interesa el producto: *${prod.titulo}* (${priceText}). ¿Podrías confirmarme si sigue disponible?`;
+                const waURL = `https://wa.me/${waNum}?text=${encodeURIComponent(textMessage)}`;
                 window.open(waURL, '_blank');
             }
 
@@ -1077,7 +1166,7 @@
             const detailShareBtn = document.getElementById('detailShareBtn');
 
             function openProductDetail(prod) {
-                const imgs = (prod.imagenes || []).map(img => `imagenes/${img}`);
+                const imgs = (prod.imagenes || []).map(img => resolveImgUrl(prod, img));
                 let activeImgIndex = 0;
 
                 // Galería principal
@@ -1110,6 +1199,8 @@
                 // Badges
                 const estado = prod.estado || 'Disponible';
                 let badgesHtml = `<span class="detail-pill">${escapeHtml(prod.categoria || 'General')}</span>`;
+                if (prod._destacado) badgesHtml += `<span class="detail-pill featured">★ Destacado</span>`;
+                if (prod._vendorName) badgesHtml += `<span class="detail-pill vendor">👤 ${escapeHtml(prod._vendorName)}</span>`;
                 if (estado === 'Reservado') badgesHtml += `<span class="detail-pill reservado">Reservado</span>`;
                 if (estado === 'Vendido') badgesHtml += `<span class="detail-pill vendido">Vendido</span>`;
                 if (prod.condicion) badgesHtml += `<span class="detail-pill cond">${escapeHtml(prod.condicion)}</span>`;
@@ -1138,20 +1229,24 @@
                 }
 
                 // Botón WhatsApp
+                const waLabel = activeVendors.length > 1 && prod._vendorName
+                    ? `Consultar a ${escapeHtml(prod._vendorName)}`
+                    : 'Consultar por WhatsApp';
                 if (estado === 'Vendido') {
                     detailWaBtn.disabled = true;
                     detailWaBtn.innerHTML = 'Producto vendido';
                     detailWaBtn.onclick = null;
                 } else {
                     detailWaBtn.disabled = false;
-                    detailWaBtn.innerHTML = `${WA_ICON} Consultar por WhatsApp`;
+                    detailWaBtn.innerHTML = `${WA_ICON} ${waLabel}`;
                     detailWaBtn.onclick = () => openWhatsApp(prod);
                 }
 
                 // Botón Compartir link
+                const shareId = prod._globalId || prod.id;
                 detailShareBtn.textContent = '🔗 Copiar enlace del producto';
                 detailShareBtn.onclick = async () => {
-                    const shareUrl = `${window.location.origin}${window.location.pathname}?p=${encodeURIComponent(prod.id)}`;
+                    const shareUrl = `${window.location.origin}${window.location.pathname}?p=${encodeURIComponent(shareId)}`;
                     try {
                         await navigator.clipboard.writeText(shareUrl);
                         detailShareBtn.textContent = '✓ ¡Enlace copiado!';
@@ -1163,7 +1258,7 @@
 
                 // Actualizar URL sin recargar
                 const url = new URL(window.location);
-                url.searchParams.set('p', prod.id);
+                url.searchParams.set('p', shareId);
                 window.history.replaceState({}, '', url);
 
                 productModal.classList.add('active');
@@ -1209,17 +1304,26 @@
                     const matchCat = activeCategory === 'all' || activeCategory === cat;
                     if (!matchCat) return false;
 
+                    if (activeVendor !== 'all' && p._vendorId !== activeVendor) return false;
+
                     if (hideSold && (p.estado || 'Disponible') === 'Vendido') return false;
 
                     if (query) {
-                        const haystack = `${p.titulo || ''} ${p.descripcion || ''} ${p.detalles || ''} ${p.categoria || ''} ${p.condicion || ''}`.toLowerCase();
+                        const haystack = `${p.titulo || ''} ${p.descripcion || ''} ${p.detalles || ''} ${p.categoria || ''} ${p.condicion || ''} ${p._vendorName || ''}`.toLowerCase();
                         if (!haystack.includes(query)) return false;
                     }
                     return true;
                 });
 
-                if (sortBy === 'recent') {
-                    list = list.slice().reverse();
+                if (sortBy === 'featured') {
+                    list = list.slice().sort((a, b) => {
+                        const fa = a._destacado ? 1 : 0;
+                        const fb = b._destacado ? 1 : 0;
+                        if (fb !== fa) return fb - fa;
+                        return (b._sortTimestamp || 0) - (a._sortTimestamp || 0);
+                    });
+                } else if (sortBy === 'recent') {
+                    list = list.slice().sort((a, b) => (b._sortTimestamp || 0) - (a._sortTimestamp || 0));
                 } else if (sortBy === 'price-asc') {
                     list = list.slice().sort((a, b) => parsePrice(a.precio) - parsePrice(b.precio));
                 } else if (sortBy === 'price-desc') {
@@ -1262,7 +1366,7 @@
                 }
 
                 products.forEach(prod => {
-                    const imgs = (prod.imagenes || []).map(img => `imagenes/${img}`);
+                    const imgs = (prod.imagenes || []).map(img => resolveImgUrl(prod, img));
                     const estado = prod.estado || 'Disponible';
                     const isSold = estado === 'Vendido';
 
@@ -1283,17 +1387,27 @@
                     if (estado === 'Reservado') statusHtml = '<span class="status-badge status-reservado">Reservado</span>';
                     else if (estado === 'Vendido') statusHtml = '<span class="status-badge status-vendido">Vendido</span>';
 
+                    const featuredHtml = prod._destacado ? '<span class="featured-badge">★ Destacado</span>' : '';
+                    const vendorHtml = activeVendors.length > 1 && prod._vendorName
+                        ? `<div class="vendor-tag">👤 ${escapeHtml(prod._vendorName)}</div>`
+                        : '';
+                    const waCardLabel = activeVendors.length > 1 && prod._vendorName
+                        ? `Consultar a ${escapeHtml(prod._vendorName)}`
+                        : 'Consultar por WhatsApp';
+
                     const condHtml = prod.condicion ? `<div class="card-condition">${escapeHtml(prod.condicion)}</div>` : '';
 
                     const card = document.createElement('article');
-                    card.className = 'card' + (isSold ? ' is-sold' : '');
+                    card.className = 'card' + (isSold ? ' is-sold' : '') + (prod._destacado ? ' is-featured' : '');
                     card.innerHTML = `
                         <div class="img-container">
                             ${statusHtml}
+                            ${featuredHtml}
                             <span class="category-badge">${escapeHtml(prod.categoria || 'General')}</span>
                             ${imagenHtml}
                         </div>
                         <div class="card-content">
+                            ${vendorHtml}
                             <h2 class="card-title">${escapeHtml(prod.titulo)}</h2>
                             ${condHtml}
                             <p class="card-desc">${escapeHtml(prod.descripcion)}</p>
@@ -1303,7 +1417,7 @@
                             <div class="card-actions">
                                 <button class="detail-btn">Ver detalle</button>
                                 <button class="whatsapp-btn" ${isSold ? 'disabled' : ''}>
-                                    ${isSold ? 'Vendido' : `${WA_ICON} Consultar por WhatsApp`}
+                                    ${isSold ? 'Vendido' : `${WA_ICON} ${waCardLabel}`}
                                 </button>
                             </div>
                         </div>
@@ -1426,21 +1540,84 @@
             }
 
             searchInput.addEventListener('input', () => { currentPage = 1; renderPage(); });
+            vendorSelect.addEventListener('change', () => { activeVendor = vendorSelect.value; currentPage = 1; renderPage(); });
             sortSelect.addEventListener('change', () => { currentPage = 1; renderPage(); });
             hideSoldCheckbox.addEventListener('change', () => { currentPage = 1; renderPage(); });
 
-            // --- Carga inicial ---
-            Promise.all([
-                fetch('productos.json').then(r => r.json()),
-                fetch('categorias.json').then(r => r.json()).catch(() => [])
-            ]).then(([products, categories]) => {
-                allProducts = products || [];
-
-                if (!categories || categories.length === 0) {
-                    categories = [...new Set(allProducts.map(p => p.categoria || 'Otro'))].sort();
-                } else {
-                    categories.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+            // --- Carga inicial (multi-vendedor federado) ---
+            async function loadStore() {
+                const cacheKey = Math.floor(Date.now() / 60000);
+                let vendors = [];
+                try {
+                    const vRes = await fetch(`vendedores.json?v=${cacheKey}`);
+                    if (vRes.ok) vendors = await vRes.json();
+                } catch (e) {
+                    console.warn('Usando vendedor por defecto:', e);
                 }
+
+                if (!Array.isArray(vendors) || vendors.length === 0) {
+                    vendors = [DEFAULT_VENDOR];
+                }
+
+                activeVendors = vendors.filter(v => v && v.activo !== false);
+
+                // Mostrar filtro por vendedor solo si hay más de 1 vendedor activo
+                if (activeVendors.length > 1) {
+                    vendorSelect.style.display = 'inline-block';
+                    activeVendors.forEach(v => {
+                        const opt = document.createElement('option');
+                        opt.value = v.id;
+                        opt.textContent = `Vendedor: ${v.nombre}`;
+                        vendorSelect.appendChild(opt);
+                    });
+                }
+
+                const [baseCats, vendorResults] = await Promise.all([
+                    fetch(`categorias.json?v=${cacheKey}`).then(r => r.ok ? r.json() : []).catch(() => []),
+                    Promise.allSettled(activeVendors.map(async vendor => {
+                        const baseUrl = normalizeBaseUrl(vendor.baseUrl);
+                        const jsonUrl = baseUrl === './'
+                            ? `productos.json?v=${cacheKey}`
+                            : `${baseUrl}productos.json?v=${cacheKey}`;
+                        const res = await fetch(jsonUrl);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const prods = await res.json();
+                        const destacadosSet = new Set((vendor.destacados || []).map(String));
+                        return (prods || []).map((p, idx) => ({
+                            ...p,
+                            _vendorId: vendor.id,
+                            _vendorName: vendor.nombre,
+                            _vendorWa: vendor.whatsapp,
+                            _baseUrl: baseUrl,
+                            _globalId: vendor.esPrincipal ? String(p.id) : `${vendor.id}-${p.id}`,
+                            _destacado: destacadosSet.has(String(p.id)),
+                            _sortTimestamp: getProductTimestamp(p, idx + 1)
+                        }));
+                    }))
+                ]);
+
+                allProducts = [];
+                vendorResults.forEach((result, i) => {
+                    if (result.status === 'fulfilled') {
+                        allProducts.push(...result.value);
+                    } else {
+                        console.warn(`No se pudo cargar el catálogo de ${activeVendors[i]?.nombre}:`, result.reason);
+                    }
+                });
+
+                // Unir categorías base + categorías de productos de todos los vendedores (sin duplicados)
+                const catMap = new Map();
+                (baseCats || []).forEach(c => {
+                    const clean = String(c || '').trim();
+                    if (clean) catMap.set(clean.toLowerCase(), clean);
+                });
+                allProducts.forEach(p => {
+                    const clean = String(p.categoria || '').trim();
+                    if (clean && !catMap.has(clean.toLowerCase())) {
+                        catMap.set(clean.toLowerCase(), clean);
+                    }
+                });
+                const categories = Array.from(catMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
 
                 renderFilters(categories);
                 renderPage();
@@ -1449,10 +1626,12 @@
                 const params = new URLSearchParams(window.location.search);
                 const targetId = params.get('p');
                 if (targetId) {
-                    const found = allProducts.find(p => String(p.id) === String(targetId));
+                    const found = allProducts.find(p => String(p._globalId) === String(targetId) || String(p.id) === String(targetId));
                     if (found) openProductDetail(found);
                 }
-            }).catch(error => {
+            }
+
+            loadStore().catch(error => {
                 console.error('Error cargando datos:', error);
                 resultsCountEl.textContent = 'Error al cargar el catálogo.';
             });

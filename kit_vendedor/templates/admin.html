@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Vendedor - Mi Catálogo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --text-color: #e0e0e0;
+            --card-bg: #151515;
+            --primary-accent: #00e5ff;
+            --border-color: #2a2a2a;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .layout-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        @media (min-width: 900px) {
+            .layout-container { grid-template-columns: 400px 1fr; }
+        }
+        .store-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+        .img-container {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #1f1f1f, #2a2a2a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .category-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background-color: rgba(0,0,0,0.6);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .status-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .status-reservado { background: rgba(255, 193, 7, 0.9); color: #000; }
+        .status-vendido { background: rgba(255, 68, 68, 0.9); color: #fff; }
+        .store-card-content { padding: 24px; display: flex; flex-direction: column; flex-grow: 1; }
+        .store-card-title { font-size: 1.2rem; margin: 0 0 8px 0; color: #fff; font-weight: 600; }
+        .store-card-desc { font-size: 0.95rem; color: #888; margin: 0 0 24px 0; }
+        .store-price { font-size: 1.5rem; font-weight: 700; color: #b3ff00; margin-bottom: 12px; }
+        h1, h2 { color: #fff; }
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            background-color: #1a1a1a;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        button {
+            background-color: var(--primary-accent);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { background-color: #00b8cc; }
+        .btn-danger { background-color: #ff4444; color: white; }
+        .btn-danger:hover { background-color: #cc0000; }
+        .btn-git { background-color: #25D366; width: 100%; font-size: 1.2rem; padding: 15px; margin-bottom: 20px; }
+        .btn-git:hover { background-color: #1ebe57; }
+        .product-list { display: grid; gap: 15px; }
+        .product-item {
+            background-color: #1a1a1a;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .product-info h3 { margin: 0 0 5px 0; color: var(--primary-accent); }
+        .product-info p { margin: 0; font-size: 0.9rem; color: #888; }
+        .estado-select { width: auto; padding: 6px 10px; font-size: 0.85rem; border-radius: 4px; cursor: pointer; }
+        .estado-select.is-reservado { border-color: #ffc107; color: #ffc107; }
+        .estado-select.is-vendido { border-color: #ff4444; color: #ff4444; }
+        .field-hint { font-size: 0.8rem; color: #888; margin-top: 4px; display: block; }
+        .custom-modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .custom-modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .custom-modal-box {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; text-align: center;
+        }
+        .custom-modal-msg { font-size: 1.05rem; margin-bottom: 20px; color: #fff; }
+        .custom-modal-input { width: 100%; padding: 12px; margin-bottom: 20px; display: none; }
+        .custom-modal-buttons { display: flex; justify-content: center; gap: 15px; }
+        .btn-confirm { background: var(--primary-accent); color: #000; }
+        .btn-cancel { background: #333; color: #fff; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="layout-container">
+    <div class="sidebar" style="margin-top: 60px;">
+        {% if ultimo_producto %}
+        <h3 style="margin-top:0; color:#aaa;">Último producto cargado:</h3>
+        <article class="store-card">
+            <div class="img-container">
+                {% if ultimo_producto.estado == 'Reservado' %}
+                <span class="status-badge status-reservado">Reservado</span>
+                {% elif ultimo_producto.estado == 'Vendido' %}
+                <span class="status-badge status-vendido">Vendido</span>
+                {% endif %}
+                <span class="category-badge">{{ ultimo_producto.categoria }}</span>
+                {% if ultimo_producto.imagenes %}
+                <img src="/imagenes/{{ ultimo_producto.imagenes[0] }}" alt="{{ ultimo_producto.titulo }}" style="width: 100%; height: 100%; object-fit: contain;">
+                {% endif %}
+            </div>
+            <div class="store-card-content">
+                <h2 class="store-card-title">{{ ultimo_producto.titulo }}</h2>
+                {% if ultimo_producto.condicion %}
+                <p style="font-size: 0.8rem; color: var(--primary-accent); margin: 0 0 8px 0;">{{ ultimo_producto.condicion }}</p>
+                {% endif %}
+                <p class="store-card-desc">{{ ultimo_producto.descripcion }}</p>
+                <div class="store-price">{{ ultimo_producto.precio }}</div>
+            </div>
+        </article>
+        {% endif %}
+    </div>
+
+    <div class="main-content">
+        <h1 style="margin: 0 0 16px 0;">Panel de {{ vendedor_nombre }} 🛠️</h1>
+        <button class="btn-git" id="btnGit">🚀 Publicar productos en la tienda</button>
+
+        <div class="card">
+            <h2>Agregar Nuevo Producto</h2>
+            <form action="/api/productos" method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Título:</label>
+                    <input type="text" name="titulo" required>
+                </div>
+                <div class="form-group">
+                    <label>Categoría:</label>
+                    <div style="display: flex; gap: 10px;">
+                        <select name="categoria" id="categoriaSelect" required style="flex-grow: 1;">
+                            {% for cat in categorias %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" id="btnAddCat" style="width: auto; padding: 10px 15px; font-size: 1.2rem; line-height: 1;">+</button>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Precio:</label>
+                        <input type="text" name="precio" placeholder="Ej: $ 45.000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Estado:</label>
+                        <select name="estado">
+                            <option value="Disponible" selected>Disponible</option>
+                            <option value="Reservado">Reservado</option>
+                            <option value="Vendido">Vendido</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Condición (opcional):</label>
+                    <input type="text" name="condicion" list="condicionesList" placeholder="Ej: Nuevo, Caja abierta, Usado - Excelente">
+                    <datalist id="condicionesList">
+                        <option value="Nuevo - Sellado">
+                        <option value="Nuevo - Caja abierta">
+                        <option value="Usado - Como nuevo">
+                        <option value="Usado - Buen estado">
+                    </datalist>
+                </div>
+                <div class="form-group">
+                    <label>Descripción corta (se ve en la tarjeta):</label>
+                    <textarea name="descripcion" rows="2" required placeholder="Resumen breve del producto..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Detalles completos / Ficha técnica (opcional):</label>
+                    <textarea name="detalles" rows="4" placeholder="Una característica por línea. Ej:&#10;Marca: Hasegawa&#10;Escala: 1/72"></textarea>
+                    <span class="field-hint">Tip: las líneas con ":" se muestran como ficha técnica prolija.</span>
+                </div>
+                <div class="form-group">
+                    <label>Imágenes:</label>
+                    <input type="file" name="imagenes" accept="image/*" multiple required>
+                </div>
+                <button type="submit">Guardar Producto</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
+                <h2 style="margin: 0;">Mis Productos ({{ productos | length }})</h2>
+                <input type="text" id="adminSearch" placeholder="Filtrar productos..." style="max-width: 260px;">
+            </div>
+            <div class="product-list" id="adminProductList">
+                {% for p in productos | reverse %}
+                {% set est = p.estado or 'Disponible' %}
+                <div class="product-item" data-search="{{ (p.titulo ~ ' ' ~ p.categoria ~ ' ' ~ est) | lower }}">
+                    <div class="product-info">
+                        <h3>{{ p.titulo }}</h3>
+                        <p>{{ p.categoria | upper }} - {{ p.precio }}{% if p.condicion %} · {{ p.condicion }}{% endif %}</p>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                        <select class="estado-select {% if est == 'Reservado' %}is-reservado{% elif est == 'Vendido' %}is-vendido{% endif %}" data-id="{{ p.id }}">
+                            <option value="Disponible" {% if est == 'Disponible' %}selected{% endif %}>Disponible</option>
+                            <option value="Reservado" {% if est == 'Reservado' %}selected{% endif %}>Reservado</option>
+                            <option value="Vendido" {% if est == 'Vendido' %}selected{% endif %}>Vendido</option>
+                        </select>
+                        <a href="/edit/{{ p.id }}" style="background-color: var(--primary-accent); color: #000; padding: 8px 14px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 0.9rem;">Editar</a>
+                        <form action="/api/productos/delete/{{ p.id }}" method="POST" onsubmit="event.preventDefault(); showModal({type: 'confirm', message: '¿Seguro que querés borrar este producto?', onConfirm: (res) => { if(res) this.submit(); } });">
+                            <button type="submit" class="btn-danger" style="padding: 8px 14px; font-size: 0.9rem;">Borrar</button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <p>Todavía no cargaste productos.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="customModal" class="custom-modal-overlay">
+    <div class="custom-modal-box">
+        <div id="customModalMsg" class="custom-modal-msg">Mensaje</div>
+        <input type="text" id="customModalInput" class="custom-modal-input" placeholder="Escribe aquí..." autocomplete="off">
+        <div class="custom-modal-buttons">
+            <button id="customModalCancel" class="btn-cancel">Cancelar</button>
+            <button id="customModalConfirm" class="btn-confirm">Aceptar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showModal({ message, type = 'alert', onConfirm = null }) {
+        const overlay = document.getElementById('customModal');
+        const msgEl = document.getElementById('customModalMsg');
+        const inputEl = document.getElementById('customModalInput');
+        const btnCancel = document.getElementById('customModalCancel');
+        const btnConfirm = document.getElementById('customModalConfirm');
+        msgEl.innerText = message;
+        inputEl.style.display = type === 'prompt' ? 'block' : 'none';
+        inputEl.value = '';
+        btnCancel.style.display = (type === 'prompt' || type === 'confirm') ? 'block' : 'none';
+        if (type === 'prompt') setTimeout(() => inputEl.focus(), 100);
+        overlay.classList.add('active');
+        const closeModal = () => { overlay.classList.remove('active'); btnConfirm.onclick = null; btnCancel.onclick = null; };
+        btnConfirm.onclick = () => { const res = type === 'prompt' ? inputEl.value : true; closeModal(); if (onConfirm) onConfirm(res); };
+        btnCancel.onclick = () => { closeModal(); if (onConfirm) onConfirm(type === 'prompt' ? null : false); };
+    }
+
+    document.getElementById('btnGit').addEventListener('click', async (e) => {
+        const btn = e.target;
+        const originalText = btn.innerText;
+        btn.innerText = "Publicando...";
+        btn.disabled = true;
+        try {
+            const response = await fetch('/api/publicar', { method: 'POST' });
+            const result = await response.json();
+            showModal({ message: result.message || (response.ok ? '🚀 ¡Publicado!' : 'Error al publicar.') });
+        } catch (err) {
+            showModal({ message: 'Error al comunicarse con el servidor local.' });
+        }
+        btn.innerText = originalText;
+        btn.disabled = false;
+    });
+
+    document.getElementById('btnAddCat').addEventListener('click', () => {
+        showModal({
+            type: 'prompt',
+            message: 'Nombre de la nueva categoría:',
+            onConfirm: async (nueva) => {
+                if (nueva && nueva.trim()) {
+                    const res = await fetch('/api/categorias', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ categoria: nueva })
+                    });
+                    if (res.ok) window.location.reload();
+                }
+            }
+        });
+    });
+
+    document.getElementById('adminSearch').addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('#adminProductList .product-item').forEach(item => {
+            item.style.display = (item.getAttribute('data-search') || '').includes(q) ? 'flex' : 'none';
+        });
+    });
+
+    document.querySelectorAll('.estado-select').forEach(sel => {
+        sel.addEventListener('change', async () => {
+            const id = sel.getAttribute('data-id');
+            const estado = sel.value;
+            sel.classList.remove('is-reservado', 'is-vendido');
+            if (estado === 'Reservado') sel.classList.add('is-reservado');
+            if (estado === 'Vendido') sel.classList.add('is-vendido');
+            await fetch(`/api/productos/estado/${id}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ estado })
+            });
+        });
+    });
+</script>
+</body>
+</html>

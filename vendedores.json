@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ricky",
+    "nombre": "Ricky",
+    "whatsapp": "5491165827370",
+    "baseUrl": "./",
+    "activo": true,
+    "esPrincipal": true,
+    "destacados": [
+      "1789004333",
+      "2"
+    ]
+  },
+  {
+    "id": "seineldo",
+    "nombre": "Seineldo",
+    "whatsapp": "5491166519501",
+    "baseUrl": "https://rick-0019.github.io/vendedores-tienda/seineldo/",
+    "activo": true,
+    "esPrincipal": false,
+    "destacados": []
+  }
+]

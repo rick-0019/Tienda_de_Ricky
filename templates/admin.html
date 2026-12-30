@@ -330,6 +330,107 @@
         }
         .btn-confirm { background-color: var(--primary-accent); color: #000; }
         .btn-cancel { background-color: #333; color: #fff; display: none; }
+
+        /* --- Tabs y Vendedores --- */
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+        .tab-btn {
+            background: #1a1a1a;
+            color: #ccc;
+            border: 1px solid var(--border-color);
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .tab-btn.active {
+            background: var(--primary-accent);
+            color: #000;
+            border-color: var(--primary-accent);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .btn-star {
+            background: #1f1f1f;
+            color: #aaa;
+            border: 1px solid #444;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .btn-star.is-featured {
+            background: rgba(255, 200, 0, 0.16);
+            color: #ffd54f;
+            border-color: #ffc107;
+        }
+        .vendor-card {
+            background: #1a1a1a;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        .vendor-card.is-paused {
+            opacity: 0.65;
+            border-style: dashed;
+        }
+        .vendor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .vendor-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+        .vendor-badge.active { background: rgba(37, 211, 102, 0.2); color: #25D366; }
+        .vendor-badge.paused { background: rgba(255, 68, 68, 0.2); color: #ff6b6b; }
+        .vendor-badge.main { background: rgba(0, 229, 255, 0.18); color: var(--primary-accent); }
+        .vendor-meta {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 6px;
+            word-break: break-all;
+        }
+        .vendor-products-box {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #2a2a2a;
+            display: none;
+        }
+        .vendor-prod-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            background: #121212;
+            border: 1px solid #252525;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-secondary {
+            background: #2a2a2a;
+            color: #e0e0e0;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+        }
+        .btn-secondary:hover { background: #3a3a3a; }
     </style>
 
 
@@ -376,7 +477,13 @@
         </div>
     
     <button class="btn-git" id="btnGit">🚀 Subir cambios a GitHub ahora</button>
-    
+
+    <div class="admin-tabs">
+        <button type="button" class="tab-btn active" data-tab="tab-productos">📦 Mis Productos</button>
+        <button type="button" class="tab-btn" data-tab="tab-vendedores">👥 Vendedores y Destacados ({{ vendedores | length }})</button>
+    </div>
+
+    <div id="tab-productos" class="tab-panel active">
     <div class="card">
         <h2>Agregar Nuevo Producto</h2>
         <form action="/api/productos" method="POST" enctype="multipart/form-data">
@@ -450,6 +557,10 @@
                     <p>{{ p.categoria | upper }} - {{ p.precio }}{% if p.condicion %} · {{ p.condicion }}{% endif %}</p>
                 </div>
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    {% set is_dest = (p.id | string) in principal_destacados %}
+                    <button type="button" class="btn-star {% if is_dest %}is-featured{% endif %}" data-vendor="{{ principal_id }}" data-id="{{ p.id }}" title="Destacar este producto en portada">
+                        {% if is_dest %}★ Destacado{% else %}☆ Destacar{% endif %}
+                    </button>
                     <select class="estado-select {% if est == 'Reservado' %}is-reservado{% elif est == 'Vendido' %}is-vendido{% endif %}" data-id="{{ p.id }}" title="Cambiar estado">
                         <option value="Disponible" {% if est == 'Disponible' %}selected{% endif %}>Disponible</option>
                         <option value="Reservado" {% if est == 'Reservado' %}selected{% endif %}>Reservado</option>
@@ -463,6 +574,108 @@
             </div>
             {% else %}
             <p>No hay productos registrados.</p>
+            {% endfor %}
+        </div>
+    </div>
+    </div> <!-- fin tab-productos -->
+
+    <div id="tab-vendedores" class="tab-panel">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h2 style="margin: 0;">⚙️ Configuración del Repo de Vendedores</h2>
+                {% if gh_config.github_token %}
+                <span class="vendor-badge active">✓ Token guardado localmente</span>
+                {% else %}
+                <span class="vendor-badge paused">Falta configurar token</span>
+                {% endif %}
+            </div>
+            <p style="color: #999; font-size: 0.88rem; margin: 8px 0 14px 0;">
+                Se configura <strong>una sola vez</strong>. Estos datos se guardan solo en tu PC (<code>.gitignore</code> evita que el token se suba a tu repo público) y se usan para generar los Kits <code>.zip</code> listos para tus amigos.
+            </p>
+            <form id="formGhConfig">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tu usuario de GitHub:</label>
+                        <input type="text" id="ghOwner" value="{{ gh_config.github_owner }}" placeholder="Ej: rick-0019" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre del repo para vendedores:</label>
+                        <input type="text" id="ghRepo" value="{{ gh_config.github_repo }}" placeholder="Ej: vendedores-tienda" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Rama (branch):</label>
+                        <input type="text" id="ghBranch" value="{{ gh_config.github_branch or 'main' }}" placeholder="main" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Token de GitHub (solo para ese repo):</label>
+                        <input type="password" id="ghToken" placeholder="{% if gh_config.github_token %}•••••••• (dejá vacío para mantener el actual){% else %}Pegá acá tu github_pat_...{% endif %}">
+                    </div>
+                </div>
+                <button type="submit" class="btn-secondary">💾 Guardar configuración local</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Dar de Alta Nuevo Vendedor</h2>
+            <p style="color: #999; font-size: 0.9rem; margin-top: 0; margin-bottom: 16px;">
+                Solo cargá nombre y WhatsApp. Después apretá <strong>📦 Descargar Kit (.zip)</strong> y mandáselo: tu amigo solo descomprime y hace doble clic en <code>run_admin.bat</code> (sin cuenta de GitHub ni Git).
+            </p>
+            <form id="formAddVendor">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre del vendedor:</label>
+                        <input type="text" id="vendorNombre" placeholder="Ej: Pablo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp (con código de país, sin + ni espacios):</label>
+                        <input type="text" id="vendorWa" placeholder="Ej: 5491155556666" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>URL personalizada (opcional — dejá vacío para usar tu repo de vendedores):</label>
+                    <input type="url" id="vendorUrl" placeholder="Automático: https://{{ gh_config.github_owner }}.github.io/{{ gh_config.github_repo }}/nombre/">
+                </div>
+                <button type="submit">➕ Agregar Vendedor</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Vendedores en la Tienda ({{ vendedores | length }})</h2>
+            <p style="color: #999; font-size: 0.88rem; margin-top: 0; margin-bottom: 16px;">
+                Usá <strong>Pausar</strong> para ocultar al instante todos los productos de un vendedor (y luego apretá <em>Subir cambios a GitHub</em>). Usá <strong>Ver productos / Destacar</strong> para elegir qué productos aparecen con estrella ★ arriba de todo.
+            </p>
+            {% for v in vendedores %}
+            <div class="vendor-card {% if not v.activo %}is-paused{% endif %}" data-vendor-card="{{ v.id }}">
+                <div class="vendor-header">
+                    <div>
+                        <strong style="font-size: 1.1rem; color: #fff;">{{ v.nombre }}</strong>
+                        {% if v.esPrincipal %}
+                        <span class="vendor-badge main">Principal</span>
+                        {% endif %}
+                        {% if v.activo %}
+                        <span class="vendor-badge active">Activo</span>
+                        {% else %}
+                        <span class="vendor-badge paused">Pausado</span>
+                        {% endif %}
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="btn-secondary btn-load-vendor-prods" data-vendor="{{ v.id }}">★ Ver productos / Destacar</button>
+                        {% if not v.esPrincipal %}
+                        <button type="button" class="btn-secondary btn-download-kit" data-vendor="{{ v.id }}" style="border: 1px solid var(--primary-accent); color: var(--primary-accent);">📦 Descargar Kit (.zip)</button>
+                        <button type="button" class="btn-secondary btn-toggle-vendor" data-vendor="{{ v.id }}">
+                            {% if v.activo %}⏸️ Pausar{% else %}▶️ Activar{% endif %}
+                        </button>
+                        <button type="button" class="btn-danger btn-delete-vendor" data-vendor="{{ v.id }}" data-name="{{ v.nombre }}" style="padding: 8px 12px; font-size: 0.85rem;">Eliminar</button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="vendor-meta">
+                    📱 WhatsApp: {{ v.whatsapp }} · 🌐 Origen: {{ v.baseUrl }} · ⭐ Destacados: <span class="vendor-dest-count" data-vendor="{{ v.id }}">{{ (v.destacados or []) | length }}</span>
+                </div>
+                <div class="vendor-products-box" id="vendor-prods-{{ v.id }}"></div>
+            </div>
             {% endfor %}
         </div>
     </div>
@@ -621,6 +834,220 @@
                     if (!res.ok) showModal({ message: 'No se pudo actualizar el estado.' });
                 } catch (e) {
                     showModal({ message: 'Error de conexión al cambiar estado.' });
+                }
+            });
+        });
+
+        // --- TABS ---
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                const target = document.getElementById(btn.getAttribute('data-tab'));
+                if (target) target.classList.add('active');
+            });
+        });
+
+        // --- DESTACAR / QUITAR DESTACADO (SOLO DUEÑO) ---
+        async function toggleDestacadoBtn(btn) {
+            const vid = btn.getAttribute('data-vendor');
+            const pid = btn.getAttribute('data-id');
+            try {
+                const res = await fetch(`/api/vendedores/${encodeURIComponent(vid)}/destacado`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prod_id: pid })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    btn.classList.toggle('is-featured', data.destacado);
+                    btn.textContent = data.destacado ? '★ Destacado' : '☆ Destacar';
+                    const countEl = document.querySelector(`.vendor-dest-count[data-vendor="${vid}"]`);
+                    if (countEl) {
+                        const curr = parseInt(countEl.textContent || '0', 10);
+                        countEl.textContent = Math.max(0, curr + (data.destacado ? 1 : -1));
+                    }
+                } else {
+                    showModal({ message: data.message || 'No se pudo cambiar el destacado.' });
+                }
+            } catch (e) {
+                showModal({ message: 'Error de conexión al actualizar destacado.' });
+            }
+        }
+
+        document.querySelectorAll('.btn-star').forEach(btn => {
+            btn.addEventListener('click', () => toggleDestacadoBtn(btn));
+        });
+
+        // --- GUARDAR CONFIG LOCAL DE GITHUB VENDEDORES ---
+        const formGhConfig = document.getElementById('formGhConfig');
+        if (formGhConfig) {
+            formGhConfig.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const payload = {
+                    github_owner: document.getElementById('ghOwner').value,
+                    github_repo: document.getElementById('ghRepo').value,
+                    github_branch: document.getElementById('ghBranch').value,
+                    github_token: document.getElementById('ghToken').value
+                };
+                try {
+                    const res = await fetch('/api/vendedores/github-config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) {
+                        showModal({ message: '✅ Configuración guardada en tu PC (no se sube a GitHub).', onConfirm: () => window.location.reload() });
+                    } else {
+                        showModal({ message: 'Error al guardar configuración.' });
+                    }
+                } catch (err) {
+                    showModal({ message: 'Error de conexión.' });
+                }
+            });
+        }
+
+        // --- DESCARGAR KIT ZIP PARA UN VENDEDOR ---
+        document.querySelectorAll('.btn-download-kit').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const vid = btn.getAttribute('data-vendor');
+                try {
+                    const res = await fetch(`/api/vendedores/${encodeURIComponent(vid)}/kit.zip`);
+                    if (!res.ok) {
+                        const data = await res.json().catch(() => ({}));
+                        showModal({ message: data.message || 'No se pudo generar el Kit.' });
+                        return;
+                    }
+                    const blob = await res.blob();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `kit_${vid}.zip`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                } catch (err) {
+                    showModal({ message: 'Error al descargar el Kit.' });
+                }
+            });
+        });
+
+        // --- AGREGAR VENDEDOR ---
+        const formAddVendor = document.getElementById('formAddVendor');
+        if (formAddVendor) {
+            formAddVendor.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const payload = {
+                    nombre: document.getElementById('vendorNombre').value,
+                    whatsapp: document.getElementById('vendorWa').value,
+                    baseUrl: document.getElementById('vendorUrl').value
+                };
+                try {
+                    const res = await fetch('/api/vendedores', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        window.location.reload();
+                    } else {
+                        showModal({ message: data.message || 'Error al agregar vendedor.' });
+                    }
+                } catch (err) {
+                    showModal({ message: 'Error de conexión al agregar vendedor.' });
+                }
+            });
+        }
+
+        // --- PAUSAR / ACTIVAR VENDEDOR ---
+        document.querySelectorAll('.btn-toggle-vendor').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const vid = btn.getAttribute('data-vendor');
+                try {
+                    const res = await fetch(`/api/vendedores/${encodeURIComponent(vid)}/toggle`, { method: 'POST' });
+                    if (res.ok) window.location.reload();
+                    else {
+                        const data = await res.json();
+                        showModal({ message: data.message || 'Error al cambiar estado.' });
+                    }
+                } catch (e) {
+                    showModal({ message: 'Error de conexión.' });
+                }
+            });
+        });
+
+        // --- ELIMINAR VENDEDOR ---
+        document.querySelectorAll('.btn-delete-vendor').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const vid = btn.getAttribute('data-vendor');
+                const vname = btn.getAttribute('data-name');
+                showModal({
+                    type: 'confirm',
+                    message: `¿Seguro que querés eliminar a "${vname}" de tu tienda? Sus productos dejarán de mostrarse cuando subas a GitHub.`,
+                    onConfirm: async (ok) => {
+                        if (!ok) return;
+                        try {
+                            const res = await fetch(`/api/vendedores/${encodeURIComponent(vid)}/delete`, { method: 'POST' });
+                            if (res.ok) window.location.reload();
+                            else {
+                                const data = await res.json();
+                                showModal({ message: data.message || 'No se pudo eliminar.' });
+                            }
+                        } catch (e) {
+                            showModal({ message: 'Error de conexión.' });
+                        }
+                    }
+                });
+            });
+        });
+
+        // --- CARGAR PRODUCTOS DE UN VENDEDOR PARA DESTACAR ---
+        document.querySelectorAll('.btn-load-vendor-prods').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const vid = btn.getAttribute('data-vendor');
+                const box = document.getElementById(`vendor-prods-${vid}`);
+                if (!box) return;
+                if (box.style.display === 'block') {
+                    box.style.display = 'none';
+                    return;
+                }
+                box.style.display = 'block';
+                box.innerHTML = '<p style="color:#888; font-size:0.9rem;">Cargando catálogo del vendedor...</p>';
+                try {
+                    const res = await fetch(`/api/vendedores/${encodeURIComponent(vid)}/productos`);
+                    const data = await res.json();
+                    if (!res.ok) {
+                        box.innerHTML = `<p style="color:#ff6b6b; font-size:0.9rem;">${data.message || 'Error al cargar catálogo.'}</p>`;
+                        return;
+                    }
+                    if (!data.productos || data.productos.length === 0) {
+                        box.innerHTML = '<p style="color:#888; font-size:0.9rem;">Este vendedor todavía no tiene productos cargados.</p>';
+                        return;
+                    }
+                    box.innerHTML = '';
+                    data.productos.forEach(p => {
+                        const row = document.createElement('div');
+                        row.className = 'vendor-prod-row';
+                        const info = document.createElement('div');
+                        info.innerHTML = `<strong style="color:#fff;"></strong><div style="font-size:0.8rem; color:#888;"></div>`;
+                        info.querySelector('strong').textContent = p.titulo;
+                        info.querySelector('div').textContent = `${p.categoria || 'General'} · ${p.precio || ''} · ${p.estado || 'Disponible'}`;
+                        const starBtn = document.createElement('button');
+                        starBtn.type = 'button';
+                        starBtn.className = 'btn-star' + (p.destacado ? ' is-featured' : '');
+                        starBtn.setAttribute('data-vendor', vid);
+                        starBtn.setAttribute('data-id', p.id);
+                        starBtn.textContent = p.destacado ? '★ Destacado' : '☆ Destacar';
+                        starBtn.addEventListener('click', () => toggleDestacadoBtn(starBtn));
+                        row.appendChild(info);
+                        row.appendChild(starBtn);
+                        box.appendChild(row);
+                    });
+                } catch (e) {
+                    box.innerHTML = '<p style="color:#ff6b6b; font-size:0.9rem;">Error de conexión al consultar productos.</p>';
                 }
             });
         });

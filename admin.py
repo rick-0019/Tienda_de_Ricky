@@ -1,8 +1,12 @@
 import os
+import io
+import re
 import json
+import zipfile
 import subprocess
 import time
-from flask import Flask, render_template, request, jsonify, redirect, url_for
+import urllib.request
+from flask import Flask, render_template, request, jsonify, redirect, url_for, send_file
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
@@ -10,6 +14,9 @@ app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_FILE = os.path.join(BASE_DIR, 'productos.json')
 CATS_FILE = os.path.join(BASE_DIR, 'categorias.json')
+VENDORS_FILE = os.path.join(BASE_DIR, 'vendedores.json')
+LOCAL_GH_FILE = os.path.join(BASE_DIR, 'github_vendedores_local.json')
+KIT_DIR = os.path.join(BASE_DIR, 'kit_vendedor')
 IMAGE_DIR = os.path.join(BASE_DIR, 'imagenes')
 
 def read_json():
@@ -33,12 +40,81 @@ def write_categorias(data):
     with open(CATS_FILE, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
+def read_vendedores():
+    if not os.path.exists(VENDORS_FILE):
+        default_vendors = [
+            {
+                "id": "ricky",
+                "nombre": "Ricky",
+                "whatsapp": "5491165827370",
+                "baseUrl": "./",
+                "activo": True,
+                "esPrincipal": True,
+                "destacados": []
+            }
+        ]
+        write_vendedores(default_vendors)
+        return default_vendors
+    with open(VENDORS_FILE, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def write_vendedores(data):
+    with open(VENDORS_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def read_local_gh_config():
+    default_cfg = {
+        "github_owner": "rick-0019",
+        "github_repo": "vendedores-tienda",
+        "github_branch": "main",
+        "github_token": ""
+    }
+    if not os.path.exists(LOCAL_GH_FILE):
+        return default_cfg
+    try:
+        with open(LOCAL_GH_FILE, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+            default_cfg.update(data)
+    except Exception:
+        pass
+    return default_cfg
+
+def write_local_gh_config(data):
+    with open(LOCAL_GH_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def slugify_vendor(name):
+    slug = re.sub(r'[^a-z0-9]+', '-', name.strip().lower()).strip('-')
+    return slug or f"vendedor-{int(time.time())}"
+
+def normalize_base_url(url):
+    u = (url or '').strip()
+    if not u or u == './':
+        return './'
+    if not u.endswith('/'):
+        u += '/'
+    return u
+
 @app.route('/')
 def index():
     productos = read_json()
     categorias = read_categorias()
+    vendedores = read_vendedores()
+    gh_config = read_local_gh_config()
+    principal = next((v for v in vendedores if v.get('esPrincipal')), vendedores[0] if vendedores else None)
+    principal_id = principal['id'] if principal else 'ricky'
+    principal_destacados = set(str(x) for x in (principal.get('destacados', []) if principal else []))
     ultimo_producto = productos[-1] if productos else None
-    return render_template('admin.html', productos=productos, categorias=categorias, ultimo_producto=ultimo_producto)
+    return render_template(
+        'admin.html',
+        productos=productos,
+        categorias=categorias,
+        vendedores=vendedores,
+        gh_config=gh_config,
+        principal_id=principal_id,
+        principal_destacados=principal_destacados,
+        ultimo_producto=ultimo_producto
+    )
 
 @app.route('/imagenes/<filename>')
 def serve_image(filename):
@@ -59,6 +135,11 @@ def serve_productos_json():
 def serve_categorias_json():
     from flask import send_from_directory
     return send_from_directory(BASE_DIR, 'categorias.json')
+
+@app.route('/vendedores.json')
+def serve_vendedores_json():
+    from flask import send_from_directory
+    return send_from_directory(BASE_DIR, 'vendedores.json')
 
 @app.route('/api/categorias', methods=['POST'])
 def add_categoria():
@@ -92,10 +173,12 @@ def add_producto():
             saved_images.append(filename)
             
     productos = read_json()
-    new_id = str(int(time.time()))
+    now_ts = int(time.time())
+    new_id = str(now_ts)
     
     nuevo_producto = {
         "id": new_id,
+        "creado_en": now_ts,
         "titulo": titulo,
         "categoria": categoria,
         "precio": precio,
@@ -172,6 +255,195 @@ def update_producto(prod_id):
             
     write_json(productos)
     return redirect(url_for('index'))
+
+# --- GESTIÓN DE VENDEDORES Y DESTACADOS (SOLO DUEÑO DE LA TIENDA) ---
+
+@app.route('/api/vendedores/github-config', methods=['POST'])
+def save_github_config():
+    data = request.get_json(silent=True) or {}
+    cfg = read_local_gh_config()
+    cfg['github_owner'] = (data.get('github_owner') or cfg['github_owner']).strip()
+    cfg['github_repo'] = (data.get('github_repo') or cfg['github_repo']).strip()
+    cfg['github_branch'] = (data.get('github_branch') or 'main').strip()
+    # Si viene vacío pero ya había uno guardado, mantenemos el existente salvo que manden nuevo
+    new_token = (data.get('github_token') or '').strip()
+    if new_token:
+        cfg['github_token'] = new_token
+    write_local_gh_config(cfg)
+    return jsonify({"status": "ok", "has_token": bool(cfg.get('github_token'))})
+
+@app.route('/api/vendedores', methods=['POST'])
+def add_vendedor():
+    data = request.get_json(silent=True) or request.form
+    nombre = (data.get('nombre') or '').strip()
+    whatsapp = re.sub(r'[^\d]', '', (data.get('whatsapp') or '').strip())
+    custom_url = (data.get('baseUrl') or '').strip()
+
+    if not nombre or not whatsapp:
+        return jsonify({"status": "error", "message": "Completá nombre y WhatsApp del vendedor."}), 400
+
+    vendedores = read_vendedores()
+    vid = slugify_vendor(nombre)
+    existing_ids = {v['id'] for v in vendedores}
+    base_vid = vid
+    counter = 2
+    while vid in existing_ids:
+        vid = f"{base_vid}-{counter}"
+        counter += 1
+
+    if custom_url:
+        base_url = normalize_base_url(custom_url)
+    else:
+        gh = read_local_gh_config()
+        owner = gh.get('github_owner', '').strip()
+        repo = gh.get('github_repo', '').strip()
+        if not owner or not repo:
+            return jsonify({"status": "error", "message": "Configurá primero tu usuario y repo de vendedores arriba."}), 400
+        base_url = f"https://{owner}.github.io/{repo}/{vid}/"
+
+    nuevo = {
+        "id": vid,
+        "nombre": nombre,
+        "whatsapp": whatsapp,
+        "baseUrl": base_url,
+        "activo": True,
+        "esPrincipal": False,
+        "destacados": []
+    }
+    vendedores.append(nuevo)
+    write_vendedores(vendedores)
+    return jsonify({"status": "ok", "vendedor": nuevo})
+
+@app.route('/api/vendedores/<vid>/kit.zip', methods=['GET'])
+def download_vendor_kit(vid):
+    vendedores = read_vendedores()
+    vendor = next((v for v in vendedores if v.get('id') == vid), None)
+    if not vendor or vendor.get('esPrincipal'):
+        return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
+
+    gh = read_local_gh_config()
+    if not gh.get('github_owner') or not gh.get('github_repo') or not gh.get('github_token'):
+        return jsonify({
+            "status": "error",
+            "message": "Primero guardá tu usuario, repo y token en 'Configuración del Repo de Vendedores'."
+        }), 400
+
+    if not os.path.isdir(KIT_DIR):
+        return jsonify({"status": "error", "message": "No se encontró la carpeta kit_vendedor."}), 500
+
+    vendor_cfg = {
+        "vendedor_id": vendor['id'],
+        "nombre": vendor['nombre'],
+        "github_owner": gh['github_owner'],
+        "github_repo": gh['github_repo'],
+        "github_branch": gh.get('github_branch', 'main'),
+        "carpeta": vendor['id'],
+        "github_token": gh['github_token'],
+    }
+
+    mem_zip = io.BytesIO()
+    folder_prefix = f"kit_{vendor['id']}"
+    with zipfile.ZipFile(mem_zip, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for root, _, files in os.walk(KIT_DIR):
+            if '__pycache__' in root:
+                continue
+            for fname in files:
+                if fname in ('config_vendedor.json', '.synced_images.json') or fname.endswith('.pyc'):
+                    continue
+                full_path = os.path.join(root, fname)
+                rel_path = os.path.relpath(full_path, KIT_DIR)
+                zf.write(full_path, os.path.join(folder_prefix, rel_path))
+        zf.writestr(
+            os.path.join(folder_prefix, 'config_vendedor.json'),
+            json.dumps(vendor_cfg, ensure_ascii=False, indent=2)
+        )
+
+    mem_zip.seek(0)
+    return send_file(
+        mem_zip,
+        mimetype='application/zip',
+        as_attachment=True,
+        download_name=f"kit_{vendor['id']}.zip"
+    )
+
+@app.route('/api/vendedores/<vid>/toggle', methods=['POST'])
+def toggle_vendedor(vid):
+    vendedores = read_vendedores()
+    for v in vendedores:
+        if v.get('id') == vid:
+            if v.get('esPrincipal'):
+                return jsonify({"status": "error", "message": "No podés desactivar la tienda principal."}), 400
+            v['activo'] = not bool(v.get('activo', True))
+            write_vendedores(vendedores)
+            return jsonify({"status": "ok", "activo": v['activo']})
+    return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
+
+@app.route('/api/vendedores/<vid>/delete', methods=['POST'])
+def delete_vendedor(vid):
+    vendedores = read_vendedores()
+    target = next((v for v in vendedores if v.get('id') == vid), None)
+    if not target:
+        return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
+    if target.get('esPrincipal'):
+        return jsonify({"status": "error", "message": "No podés eliminar la tienda principal."}), 400
+    vendedores = [v for v in vendedores if v.get('id') != vid]
+    write_vendedores(vendedores)
+    return jsonify({"status": "ok"})
+
+@app.route('/api/vendedores/<vid>/destacado', methods=['POST'])
+def toggle_destacado(vid):
+    data = request.get_json(silent=True) or {}
+    prod_id = str(data.get('prod_id', '')).strip()
+    if not prod_id:
+        return jsonify({"status": "error", "message": "Falta el ID del producto."}), 400
+
+    vendedores = read_vendedores()
+    for v in vendedores:
+        if v.get('id') == vid:
+            destacados = [str(x) for x in v.get('destacados', [])]
+            if prod_id in destacados:
+                destacados.remove(prod_id)
+                is_featured = False
+            else:
+                destacados.append(prod_id)
+                is_featured = True
+            v['destacados'] = destacados
+            write_vendedores(vendedores)
+            return jsonify({"status": "ok", "destacado": is_featured})
+    return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
+
+@app.route('/api/vendedores/<vid>/productos', methods=['GET'])
+def get_vendedor_productos(vid):
+    vendedores = read_vendedores()
+    vendor = next((v for v in vendedores if v.get('id') == vid), None)
+    if not vendor:
+        return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
+
+    destacados = set(str(x) for x in vendor.get('destacados', []))
+    base_url = normalize_base_url(vendor.get('baseUrl', './'))
+
+    try:
+        if base_url == './':
+            prods = read_json()
+        else:
+            url = f"{base_url}productos.json?t={int(time.time())}"
+            req = urllib.request.Request(url, headers={'User-Agent': 'TiendaRusticaAdmin/1.0'})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                prods = json.loads(resp.read().decode('utf-8'))
+        result = []
+        for p in reversed(prods or []):
+            pid = str(p.get('id', ''))
+            result.append({
+                "id": pid,
+                "titulo": p.get('titulo', 'Sin título'),
+                "categoria": p.get('categoria', ''),
+                "precio": p.get('precio', ''),
+                "estado": p.get('estado', 'Disponible'),
+                "destacado": pid in destacados
+            })
+        return jsonify({"status": "ok", "productos": result})
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"No se pudo leer el catálogo de {vendor.get('nombre')}: {e}"}), 502
 
 @app.route('/api/git-push', methods=['POST'])
 def git_push():
