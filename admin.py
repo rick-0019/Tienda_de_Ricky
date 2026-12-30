@@ -86,6 +86,9 @@ app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_FILE = os.path.join(BASE_DIR, 'productos.json')
 CATS_FILE = os.path.join(BASE_DIR, 'categorias.json')
+SUBCATS_FILE = os.path.join(BASE_DIR, 'subcategorias.json')
+MARCAS_FILE = os.path.join(BASE_DIR, 'marcas.json')
+ESCALAS_FILE = os.path.join(BASE_DIR, 'escalas.json')
 VENDORS_FILE = os.path.join(BASE_DIR, 'vendedores.json')
 LOCAL_GH_FILE = os.path.join(BASE_DIR, 'github_vendedores_local.json')
 KIT_DIR = os.path.join(BASE_DIR, 'kit_vendedor')
@@ -110,6 +113,36 @@ def read_categorias():
 
 def write_categorias(data):
     with open(CATS_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def read_subcategorias():
+    if not os.path.exists(SUBCATS_FILE):
+        return ["Aéreo", "Espacial", "Marítimo", "Terrestre"]
+    with open(SUBCATS_FILE, 'r', encoding='utf-8') as f:
+        return sorted(json.load(f), key=str.lower)
+
+def write_subcategorias(data):
+    with open(SUBCATS_FILE, 'w', encoding='utf-8') as f:
+        json.dump(sorted(data, key=str.lower), f, ensure_ascii=False, indent=2)
+
+def read_marcas():
+    if not os.path.exists(MARCAS_FILE):
+        return sorted(["Bandai", "Good Smile Company", "Hasegawa", "Italeri", "Revell", "Salvat", "Tamiya"], key=str.lower)
+    with open(MARCAS_FILE, 'r', encoding='utf-8') as f:
+        return sorted(json.load(f), key=str.lower)
+
+def write_marcas(data):
+    with open(MARCAS_FILE, 'w', encoding='utf-8') as f:
+        json.dump(sorted(data, key=str.lower), f, ensure_ascii=False, indent=2)
+
+def read_escalas():
+    if not os.path.exists(ESCALAS_FILE):
+        return ["1/12", "1/18", "1/24", "1/32", "1/35", "1/48", "1/64", "1/72", "1/100", "1/144", "Sin escala"]
+    with open(ESCALAS_FILE, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def write_escalas(data):
+    with open(ESCALAS_FILE, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 def read_vendedores():
@@ -180,6 +213,9 @@ def index():
     if cleanup_and_sync_images(productos, IMAGE_DIR):
         write_json(productos)
     categorias = read_categorias()
+    subcategorias = read_subcategorias()
+    marcas = read_marcas()
+    escalas = read_escalas()
     vendedores = read_vendedores()
     gh_config = read_local_gh_config()
     principal = next((v for v in vendedores if v.get('esPrincipal')), vendedores[0] if vendedores else None)
@@ -190,6 +226,9 @@ def index():
         'admin.html',
         productos=productos,
         categorias=categorias,
+        subcategorias=subcategorias,
+        marcas=marcas,
+        escalas=escalas,
         vendedores=vendedores,
         gh_config=gh_config,
         principal_id=principal_id,
@@ -222,14 +261,91 @@ def serve_vendedores_json():
     from flask import send_from_directory
     return send_from_directory(BASE_DIR, 'vendedores.json')
 
+@app.route('/marcas.json')
+def serve_marcas_json():
+    from flask import send_from_directory
+    return send_from_directory(BASE_DIR, 'marcas.json')
+
+@app.route('/escalas.json')
+def serve_escalas_json():
+    from flask import send_from_directory
+    return send_from_directory(BASE_DIR, 'escalas.json')
+
+@app.route('/api/marcas', methods=['POST'])
+def add_marca():
+    nueva = (request.json.get('marca') or '').strip()
+    if nueva:
+        marcas = read_marcas()
+        if nueva.lower() not in {m.lower() for m in marcas}:
+            marcas.append(nueva)
+            write_marcas(marcas)
+    return jsonify({"status": "ok"})
+
+@app.route('/api/marcas/delete', methods=['POST'])
+def delete_marca():
+    objetivo = (request.json.get('marca') or '').strip()
+    if objetivo:
+        marcas = [m for m in read_marcas() if m.lower() != objetivo.lower()]
+        write_marcas(marcas)
+    return jsonify({"status": "ok"})
+
+@app.route('/api/escalas', methods=['POST'])
+def add_escala():
+    nueva = (request.json.get('escala') or '').strip()
+    if nueva:
+        escalas = read_escalas()
+        if nueva.lower() not in {e.lower() for e in escalas}:
+            escalas.append(nueva)
+            write_escalas(escalas)
+    return jsonify({"status": "ok"})
+
+@app.route('/api/escalas/delete', methods=['POST'])
+def delete_escala():
+    objetivo = (request.json.get('escala') or '').strip()
+    if objetivo:
+        escalas = [e for e in read_escalas() if e.lower() != objetivo.lower()]
+        write_escalas(escalas)
+    return jsonify({"status": "ok"})
+
 @app.route('/api/categorias', methods=['POST'])
 def add_categoria():
     nueva = request.json.get('categoria', '').strip().title()
     if nueva:
         cats = read_categorias()
-        if nueva not in cats:
+        if nueva.lower() not in {c.lower() for c in cats}:
             cats.append(nueva)
             write_categorias(cats)
+    return jsonify({"status": "ok"})
+
+@app.route('/api/categorias/delete', methods=['POST'])
+def delete_categoria():
+    objetivo = (request.json.get('categoria') or '').strip()
+    if objetivo:
+        cats = [c for c in read_categorias() if c.lower() != objetivo.lower()]
+        write_categorias(cats)
+    return jsonify({"status": "ok"})
+
+@app.route('/subcategorias.json')
+def serve_subcategorias_json():
+    from flask import send_from_directory
+    return send_from_directory(BASE_DIR, 'subcategorias.json')
+
+@app.route('/api/subcategorias', methods=['POST'])
+def add_subcategoria():
+    nueva = (request.json.get('subcategoria') or '').strip()
+    if nueva:
+        subs = read_subcategorias()
+        if nueva.lower() not in {s.lower() for s in subs}:
+            subs.append(nueva)
+            write_subcategorias(subs)
+    return jsonify({"status": "ok"})
+
+@app.route('/api/subcategorias/delete', methods=['POST'])
+def delete_subcategoria():
+    objetivo = (request.json.get('subcategoria') or '').strip()
+    if objetivo:
+        subs = [s for s in read_subcategorias() if s.lower() != objetivo.lower()]
+        write_subcategorias(subs)
     return jsonify({"status": "ok"})
 
 @app.route('/api/productos', methods=['POST'])
@@ -237,10 +353,13 @@ def add_producto():
     titulo = request.form.get('titulo', '').strip()
     # Capitalizamos la primera letra de cada palabra para que se vea bien como categoría
     categoria = request.form.get('categoria', '').strip().title()
+    subcategoria = request.form.get('subcategoria', '').strip()
     precio = request.form.get('precio', '').strip()
     descripcion = request.form.get('descripcion', '').strip()
     estado = request.form.get('estado', 'Disponible').strip()
     condicion = request.form.get('condicion', '').strip()
+    marca = request.form.get('marca', '').strip()
+    escala = request.form.get('escala', '').strip()
     detalles = request.form.get('detalles', '').strip()
     
     files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
@@ -261,9 +380,12 @@ def add_producto():
         "creado_en": now_ts,
         "titulo": titulo,
         "categoria": categoria,
+        "subcategoria": subcategoria,
         "precio": precio,
         "estado": estado,
         "condicion": condicion,
+        "marca": marca,
+        "escala": escala,
         "descripcion": descripcion,
         "detalles": detalles,
         "imagenes": saved_images
@@ -298,8 +420,11 @@ def edit_producto(prod_id):
     productos = read_json()
     producto = next((p for p in productos if str(p.get('id')) == str(prod_id)), None)
     categorias = read_categorias()
+    subcategorias = read_subcategorias()
+    marcas = read_marcas()
+    escalas = read_escalas()
     if producto:
-        return render_template('edit.html', producto=producto, categorias=categorias)
+        return render_template('edit.html', producto=producto, categorias=categorias, subcategorias=subcategorias, marcas=marcas, escalas=escalas)
     return redirect(url_for('index'))
 
 @app.route('/api/productos/edit/<prod_id>', methods=['POST'])
@@ -310,10 +435,13 @@ def update_producto(prod_id):
         if str(p.get('id')) == str(prod_id):
             p['titulo'] = request.form.get('titulo', '').strip()
             p['categoria'] = request.form.get('categoria', '').strip().title()
+            p['subcategoria'] = request.form.get('subcategoria', '').strip()
             p['precio'] = request.form.get('precio', '').strip()
             p['descripcion'] = request.form.get('descripcion', '').strip()
             p['estado'] = request.form.get('estado', 'Disponible').strip()
             p['condicion'] = request.form.get('condicion', '').strip()
+            p['marca'] = request.form.get('marca', '').strip()
+            p['escala'] = request.form.get('escala', '').strip()
             p['detalles'] = request.form.get('detalles', '').strip()
             
             files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]

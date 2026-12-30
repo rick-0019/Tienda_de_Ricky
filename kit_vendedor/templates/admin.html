@@ -233,15 +233,23 @@
                     <label>Título:</label>
                     <input type="text" name="titulo" required>
                 </div>
-                <div class="form-group">
-                    <label>Categoría:</label>
-                    <div style="display: flex; gap: 10px;">
-                        <select name="categoria" id="categoriaSelect" required style="flex-grow: 1;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Categoría:</label>
+                        <select name="categoria" id="categoriaSelect" required>
                             {% for cat in categorias %}
                             <option value="{{ cat }}">{{ cat }}</option>
                             {% endfor %}
                         </select>
-                        <button type="button" id="btnAddCat" style="width: auto; padding: 10px 15px; font-size: 1.2rem; line-height: 1;">+</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Subcategoría (opcional):</label>
+                        <select name="subcategoria">
+                            <option value="">Sin especificar</option>
+                            {% for sub in subcategorias %}
+                            <option value="{{ sub }}">{{ sub }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                 </div>
                 <div class="form-row">
@@ -266,7 +274,28 @@
                         <option value="Nuevo - Caja abierta">Nuevo - Caja abierta</option>
                         <option value="Usado - Como nuevo">Usado - Como nuevo</option>
                         <option value="Usado - Buen estado">Usado - Buen estado</option>
+                        <option value="Con faltantes">Con faltantes</option>
                     </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Marca (opcional):</label>
+                        <select name="marca">
+                            <option value="">Sin especificar</option>
+                            {% for m in marcas %}
+                            <option value="{{ m }}">{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Escala (opcional):</label>
+                        <select name="escala">
+                            <option value="">Sin especificar</option>
+                            {% for esc in escalas %}
+                            <option value="{{ esc }}">{{ esc }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label>Descripción corta (se ve en la tarjeta):</label>

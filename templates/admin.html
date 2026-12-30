@@ -547,15 +547,31 @@
                 <label>Título:</label>
                 <input type="text" name="titulo" required>
             </div>
-            <div class="form-group">
-                <label>Categoría:</label>
-                <div style="display: flex; gap: 10px;">
-                    <select name="categoria" id="categoriaSelect" required style="flex-grow: 1;">
-                        {% for cat in categorias %}
-                        <option value="{{ cat }}">{{ cat }}</option>
-                        {% endfor %}
-                    </select>
-                    <button type="button" id="btnAddCat" style="width: auto; padding: 10px 15px; font-size: 1.2rem; line-height: 1;">+</button>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Categoría:</label>
+                    <div style="display: flex; gap: 6px;">
+                        <select name="categoria" id="categoriaSelect" required style="flex-grow: 1;">
+                            {% for cat in categorias %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" id="btnAddCat" title="Agregar categoría" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
+                        <button type="button" id="btnDelCat" class="btn-danger" title="Quitar categoría seleccionada" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">−</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Subcategoría (opcional):</label>
+                    <div style="display: flex; gap: 6px;">
+                        <select name="subcategoria" id="subcategoriaSelect" style="flex-grow: 1;">
+                            <option value="">Sin especificar</option>
+                            {% for sub in subcategorias %}
+                            <option value="{{ sub }}">{{ sub }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" id="btnAddSubcat" title="Agregar subcategoría" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
+                        <button type="button" id="btnDelSubcat" class="btn-danger" title="Quitar subcategoría seleccionada" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">−</button>
+                    </div>
                 </div>
             </div>
             <div class="form-row">
@@ -580,7 +596,36 @@
                     <option value="Nuevo - Caja abierta">Nuevo - Caja abierta</option>
                     <option value="Usado - Como nuevo">Usado - Como nuevo</option>
                     <option value="Usado - Buen estado">Usado - Buen estado</option>
+                    <option value="Con faltantes">Con faltantes</option>
                 </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Marca (opcional):</label>
+                    <div style="display: flex; gap: 6px;">
+                        <select name="marca" id="marcaSelect" style="flex-grow: 1;">
+                            <option value="">Sin especificar</option>
+                            {% for m in marcas %}
+                            <option value="{{ m }}">{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" id="btnAddMarca" title="Agregar nueva marca" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
+                        <button type="button" id="btnDelMarca" class="btn-danger" title="Quitar marca seleccionada" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">−</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Escala (opcional):</label>
+                    <div style="display: flex; gap: 6px;">
+                        <select name="escala" id="escalaSelect" style="flex-grow: 1;">
+                            <option value="">Sin especificar</option>
+                            {% for esc in escalas %}
+                            <option value="{{ esc }}">{{ esc }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" id="btnAddEscala" title="Agregar nueva escala" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
+                        <button type="button" id="btnDelEscala" class="btn-danger" title="Quitar escala seleccionada" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">−</button>
+                    </div>
+                </div>
             </div>
             <div class="form-group">
                 <label>Descripción corta (se ve en la tarjeta):</label>
@@ -869,6 +914,151 @@
                                 showModal({message: "Error de conexión al agregar categoría."});
                             }
                         }
+                    }
+                });
+            });
+        }
+
+        // --- GESTIÓN DE CATEGORÍAS, SUBCATEGORÍAS, MARCAS Y ESCALAS (SOLO ADMIN) ---
+        const btnDelCat = document.getElementById('btnDelCat');
+        if (btnDelCat) {
+            btnDelCat.addEventListener('click', () => {
+                const val = document.getElementById('categoriaSelect').value;
+                if (!val) { showModal({ message: 'Primero seleccioná la categoría que querés quitar.' }); return; }
+                showModal({
+                    type: 'confirm',
+                    message: `¿Quitar la categoría "${val}" de la lista?`,
+                    onConfirm: async (ok) => {
+                        if (!ok) return;
+                        const res = await fetch('/api/categorias/delete', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ categoria: val })
+                        });
+                        if (res.ok) window.location.reload();
+                    }
+                });
+            });
+        }
+
+        const btnAddSubcat = document.getElementById('btnAddSubcat');
+        if (btnAddSubcat) {
+            btnAddSubcat.addEventListener('click', () => {
+                showModal({
+                    type: 'prompt',
+                    message: 'Nombre de la nueva subcategoría (ej: Terrestre, Marítimo, Aéreo, Espacial):',
+                    onConfirm: async (nueva) => {
+                        if (nueva && nueva.trim()) {
+                            const res = await fetch('/api/subcategorias', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ subcategoria: nueva.trim() })
+                            });
+                            if (res.ok) window.location.reload();
+                        }
+                    }
+                });
+            });
+        }
+
+        const btnDelSubcat = document.getElementById('btnDelSubcat');
+        if (btnDelSubcat) {
+            btnDelSubcat.addEventListener('click', () => {
+                const val = document.getElementById('subcategoriaSelect').value;
+                if (!val) { showModal({ message: 'Primero seleccioná la subcategoría que querés quitar.' }); return; }
+                showModal({
+                    type: 'confirm',
+                    message: `¿Quitar la subcategoría "${val}" de la lista?`,
+                    onConfirm: async (ok) => {
+                        if (!ok) return;
+                        const res = await fetch('/api/subcategorias/delete', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ subcategoria: val })
+                        });
+                        if (res.ok) window.location.reload();
+                    }
+                });
+            });
+        }
+
+        const btnAddMarca = document.getElementById('btnAddMarca');
+        if (btnAddMarca) {
+            btnAddMarca.addEventListener('click', () => {
+                showModal({
+                    type: 'prompt',
+                    message: 'Nombre de la nueva marca (ej: Case IH, Tamiya, Hasegawa):',
+                    onConfirm: async (nueva) => {
+                        if (nueva && nueva.trim()) {
+                            const res = await fetch('/api/marcas', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ marca: nueva.trim() })
+                            });
+                            if (res.ok) window.location.reload();
+                        }
+                    }
+                });
+            });
+        }
+
+        const btnDelMarca = document.getElementById('btnDelMarca');
+        if (btnDelMarca) {
+            btnDelMarca.addEventListener('click', () => {
+                const val = document.getElementById('marcaSelect').value;
+                if (!val) { showModal({ message: 'Primero seleccioná la marca que querés quitar.' }); return; }
+                showModal({
+                    type: 'confirm',
+                    message: `¿Quitar la marca "${val}" de la lista?`,
+                    onConfirm: async (ok) => {
+                        if (!ok) return;
+                        const res = await fetch('/api/marcas/delete', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ marca: val })
+                        });
+                        if (res.ok) window.location.reload();
+                    }
+                });
+            });
+        }
+
+        const btnAddEscala = document.getElementById('btnAddEscala');
+        if (btnAddEscala) {
+            btnAddEscala.addEventListener('click', () => {
+                showModal({
+                    type: 'prompt',
+                    message: 'Nombre de la nueva escala (ej: 1/72, 1/48, 1/35):',
+                    onConfirm: async (nueva) => {
+                        if (nueva && nueva.trim()) {
+                            const res = await fetch('/api/escalas', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ escala: nueva.trim() })
+                            });
+                            if (res.ok) window.location.reload();
+                        }
+                    }
+                });
+            });
+        }
+
+        const btnDelEscala = document.getElementById('btnDelEscala');
+        if (btnDelEscala) {
+            btnDelEscala.addEventListener('click', () => {
+                const val = document.getElementById('escalaSelect').value;
+                if (!val) { showModal({ message: 'Primero seleccioná la escala que querés quitar.' }); return; }
+                showModal({
+                    type: 'confirm',
+                    message: `¿Quitar la escala "${val}" de la lista?`,
+                    onConfirm: async (ok) => {
+                        if (!ok) return;
+                        const res = await fetch('/api/escalas/delete', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ escala: val })
+                        });
+                        if (res.ok) window.location.reload();
                     }
                 });
             });

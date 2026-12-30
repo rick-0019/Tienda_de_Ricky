@@ -19,5 +19,15 @@
     "activo": true,
     "esPrincipal": false,
     "destacados": []
+  },
+  {
+    "id": "hernan",
+    "nombre": "Hernan",
+    "whatsapp": "5491155788408",
+    "baseUrl": "https://rick-0019.github.io/vendedores-tienda/hernan/",
+    "activo": true,
+    "esPrincipal": false,
+    "key_version": 1,
+    "destacados": []
   }
 ]

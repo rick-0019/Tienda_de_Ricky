@@ -969,6 +969,15 @@
             <select id="vendorSelect" class="sort-select" aria-label="Filtrar por vendedor" style="display: none;">
                 <option value="all">Todos los vendedores</option>
             </select>
+            <select id="subcatSelect" class="sort-select" aria-label="Filtrar por subcategoría" style="display: none;">
+                <option value="all">Todas las subcategorías</option>
+            </select>
+            <select id="brandSelect" class="sort-select" aria-label="Filtrar por marca" style="display: none;">
+                <option value="all">Todas las marcas</option>
+            </select>
+            <select id="scaleSelect" class="sort-select" aria-label="Filtrar por escala" style="display: none;">
+                <option value="all">Todas las escalas</option>
+            </select>
             <select id="sortSelect" class="sort-select" aria-label="Ordenar productos">
                 <option value="featured">Destacados y más nuevos</option>
                 <option value="recent">Más nuevos primero</option>
@@ -1044,6 +1053,9 @@
             const resultsCountEl = document.getElementById('resultsCount');
             const searchInput = document.getElementById('searchInput');
             const vendorSelect = document.getElementById('vendorSelect');
+            const subcatSelect = document.getElementById('subcatSelect');
+            const brandSelect = document.getElementById('brandSelect');
+            const scaleSelect = document.getElementById('scaleSelect');
             const sortSelect = document.getElementById('sortSelect');
             const hideSoldCheckbox = document.getElementById('hideSoldCheckbox');
 
@@ -1051,6 +1063,9 @@
             let activeVendors = [];
             let activeCategory = 'all';
             let activeVendor = 'all';
+            let activeSubcat = 'all';
+            let activeBrand = 'all';
+            let activeScale = 'all';
             let currentPage = 1;
 
             // --- Helpers ---
@@ -1220,19 +1235,33 @@
                 detailPrice.textContent = formatPrice(prod.precio);
                 detailDesc.textContent = prod.descripcion || '';
 
-                // Detalles / Ficha técnica
+                // Detalles / Ficha técnica (incluye Subcategoría, Marca y Escala estructuradas)
+                const specItems = [];
+                if (prod.subcategoria) {
+                    specItems.push(`<li><span class="spec-key">Subcategoría</span><span class="spec-val">${escapeHtml(prod.subcategoria)}</span></li>`);
+                }
+                if (prod.marca) {
+                    specItems.push(`<li><span class="spec-key">Marca</span><span class="spec-val">${escapeHtml(prod.marca)}</span></li>`);
+                }
+                if (prod.escala) {
+                    specItems.push(`<li><span class="spec-key">Escala</span><span class="spec-val">${escapeHtml(prod.escala)}</span></li>`);
+                }
                 const detallesRaw = (prod.detalles || '').trim();
                 if (detallesRaw) {
                     const lines = detallesRaw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-                    detailSpecsList.innerHTML = lines.map(line => {
+                    lines.forEach(line => {
                         const sep = line.indexOf(':');
                         if (sep > 0 && sep < 40) {
                             const key = escapeHtml(line.slice(0, sep).trim());
                             const val = escapeHtml(line.slice(sep + 1).trim());
-                            return `<li><span class="spec-key">${key}</span><span class="spec-val">${val}</span></li>`;
+                            specItems.push(`<li><span class="spec-key">${key}</span><span class="spec-val">${val}</span></li>`);
+                        } else {
+                            specItems.push(`<li class="spec-plain">• ${escapeHtml(line)}</li>`);
                         }
-                        return `<li class="spec-plain">• ${escapeHtml(line)}</li>`;
-                    }).join('');
+                    });
+                }
+                if (specItems.length > 0) {
+                    detailSpecsList.innerHTML = specItems.join('');
                     detailSpecsBox.style.display = 'block';
                 } else {
                     detailSpecsBox.style.display = 'none';
@@ -1315,11 +1344,14 @@
                     if (!matchCat) return false;
 
                     if (activeVendor !== 'all' && p._vendorId !== activeVendor) return false;
+                    if (activeSubcat !== 'all' && (p.subcategoria || '').toLowerCase() !== activeSubcat) return false;
+                    if (activeBrand !== 'all' && (p.marca || '').toLowerCase() !== activeBrand) return false;
+                    if (activeScale !== 'all' && (p.escala || '').toLowerCase() !== activeScale) return false;
 
                     if (hideSold && (p.estado || 'Disponible') === 'Vendido') return false;
 
                     if (query) {
-                        const haystack = `${p.titulo || ''} ${p.descripcion || ''} ${p.detalles || ''} ${p.categoria || ''} ${p.condicion || ''} ${p._vendorName || ''}`.toLowerCase();
+                        const haystack = `${p.titulo || ''} ${p.descripcion || ''} ${p.detalles || ''} ${p.categoria || ''} ${p.subcategoria || ''} ${p.condicion || ''} ${p.marca || ''} ${p.escala || ''} ${p._vendorName || ''}`.toLowerCase();
                         if (!haystack.includes(query)) return false;
                     }
                     return true;
@@ -1405,7 +1437,12 @@
                         ? `Consultar a ${escapeHtml(prod._vendorName)}`
                         : 'Consultar por WhatsApp';
 
-                    const condHtml = prod.condicion ? `<div class="card-condition">${escapeHtml(prod.condicion)}</div>` : '';
+                    const metaParts = [];
+                    if (prod.condicion) metaParts.push(prod.condicion);
+                    if (prod.subcategoria) metaParts.push(prod.subcategoria);
+                    if (prod.marca) metaParts.push(prod.marca);
+                    if (prod.escala) metaParts.push(prod.escala);
+                    const condHtml = metaParts.length ? `<div class="card-condition">${escapeHtml(metaParts.join(' · '))}</div>` : '';
 
                     const card = document.createElement('article');
                     card.className = 'card' + (isSold ? ' is-sold' : '') + (prod._destacado ? ' is-featured' : '');
@@ -1551,6 +1588,9 @@
 
             searchInput.addEventListener('input', () => { currentPage = 1; renderPage(); });
             vendorSelect.addEventListener('change', () => { activeVendor = vendorSelect.value; currentPage = 1; renderPage(); });
+            subcatSelect.addEventListener('change', () => { activeSubcat = subcatSelect.value; currentPage = 1; renderPage(); });
+            brandSelect.addEventListener('change', () => { activeBrand = brandSelect.value; currentPage = 1; renderPage(); });
+            scaleSelect.addEventListener('change', () => { activeScale = scaleSelect.value; currentPage = 1; renderPage(); });
             sortSelect.addEventListener('change', () => { currentPage = 1; renderPage(); });
             hideSoldCheckbox.addEventListener('change', () => { currentPage = 1; renderPage(); });
 
@@ -1628,6 +1668,49 @@
                     }
                 });
                 const categories = Array.from(catMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+                // Poblar filtros de Subcategoría, Marca y Escala solo con los que tienen productos
+                const subcatMap = new Map();
+                const brandMap = new Map();
+                const scaleMap = new Map();
+                allProducts.forEach(p => {
+                    const sc = String(p.subcategoria || '').trim();
+                    const m = String(p.marca || '').trim();
+                    const s = String(p.escala || '').trim();
+                    if (sc && !subcatMap.has(sc.toLowerCase())) subcatMap.set(sc.toLowerCase(), sc);
+                    if (m && !brandMap.has(m.toLowerCase())) brandMap.set(m.toLowerCase(), m);
+                    if (s && !scaleMap.has(s.toLowerCase())) scaleMap.set(s.toLowerCase(), s);
+                });
+                const subcats = Array.from(subcatMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                if (subcats.length > 0) {
+                    subcatSelect.style.display = 'inline-block';
+                    subcats.forEach(sc => {
+                        const opt = document.createElement('option');
+                        opt.value = sc.toLowerCase();
+                        opt.textContent = `Subcategoría: ${sc}`;
+                        subcatSelect.appendChild(opt);
+                    });
+                }
+                const brands = Array.from(brandMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                if (brands.length > 0) {
+                    brandSelect.style.display = 'inline-block';
+                    brands.forEach(b => {
+                        const opt = document.createElement('option');
+                        opt.value = b.toLowerCase();
+                        opt.textContent = `Marca: ${b}`;
+                        brandSelect.appendChild(opt);
+                    });
+                }
+                const scales = Array.from(scaleMap.values()).sort((a, b) => a.localeCompare(b, 'es', { numeric: true, sensitivity: 'base' }));
+                if (scales.length > 0) {
+                    scaleSelect.style.display = 'inline-block';
+                    scales.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s.toLowerCase();
+                        opt.textContent = `Escala: ${s}`;
+                        scaleSelect.appendChild(opt);
+                    });
+                }
 
                 renderFilters(categories);
                 renderPage();

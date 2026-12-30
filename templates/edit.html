@@ -142,15 +142,30 @@
                 <label>Título:</label>
                 <input type="text" name="titulo" value="{{ producto.titulo }}" required>
             </div>
-            <div class="form-group">
-                <label>Categoría:</label>
-                <div style="display: flex; gap: 10px;">
-                    <select name="categoria" id="categoriaSelect" required style="flex-grow: 1;">
-                        {% for cat in categorias %}
-                        <option value="{{ cat }}" {% if producto.categoria == cat %}selected{% endif %}>{{ cat }}</option>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label>Categoría:</label>
+                    <div style="display: flex; gap: 8px;">
+                        <select name="categoria" id="categoriaSelect" required style="flex-grow: 1;">
+                            {% for cat in categorias %}
+                            <option value="{{ cat }}" {% if producto.categoria == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" id="btnAddCat" style="width: auto; padding: 10px 14px; font-size: 1.1rem; line-height: 1;">+</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Subcategoría (opcional):</label>
+                    {% set p_sub = producto.subcategoria or '' %}
+                    <select name="subcategoria">
+                        <option value="" {% if not p_sub %}selected{% endif %}>Sin especificar</option>
+                        {% for sub in subcategorias %}
+                        <option value="{{ sub }}" {% if p_sub == sub %}selected{% endif %}>{{ sub }}</option>
                         {% endfor %}
+                        {% if p_sub and p_sub not in subcategorias %}
+                        <option value="{{ p_sub }}" selected>{{ p_sub }}</option>
+                        {% endif %}
                     </select>
-                    <button type="button" id="btnAddCat" style="width: auto; padding: 10px 15px; font-size: 1.2rem; line-height: 1;">+</button>
                 </div>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
@@ -171,7 +186,7 @@
             <div class="form-group">
                 <label>Condición (opcional):</label>
                 {% set cond = producto.condicion or '' %}
-                {% set cond_opts = ['Nuevo - Sellado', 'Nuevo - Caja abierta', 'Usado - Como nuevo', 'Usado - Buen estado'] %}
+                {% set cond_opts = ['Nuevo - Sellado', 'Nuevo - Caja abierta', 'Usado - Como nuevo', 'Usado - Buen estado', 'Con faltantes'] %}
                 <select name="condicion">
                     <option value="" {% if not cond %}selected{% endif %}>Sin especificar</option>
                     {% for opt in cond_opts %}
@@ -181,6 +196,34 @@
                     <option value="{{ cond }}" selected>{{ cond }}</option>
                     {% endif %}
                 </select>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label>Marca (opcional):</label>
+                    {% set p_marca = producto.marca or '' %}
+                    <select name="marca">
+                        <option value="" {% if not p_marca %}selected{% endif %}>Sin especificar</option>
+                        {% for m in marcas %}
+                        <option value="{{ m }}" {% if p_marca == m %}selected{% endif %}>{{ m }}</option>
+                        {% endfor %}
+                        {% if p_marca and p_marca not in marcas %}
+                        <option value="{{ p_marca }}" selected>{{ p_marca }}</option>
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Escala (opcional):</label>
+                    {% set p_escala = producto.escala or '' %}
+                    <select name="escala">
+                        <option value="" {% if not p_escala %}selected{% endif %}>Sin especificar</option>
+                        {% for esc in escalas %}
+                        <option value="{{ esc }}" {% if p_escala == esc %}selected{% endif %}>{{ esc }}</option>
+                        {% endfor %}
+                        {% if p_escala and p_escala not in escalas %}
+                        <option value="{{ p_escala }}" selected>{{ p_escala }}</option>
+                        {% endif %}
+                    </select>
+                </div>
             </div>
             <div class="form-group">
                 <label>Descripción corta (se ve en la tarjeta):</label>

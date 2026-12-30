@@ -17,7 +17,11 @@ app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_FILE = os.path.join(BASE_DIR, 'productos.json')
 CATS_FILE = os.path.join(BASE_DIR, 'categorias.json')
+SUBCATS_FILE = os.path.join(BASE_DIR, 'subcategorias.json')
+MARCAS_FILE = os.path.join(BASE_DIR, 'marcas.json')
+ESCALAS_FILE = os.path.join(BASE_DIR, 'escalas.json')
 CONFIG_FILE = os.path.join(BASE_DIR, 'config_vendedor.json')
+STORE_RAW_BASE = "https://raw.githubusercontent.com/rick-0019/Tienda_de_Ricky/main"
 PUBLISH_STATE_FILE = os.path.join(BASE_DIR, '.last_publish.json')
 IMAGE_DIR = os.path.join(BASE_DIR, 'imagenes')
 
@@ -145,16 +149,50 @@ def write_json(data):
 
 
 def read_categorias():
-    if not os.path.exists(CATS_FILE):
-        return sorted(["Accesorios PC", "Diecast", "Figuras", "Kits Plásticos", "Libros", "Posters"], key=str.lower)
-    with open(CATS_FILE, 'r', encoding='utf-8') as f:
-        cats = json.load(f)
-        return sorted(cats, key=str.lower)
+    default = ["Accesorios PC", "Diecast", "Figuras", "Kits Plásticos", "Libros", "Posters"]
+    return sorted(fetch_official_list('categorias.json', CATS_FILE, default), key=str.lower)
+
+
+def read_subcategorias():
+    default = ["Aéreo", "Espacial", "Marítimo", "Terrestre"]
+    return sorted(fetch_official_list('subcategorias.json', SUBCATS_FILE, default), key=str.lower)
 
 
 def write_categorias(data):
     with open(CATS_FILE, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def fetch_official_list(filename, local_path, default_list):
+    """Descarga la lista oficial (marcas/escalas) desde la tienda principal con caché local."""
+    try:
+        url = f"{STORE_RAW_BASE}/{filename}?t={int(time.time())}"
+        req = urllib.request.Request(url, headers={"User-Agent": "TiendaRusticaKitVendedor/1.2"})
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+            if isinstance(data, list):
+                with open(local_path, 'w', encoding='utf-8') as f:
+                    json.dump(data, f, ensure_ascii=False, indent=2)
+                return data
+    except Exception:
+        pass
+    if os.path.exists(local_path):
+        try:
+            with open(local_path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return default_list
+
+
+def read_marcas():
+    default = ["Bandai", "Good Smile Company", "Hasegawa", "Italeri", "Revell", "Salvat", "Tamiya"]
+    return sorted(fetch_official_list('marcas.json', MARCAS_FILE, default), key=str.lower)
+
+
+def read_escalas():
+    default = ["1/12", "1/18", "1/24", "1/32", "1/35", "1/48", "1/64", "1/72", "1/100", "1/144", "Sin escala"]
+    return fetch_official_list('escalas.json', ESCALAS_FILE, default)
 
 
 def github_api_request(method, url, token, payload=None):
@@ -311,6 +349,9 @@ def index():
     if cleanup_and_sync_images(productos, IMAGE_DIR):
         write_json(productos)
     categorias = read_categorias()
+    subcategorias = read_subcategorias()
+    marcas = read_marcas()
+    escalas = read_escalas()
     config = read_config()
     vendedor_nombre = config.get('nombre', 'Vendedor')
     ultimo_producto = productos[-1] if productos else None
@@ -318,6 +359,9 @@ def index():
         'admin.html',
         productos=productos,
         categorias=categorias,
+        subcategorias=subcategorias,
+        marcas=marcas,
+        escalas=escalas,
         vendedor_nombre=vendedor_nombre,
         ultimo_producto=ultimo_producto,
     )
@@ -347,10 +391,13 @@ def add_producto():
 
     titulo = request.form.get('titulo', '').strip()
     categoria = request.form.get('categoria', '').strip().title()
+    subcategoria = request.form.get('subcategoria', '').strip()
     precio = request.form.get('precio', '').strip()
     descripcion = request.form.get('descripcion', '').strip()
     estado = request.form.get('estado', 'Disponible').strip()
     condicion = request.form.get('condicion', '').strip()
+    marca = request.form.get('marca', '').strip()
+    escala = request.form.get('escala', '').strip()
     detalles = request.form.get('detalles', '').strip()
 
     files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
@@ -370,9 +417,12 @@ def add_producto():
         "creado_en": now_ts,
         "titulo": titulo,
         "categoria": categoria,
+        "subcategoria": subcategoria,
         "precio": precio,
         "estado": estado,
         "condicion": condicion,
+        "marca": marca,
+        "escala": escala,
         "descripcion": descripcion,
         "detalles": detalles,
         "imagenes": saved_images,
@@ -410,8 +460,11 @@ def edit_producto(prod_id):
     productos = read_json()
     producto = next((p for p in productos if str(p.get('id')) == str(prod_id)), None)
     categorias = read_categorias()
+    subcategorias = read_subcategorias()
+    marcas = read_marcas()
+    escalas = read_escalas()
     if producto:
-        return render_template('edit.html', producto=producto, categorias=categorias)
+        return render_template('edit.html', producto=producto, categorias=categorias, subcategorias=subcategorias, marcas=marcas, escalas=escalas)
     return redirect(url_for('index'))
 
 
@@ -423,10 +476,13 @@ def update_producto(prod_id):
         if str(p.get('id')) == str(prod_id):
             p['titulo'] = request.form.get('titulo', '').strip()
             p['categoria'] = request.form.get('categoria', '').strip().title()
+            p['subcategoria'] = request.form.get('subcategoria', '').strip()
             p['precio'] = request.form.get('precio', '').strip()
             p['descripcion'] = request.form.get('descripcion', '').strip()
             p['estado'] = request.form.get('estado', 'Disponible').strip()
             p['condicion'] = request.form.get('condicion', '').strip()
+            p['marca'] = request.form.get('marca', '').strip()
+            p['escala'] = request.form.get('escala', '').strip()
             p['detalles'] = request.form.get('detalles', '').strip()
 
             files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
