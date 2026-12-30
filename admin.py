@@ -93,6 +93,7 @@ SUBCATS_FILE = os.path.join(BASE_DIR, 'subcategorias.json')
 MARCAS_FILE = os.path.join(BASE_DIR, 'marcas.json')
 ESCALAS_FILE = os.path.join(BASE_DIR, 'escalas.json')
 VENDORS_FILE = os.path.join(BASE_DIR, 'vendedores.json')
+VENDORS_PRIVATE_FILE = os.path.join(BASE_DIR, 'vendedores_privado_local.json')
 LOCAL_GH_FILE = os.path.join(BASE_DIR, 'github_vendedores_local.json')
 KIT_DIR = os.path.join(BASE_DIR, 'kit_vendedor')
 IMAGE_DIR = os.path.join(BASE_DIR, 'imagenes')
@@ -188,6 +189,20 @@ def write_vendedores(data):
     with open(VENDORS_FILE, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
+def read_vendedores_privados():
+    if not os.path.exists(VENDORS_PRIVATE_FILE):
+        return {}
+    try:
+        with open(VENDORS_PRIVATE_FILE, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+def write_vendedores_privados(data):
+    with open(VENDORS_PRIVATE_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
 def read_local_gh_config():
     default_cfg = {
         "github_owner": "rick-0019",
@@ -238,6 +253,7 @@ def index():
     marcas = read_marcas()
     escalas = read_escalas()
     vendedores = read_vendedores()
+    vendedores_privados = read_vendedores_privados()
     gh_config = read_local_gh_config()
     principal = next((v for v in vendedores if v.get('esPrincipal')), vendedores[0] if vendedores else None)
     principal_id = principal['id'] if principal else 'ricky'
@@ -251,6 +267,7 @@ def index():
         marcas=marcas,
         escalas=escalas,
         vendedores=vendedores,
+        vendedores_privados=vendedores_privados,
         gh_config=gh_config,
         principal_id=principal_id,
         principal_destacados=principal_destacados,
@@ -572,12 +589,23 @@ def rotate_vendor_key(vid):
 @app.route('/api/vendedores', methods=['POST'])
 def add_vendedor():
     data = request.get_json(silent=True) or request.form
-    nombre = (data.get('nombre') or '').strip()
+    nombre = (data.get('nombre') or '').strip()  # Nickname público
     whatsapp = re.sub(r'[^\d]', '', (data.get('whatsapp') or '').strip())
     custom_url = (data.get('baseUrl') or '').strip()
+    plan = (data.get('plan') or 'Plan Básico').strip()
+    rol = (data.get('rol') or '').strip()
+    try:
+        limite_destacados = max(0, int(data.get('limite_destacados', 0)))
+    except Exception:
+        limite_destacados = 0
+
+    # Datos estrictamente privados (NUNCA van a vendedores.json ni a GitHub)
+    nombre_real = (data.get('nombre_real') or '').strip()
+    email = (data.get('email') or '').strip()
+    notas = (data.get('notas') or '').strip()
 
     if not nombre or not whatsapp:
-        return jsonify({"status": "error", "message": "Completá nombre y WhatsApp del vendedor."}), 400
+        return jsonify({"status": "error", "message": "Completá nickname y WhatsApp del vendedor."}), 400
 
     vendedores = read_vendedores()
     vid = slugify_vendor(nombre)
@@ -606,12 +634,57 @@ def add_vendedor():
         "activo": True,
         "esPrincipal": False,
         "key_version": 1,
+        "plan": plan,
+        "rol": rol,
+        "limite_destacados": limite_destacados,
         "destacados": [],
         "ocultos": []
     }
     vendedores.append(nuevo)
     write_vendedores(vendedores)
+
+    privados = read_vendedores_privados()
+    privados[vid] = {
+        "nombre_real": nombre_real,
+        "email": email,
+        "notas": notas
+    }
+    write_vendedores_privados(privados)
     return jsonify({"status": "ok", "vendedor": nuevo})
+
+@app.route('/api/vendedores/<vid>/update', methods=['POST'])
+def update_vendedor(vid):
+    data = request.get_json(silent=True) or {}
+    vendedores = read_vendedores()
+    target = next((v for v in vendedores if v.get('id') == vid), None)
+    if not target:
+        return jsonify({"status": "error", "message": "Vendedor no encontrado."}), 404
+
+    nombre = (data.get('nombre') or target.get('nombre', '')).strip()
+    whatsapp = re.sub(r'[^\d]', '', (data.get('whatsapp') or target.get('whatsapp', '')).strip())
+    if nombre:
+        target['nombre'] = nombre
+    if whatsapp:
+        target['whatsapp'] = whatsapp
+    if 'plan' in data:
+        target['plan'] = (data.get('plan') or '').strip()
+    if 'rol' in data:
+        target['rol'] = (data.get('rol') or '').strip()
+    if 'limite_destacados' in data:
+        try:
+            target['limite_destacados'] = max(0, int(data.get('limite_destacados', 0)))
+        except Exception:
+            pass
+    write_vendedores(vendedores)
+
+    privados = read_vendedores_privados()
+    privados[vid] = {
+        "nombre_real": (data.get('nombre_real') or '').strip(),
+        "email": (data.get('email') or '').strip(),
+        "notas": (data.get('notas') or '').strip()
+    }
+    write_vendedores_privados(privados)
+    return jsonify({"status": "ok"})
 
 @app.route('/api/vendedores/<vid>/kit.zip', methods=['GET'])
 def download_vendor_kit(vid):
@@ -691,6 +764,10 @@ def delete_vendedor(vid):
         return jsonify({"status": "error", "message": "No podés eliminar la tienda principal."}), 400
     vendedores = [v for v in vendedores if v.get('id') != vid]
     write_vendedores(vendedores)
+    privados = read_vendedores_privados()
+    if vid in privados:
+        del privados[vid]
+        write_vendedores_privados(privados)
     return jsonify({"status": "ok"})
 
 @app.route('/api/vendedores/<vid>/destacado', methods=['POST'])

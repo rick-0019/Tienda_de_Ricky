@@ -1,5 +1,6 @@
-# Configuracion local con tokens privados (NUNCA subir a GitHub)
+# Configuracion local con tokens y datos privados (NUNCA subir a GitHub)
 github_vendedores_local.json
+vendedores_privado_local.json
 **/config_vendedor.json
 config_vendedor.json
 **/.synced_images.json

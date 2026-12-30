@@ -17,7 +17,10 @@
     "baseUrl": "https://rick-0019.github.io/vendedores-tienda/seineldo/",
     "activo": true,
     "esPrincipal": false,
-    "destacados": []
+    "destacados": [],
+    "plan": "Plan Básico",
+    "rol": "",
+    "limite_destacados": 0
   },
   {
     "id": "hernan",
@@ -28,6 +31,9 @@
     "esPrincipal": false,
     "key_version": 1,
     "destacados": [],
-    "ocultos": []
+    "ocultos": [],
+    "plan": "Plan Básico",
+    "rol": "",
+    "limite_destacados": 0
   }
 ]

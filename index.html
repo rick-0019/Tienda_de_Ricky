@@ -1588,6 +1588,15 @@
                 return fallbackIndex;
             }
 
+            function getRoleIcon(rol) {
+                const r = String(rol || '').toLowerCase();
+                if (!r) return '';
+                if (r.includes('fundador')) return '🏅';
+                if (r.includes('oficial')) return '💎';
+                if (r.includes('verificado')) return '⭐';
+                return '🏷️';
+            }
+
             function escapeHtml(str) {
                 return String(str || '')
                     .replace(/&/g, '&amp;')
@@ -1722,7 +1731,10 @@
                 const estado = prod.estado || 'Disponible';
                 let badgesHtml = `<span class="detail-pill">${escapeHtml(prod.categoria || 'General')}</span>`;
                 if (prod._destacado) badgesHtml += `<span class="detail-pill featured">★ Destacado</span>`;
-                if (prod._vendorName) badgesHtml += `<span class="detail-pill vendor">👤 ${escapeHtml(prod._vendorName)}</span>`;
+                if (prod._vendorName) {
+                    const roleTxt = prod._vendorRol ? ` · ${getRoleIcon(prod._vendorRol)} ${prod._vendorRol}` : '';
+                    badgesHtml += `<span class="detail-pill vendor">👤 ${escapeHtml(prod._vendorName)}${escapeHtml(roleTxt)}</span>`;
+                }
                 if (estado === 'Reservado') badgesHtml += `<span class="detail-pill reservado">Reservado</span>`;
                 if (estado === 'Vendido') badgesHtml += `<span class="detail-pill vendido">Vendido</span>`;
                 if (prod.condicion) badgesHtml += `<span class="detail-pill cond">${escapeHtml(prod.condicion)}</span>`;
@@ -2008,9 +2020,10 @@
                     else if (estado === 'Vendido') statusHtml = '<span class="status-badge status-vendido">Vendido</span>';
 
                     const featuredHtml = prod._destacado ? '<span class="featured-badge">★ Destacado</span>' : '';
+                    const roleTag = prod._vendorRol ? ` · ${getRoleIcon(prod._vendorRol)} ${prod._vendorRol}` : '';
                     const vendorHtml = activeVendors.length > 1 && prod._vendorName
-                        ? `<div class="vendor-tag">👤 ${escapeHtml(prod._vendorName)}</div>`
-                        : '';
+                        ? `<div class="vendor-tag">👤 ${escapeHtml(prod._vendorName)}${escapeHtml(roleTag)}</div>`
+                        : (prod._vendorRol ? `<div class="vendor-tag">${escapeHtml(getRoleIcon(prod._vendorRol) + ' ' + prod._vendorRol)}</div>` : '');
                     const waCardLabel = activeVendors.length > 1 && prod._vendorName
                         ? `Consultar a ${escapeHtml(prod._vendorName)}`
                         : 'Consultar por WhatsApp';
@@ -2273,6 +2286,7 @@
                             ...p,
                             _vendorId: vendor.id,
                             _vendorName: vendor.nombre,
+                            _vendorRol: vendor.rol || '',
                             _vendorWa: vendor.whatsapp,
                             _baseUrl: baseUrl,
                             _globalId: vendor.esPrincipal ? String(p.id) : `${vendor.id}-${p.id}`,

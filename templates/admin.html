@@ -878,22 +878,66 @@
         <div class="card">
             <h2>Dar de Alta Nuevo Vendedor</h2>
             <p style="color: #999; font-size: 0.9rem; margin-top: 0; margin-bottom: 16px;">
-                Solo cargá nombre y WhatsApp. Después apretá <strong>📦 Descargar Kit (.zip)</strong> y mandáselo: tu amigo solo descomprime y hace doble clic en <code>run_admin.bat</code> (sin cuenta de GitHub ni Git).
+                El <strong>Nickname</strong> y el <strong>Rol</strong> aparecen en la tienda. El <strong>Nombre real, Email y Notas</strong> se guardan solo en tu PC (<code>vendedores_privado_local.json</code>, ignorado por Git: <strong>nunca se suben a GitHub</strong>).
             </p>
             <form id="formAddVendor">
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Nombre del vendedor:</label>
-                        <input type="text" id="vendorNombre" placeholder="Ej: Pablo" required>
+                        <label>Nickname (visible en la página):</label>
+                        <input type="text" id="vendorNombre" placeholder="Ej: PablitoModelismo" required>
                     </div>
                     <div class="form-group">
                         <label>WhatsApp (con código de país, sin + ni espacios):</label>
                         <input type="text" id="vendorWa" placeholder="Ej: 5491155556666" required>
                     </div>
                 </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 130px; gap: 12px;">
+                    <div class="form-group">
+                        <label>Plan / Categoría de precio:</label>
+                        <select id="vendorPlan">
+                            <option value="Socio Fundador">Socio Fundador ($ 0 · 2 dest.)</option>
+                            <option value="Plan Básico" selected>Plan Básico (0 dest.)</option>
+                            <option value="Plan Plus">Plan Plus (2 dest.)</option>
+                            <option value="Plan Pro">Plan Pro (5 dest.)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rol / Insignia en la web:</label>
+                        <select id="vendorRol">
+                            <option value="">Sin insignia</option>
+                            <option value="Socio Fundador">🏅 Socio Fundador</option>
+                            <option value="Vendedor Fundador">🏅 Vendedor Fundador</option>
+                            <option value="Vendedor Verificado">⭐ Vendedor Verificado</option>
+                            <option value="Tienda Oficial">💎 Tienda Oficial</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cupo destacados:</label>
+                        <input type="number" id="vendorLimiteDest" min="0" max="50" value="0">
+                    </div>
+                </div>
+
+                <div style="background: #121212; border: 1px dashed #333; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+                    <div style="font-size: 0.82rem; font-weight: 700; color: #ffd54f; margin-bottom: 10px;">🔒 Datos privados del vendedor (solo visibles en tu PC — nunca se publican)</div>
+                    <div class="form-row">
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Nombre y Apellido real:</label>
+                            <input type="text" id="vendorNombreReal" placeholder="Ej: Pablo Roldán">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Email:</label>
+                            <input type="email" id="vendorEmail" placeholder="Ej: pablo@gmail.com">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Notas internas (opcional):</label>
+                        <input type="text" id="vendorNotas" placeholder="Ej: Amigo fundador, pagó hasta abril, etc.">
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label>URL personalizada (opcional — dejá vacío para usar tu repo de vendedores):</label>
-                    <input type="url" id="vendorUrl" placeholder="Automático: https://{{ gh_config.github_owner }}.github.io/{{ gh_config.github_repo }}/nombre/">
+                    <input type="url" id="vendorUrl" placeholder="Automático: https://{{ gh_config.github_owner }}.github.io/{{ gh_config.github_repo }}/nickname/">
                 </div>
                 <button type="submit">➕ Agregar Vendedor</button>
             </form>
@@ -902,15 +946,22 @@
         <div class="card">
             <h2>Vendedores en la Tienda ({{ vendedores | length }})</h2>
             <p style="color: #999; font-size: 0.88rem; margin-top: 0; margin-bottom: 16px;">
-                Usá <strong>Pausar</strong> para ocultar al instante todos los productos de un vendedor (y luego apretá <em>Subir cambios a GitHub</em>). Usá <strong>Ver productos / Destacar</strong> para elegir qué productos aparecen con estrella ★ arriba de todo.
+                Usá <strong>Pausar</strong> para ocultar al instante todos los productos de un vendedor (y luego apretá <em>Subir cambios a GitHub</em>). Usá <strong>Ver productos / Destacar</strong> para moderar o elegir qué productos aparecen con estrella ★ arriba de todo.
             </p>
             {% for v in vendedores %}
+            {% set priv = vendedores_privados.get(v.id, {}) %}
             <div class="vendor-card {% if not v.activo %}is-paused{% endif %}" data-vendor-card="{{ v.id }}">
                 <div class="vendor-header">
                     <div>
                         <strong style="font-size: 1.1rem; color: #fff;">{{ v.nombre }}</strong>
                         {% if v.esPrincipal %}
                         <span class="vendor-badge main">Principal</span>
+                        {% endif %}
+                        {% if v.rol %}
+                        <span class="vendor-badge" style="background: rgba(255, 200, 0, 0.16); color: #ffd54f;">{{ v.rol }}</span>
+                        {% endif %}
+                        {% if v.plan %}
+                        <span class="vendor-badge" style="background: rgba(255,255,255,0.08); color: #ccc;">{{ v.plan }}</span>
                         {% endif %}
                         {% if v.activo %}
                         <span class="vendor-badge active">Activo</span>
@@ -920,6 +971,16 @@
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <button type="button" class="btn-secondary btn-load-vendor-prods" data-vendor="{{ v.id }}">★ Ver productos / Destacar</button>
+                        <button type="button" class="btn-secondary btn-edit-vendor"
+                            data-vendor="{{ v.id }}"
+                            data-nombre="{{ v.nombre }}"
+                            data-whatsapp="{{ v.whatsapp }}"
+                            data-plan="{{ v.plan or 'Plan Básico' }}"
+                            data-rol="{{ v.rol or '' }}"
+                            data-limite="{{ v.limite_destacados if v.limite_destacados is defined else 0 }}"
+                            data-nombrereal="{{ priv.nombre_real or '' }}"
+                            data-email="{{ priv.email or '' }}"
+                            data-notas="{{ priv.notas or '' }}">✏️ Editar datos</button>
                         {% if not v.esPrincipal %}
                         <button type="button" class="btn-secondary btn-download-kit" data-vendor="{{ v.id }}" style="border: 1px solid var(--primary-accent); color: var(--primary-accent);">📦 Descargar Kit (.zip)</button>
                         <button type="button" class="btn-secondary btn-rotate-key" data-vendor="{{ v.id }}" data-name="{{ v.nombre }}" title="Invalida la clave anterior de este vendedor sin afectar a los demás">🔑 Rotar clave</button>
@@ -931,8 +992,13 @@
                     </div>
                 </div>
                 <div class="vendor-meta">
-                    📱 WhatsApp: {{ v.whatsapp }} · 🌐 Origen: {{ v.baseUrl }} · ⭐ Destacados: <span class="vendor-dest-count" data-vendor="{{ v.id }}">{{ (v.destacados or []) | length }}</span>
+                    📱 WhatsApp: {{ v.whatsapp }} · ⭐ Destacados: <span class="vendor-dest-count" data-vendor="{{ v.id }}">{{ (v.destacados or []) | length }}</span>{% if v.limite_destacados is defined and not v.esPrincipal %} / {{ v.limite_destacados }}{% endif %} · 🌐 {{ v.baseUrl }}
                 </div>
+                {% if priv.nombre_real or priv.email or priv.notas %}
+                <div class="vendor-meta" style="color: #d4b86a;">
+                    🔒 Privado: {% if priv.nombre_real %}<strong>{{ priv.nombre_real }}</strong>{% endif %}{% if priv.email %} · {{ priv.email }}{% endif %}{% if priv.notas %} · <em>{{ priv.notas }}</em>{% endif %}
+                </div>
+                {% endif %}
                 <div class="vendor-products-box" id="vendor-prods-{{ v.id }}"></div>
             </div>
             {% endfor %}
@@ -972,6 +1038,70 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Datos del Vendedor -->
+    <div id="editVendorModal" class="custom-modal-overlay" style="z-index: 1950;">
+        <div class="custom-modal-box" style="max-width: 580px; width: 94%; text-align: left; padding: 24px; max-height: 90vh; overflow-y: auto; position: relative;">
+            <button type="button" id="evClose" aria-label="Cerrar" style="position: absolute; top: 14px; right: 14px; background: #2a2a2a; color: #fff; border: 1px solid #444; width: 34px; height: 34px; border-radius: 50%; padding: 0; font-size: 1.2rem; line-height: 1;">&times;</button>
+            <h2 style="margin: 0 0 16px 0; color: #fff;">✏️ Editar Vendedor</h2>
+            <form id="formEditVendor">
+                <input type="hidden" id="evId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nickname (público):</label>
+                        <input type="text" id="evNombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp:</label>
+                        <input type="text" id="evWa" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 110px; gap: 10px;">
+                    <div class="form-group">
+                        <label>Plan:</label>
+                        <select id="evPlan">
+                            <option value="Socio Fundador">Socio Fundador</option>
+                            <option value="Plan Básico">Plan Básico</option>
+                            <option value="Plan Plus">Plan Plus</option>
+                            <option value="Plan Pro">Plan Pro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rol / Insignia:</label>
+                        <select id="evRol">
+                            <option value="">Sin insignia</option>
+                            <option value="Socio Fundador">🏅 Socio Fundador</option>
+                            <option value="Vendedor Fundador">🏅 Vendedor Fundador</option>
+                            <option value="Vendedor Verificado">⭐ Vendedor Verificado</option>
+                            <option value="Tienda Oficial">💎 Tienda Oficial</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cupo dest.:</label>
+                        <input type="number" id="evLimite" min="0" max="50" value="0">
+                    </div>
+                </div>
+                <div style="background: #121212; border: 1px dashed #333; border-radius: 8px; padding: 12px; margin-bottom: 14px;">
+                    <div style="font-size: 0.8rem; font-weight: 700; color: #ffd54f; margin-bottom: 8px;">🔒 Datos privados (solo en tu PC, nunca se suben a GitHub)</div>
+                    <div class="form-row">
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label>Nombre y Apellido real:</label>
+                            <input type="text" id="evNombreReal">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label>Email:</label>
+                            <input type="email" id="evEmail">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Notas internas:</label>
+                        <input type="text" id="evNotas">
+                    </div>
+                </div>
+                <button type="submit" style="width: 100%;">💾 Guardar cambios del vendedor</button>
+            </form>
         </div>
     </div>
 
@@ -1534,6 +1664,24 @@
             });
         });
 
+        // --- AUTOCOMPLETAR ROL Y CUPO SEGÚN PLAN ---
+        const PLAN_DEFAULTS = {
+            'Socio Fundador': { rol: 'Socio Fundador', limite: 2 },
+            'Plan Básico': { rol: '', limite: 0 },
+            'Plan Plus': { rol: 'Vendedor Verificado', limite: 2 },
+            'Plan Pro': { rol: 'Tienda Oficial', limite: 5 }
+        };
+        const vendorPlanSel = document.getElementById('vendorPlan');
+        if (vendorPlanSel) {
+            vendorPlanSel.addEventListener('change', () => {
+                const def = PLAN_DEFAULTS[vendorPlanSel.value];
+                if (def) {
+                    document.getElementById('vendorRol').value = def.rol;
+                    document.getElementById('vendorLimiteDest').value = def.limite;
+                }
+            });
+        }
+
         // --- AGREGAR VENDEDOR ---
         const formAddVendor = document.getElementById('formAddVendor');
         if (formAddVendor) {
@@ -1542,7 +1690,13 @@
                 const payload = {
                     nombre: document.getElementById('vendorNombre').value,
                     whatsapp: document.getElementById('vendorWa').value,
-                    baseUrl: document.getElementById('vendorUrl').value
+                    baseUrl: document.getElementById('vendorUrl').value,
+                    plan: document.getElementById('vendorPlan').value,
+                    rol: document.getElementById('vendorRol').value,
+                    limite_destacados: document.getElementById('vendorLimiteDest').value,
+                    nombre_real: document.getElementById('vendorNombreReal').value,
+                    email: document.getElementById('vendorEmail').value,
+                    notas: document.getElementById('vendorNotas').value
                 };
                 try {
                     const res = await fetch('/api/vendedores', {
@@ -1559,6 +1713,62 @@
                 } catch (err) {
                     showModal({ message: 'Error de conexión al agregar vendedor.' });
                 }
+            });
+        }
+
+        // --- EDITAR DATOS DEL VENDEDOR ---
+        const evModal = document.getElementById('editVendorModal');
+        const evClose = document.getElementById('evClose');
+        const evPlanSel = document.getElementById('evPlan');
+        if (evPlanSel) {
+            evPlanSel.addEventListener('change', () => {
+                const def = PLAN_DEFAULTS[evPlanSel.value];
+                if (def) {
+                    document.getElementById('evRol').value = def.rol;
+                    document.getElementById('evLimite').value = def.limite;
+                }
+            });
+        }
+        if (evClose && evModal) evClose.addEventListener('click', () => evModal.classList.remove('active'));
+        if (evModal) evModal.addEventListener('click', (e) => { if (e.target === evModal) evModal.classList.remove('active'); });
+
+        document.querySelectorAll('.btn-edit-vendor').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('evId').value = btn.getAttribute('data-vendor') || '';
+                document.getElementById('evNombre').value = btn.getAttribute('data-nombre') || '';
+                document.getElementById('evWa').value = btn.getAttribute('data-whatsapp') || '';
+                document.getElementById('evPlan').value = btn.getAttribute('data-plan') || 'Plan Básico';
+                document.getElementById('evRol').value = btn.getAttribute('data-rol') || '';
+                document.getElementById('evLimite').value = btn.getAttribute('data-limite') || '0';
+                document.getElementById('evNombreReal').value = btn.getAttribute('data-nombrereal') || '';
+                document.getElementById('evEmail').value = btn.getAttribute('data-email') || '';
+                document.getElementById('evNotas').value = btn.getAttribute('data-notas') || '';
+                if (evModal) evModal.classList.add('active');
+            });
+        });
+
+        const formEditVendor = document.getElementById('formEditVendor');
+        if (formEditVendor) {
+            formEditVendor.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const vid = document.getElementById('evId').value;
+                const payload = {
+                    nombre: document.getElementById('evNombre').value,
+                    whatsapp: document.getElementById('evWa').value,
+                    plan: document.getElementById('evPlan').value,
+                    rol: document.getElementById('evRol').value,
+                    limite_destacados: document.getElementById('evLimite').value,
+                    nombre_real: document.getElementById('evNombreReal').value,
+                    email: document.getElementById('evEmail').value,
+                    notas: document.getElementById('evNotas').value
+                };
+                const res = await fetch(`/api/vendedores/${encodeURIComponent(vid)}/update`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) window.location.reload();
+                else showModal({ message: 'No se pudo actualizar el vendedor.' });
             });
         }
 
