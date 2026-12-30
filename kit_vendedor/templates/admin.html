@@ -19,16 +19,16 @@
             background-color: var(--bg-color);
             color: var(--text-color);
             padding: 20px;
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
         }
         .layout-container {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 30px;
+            gap: 28px;
         }
-        @media (min-width: 900px) {
-            .layout-container { grid-template-columns: 400px 1fr; }
+        @media (min-width: 960px) {
+            .layout-container { grid-template-columns: 330px 1fr; }
         }
         .store-card {
             background-color: var(--card-bg);
@@ -111,20 +111,66 @@
         .btn-danger:hover { background-color: #cc0000; }
         .btn-git { background-color: #25D366; width: 100%; font-size: 1.2rem; padding: 15px; margin-bottom: 20px; }
         .btn-git:hover { background-color: #1ebe57; }
-        .product-list { display: grid; gap: 15px; }
+        .product-list { display: grid; gap: 10px; }
+        .product-list-scroll { overflow-x: auto; }
+        .product-list-inner { min-width: 560px; }
+        .product-list-header {
+            display: grid;
+            grid-template-columns: minmax(220px, 1fr) 124px 72px 72px;
+            gap: 10px;
+            padding: 0 14px 6px 14px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #777;
+            font-weight: 600;
+        }
         .product-item {
             background-color: #1a1a1a;
-            padding: 15px;
+            padding: 12px 14px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: minmax(220px, 1fr) 124px 72px 72px;
             align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            gap: 10px;
         }
-        .product-info h3 { margin: 0 0 5px 0; color: var(--primary-accent); }
-        .product-info p { margin: 0; font-size: 0.9rem; color: #888; }
+        .product-info { min-width: 0; }
+        .product-info h3 {
+            margin: 0 0 3px 0;
+            color: var(--primary-accent);
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .product-info p {
+            margin: 0;
+            font-size: 0.84rem;
+            color: #888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .product-item .estado-select,
+        .product-item .btn-edit-row,
+        .product-item .btn-delete-row {
+            width: 100%;
+            text-align: center;
+            white-space: nowrap;
+            box-sizing: border-box;
+        }
+        .product-item .btn-edit-row {
+            display: inline-block;
+            background-color: var(--primary-accent);
+            color: #000;
+            padding: 8px 10px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.86rem;
+        }
+        .product-item .btn-delete-row { padding: 8px 10px; font-size: 0.86rem; }
         .estado-select { width: auto; padding: 6px 10px; font-size: 0.85rem; border-radius: 4px; cursor: pointer; }
         .estado-select.is-reservado { border-color: #ffc107; color: #ffc107; }
         .estado-select.is-vendido { border-color: #ff4444; color: #ff4444; }
@@ -214,13 +260,13 @@
                 </div>
                 <div class="form-group">
                     <label>Condición (opcional):</label>
-                    <input type="text" name="condicion" list="condicionesList" placeholder="Ej: Nuevo, Caja abierta, Usado - Excelente">
-                    <datalist id="condicionesList">
-                        <option value="Nuevo - Sellado">
-                        <option value="Nuevo - Caja abierta">
-                        <option value="Usado - Como nuevo">
-                        <option value="Usado - Buen estado">
-                    </datalist>
+                    <select name="condicion">
+                        <option value="">Sin especificar</option>
+                        <option value="Nuevo - Sellado">Nuevo - Sellado</option>
+                        <option value="Nuevo - Caja abierta">Nuevo - Caja abierta</option>
+                        <option value="Usado - Como nuevo">Usado - Como nuevo</option>
+                        <option value="Usado - Buen estado">Usado - Buen estado</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label>Descripción corta (se ve en la tarjeta):</label>
@@ -244,29 +290,37 @@
                 <h2 style="margin: 0;">Mis Productos ({{ productos | length }})</h2>
                 <input type="text" id="adminSearch" placeholder="Filtrar productos..." style="max-width: 260px;">
             </div>
+            <div class="product-list-scroll">
+            <div class="product-list-inner">
+            <div class="product-list-header">
+                <span>Producto</span>
+                <span style="text-align:center;">Estado</span>
+                <span style="text-align:center;">Editar</span>
+                <span style="text-align:center;">Borrar</span>
+            </div>
             <div class="product-list" id="adminProductList">
                 {% for p in productos | reverse %}
                 {% set est = p.estado or 'Disponible' %}
                 <div class="product-item" data-search="{{ (p.titulo ~ ' ' ~ p.categoria ~ ' ' ~ est) | lower }}">
                     <div class="product-info">
-                        <h3>{{ p.titulo }}</h3>
-                        <p>{{ p.categoria | upper }} - {{ p.precio }}{% if p.condicion %} · {{ p.condicion }}{% endif %}</p>
+                        <h3 title="{{ p.titulo }}">{{ p.titulo }}</h3>
+                        <p title="{{ p.categoria | upper }} - {{ p.precio }}">{{ p.categoria | upper }} - {{ p.precio }}{% if p.condicion %} · {{ p.condicion }}{% endif %}</p>
                     </div>
-                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                        <select class="estado-select {% if est == 'Reservado' %}is-reservado{% elif est == 'Vendido' %}is-vendido{% endif %}" data-id="{{ p.id }}">
-                            <option value="Disponible" {% if est == 'Disponible' %}selected{% endif %}>Disponible</option>
-                            <option value="Reservado" {% if est == 'Reservado' %}selected{% endif %}>Reservado</option>
-                            <option value="Vendido" {% if est == 'Vendido' %}selected{% endif %}>Vendido</option>
-                        </select>
-                        <a href="/edit/{{ p.id }}" style="background-color: var(--primary-accent); color: #000; padding: 8px 14px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 0.9rem;">Editar</a>
-                        <form action="/api/productos/delete/{{ p.id }}" method="POST" onsubmit="event.preventDefault(); showModal({type: 'confirm', message: '¿Seguro que querés borrar este producto?', onConfirm: (res) => { if(res) this.submit(); } });">
-                            <button type="submit" class="btn-danger" style="padding: 8px 14px; font-size: 0.9rem;">Borrar</button>
-                        </form>
-                    </div>
+                    <select class="estado-select {% if est == 'Reservado' %}is-reservado{% elif est == 'Vendido' %}is-vendido{% endif %}" data-id="{{ p.id }}">
+                        <option value="Disponible" {% if est == 'Disponible' %}selected{% endif %}>Disponible</option>
+                        <option value="Reservado" {% if est == 'Reservado' %}selected{% endif %}>Reservado</option>
+                        <option value="Vendido" {% if est == 'Vendido' %}selected{% endif %}>Vendido</option>
+                    </select>
+                    <a href="/edit/{{ p.id }}" class="btn-edit-row">Editar</a>
+                    <form action="/api/productos/delete/{{ p.id }}" method="POST" style="margin:0;" onsubmit="event.preventDefault(); showModal({type: 'confirm', message: '¿Seguro que querés borrar este producto?', onConfirm: (res) => { if(res) this.submit(); } });">
+                        <button type="submit" class="btn-danger btn-delete-row">Borrar</button>
+                    </form>
                 </div>
                 {% else %}
                 <p>Todavía no cargaste productos.</p>
                 {% endfor %}
+            </div>
+            </div>
             </div>
         </div>
     </div>
@@ -337,7 +391,7 @@
     document.getElementById('adminSearch').addEventListener('input', (e) => {
         const q = e.target.value.trim().toLowerCase();
         document.querySelectorAll('#adminProductList .product-item').forEach(item => {
-            item.style.display = (item.getAttribute('data-search') || '').includes(q) ? 'flex' : 'none';
+            item.style.display = (item.getAttribute('data-search') || '').includes(q) ? 'grid' : 'none';
         });
     });
 

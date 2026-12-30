@@ -170,13 +170,17 @@
             </div>
             <div class="form-group">
                 <label>Condición (opcional):</label>
-                <input type="text" name="condicion" list="condicionesList" value="{{ producto.condicion or '' }}" placeholder="Ej: Nuevo, Caja abierta, Usado - Excelente">
-                <datalist id="condicionesList">
-                    <option value="Nuevo - Sellado">
-                    <option value="Nuevo - Caja abierta">
-                    <option value="Usado - Como nuevo">
-                    <option value="Usado - Buen estado">
-                </datalist>
+                {% set cond = producto.condicion or '' %}
+                {% set cond_opts = ['Nuevo - Sellado', 'Nuevo - Caja abierta', 'Usado - Como nuevo', 'Usado - Buen estado'] %}
+                <select name="condicion">
+                    <option value="" {% if not cond %}selected{% endif %}>Sin especificar</option>
+                    {% for opt in cond_opts %}
+                    <option value="{{ opt }}" {% if cond == opt %}selected{% endif %}>{{ opt }}</option>
+                    {% endfor %}
+                    {% if cond and cond not in cond_opts %}
+                    <option value="{{ cond }}" selected>{{ cond }}</option>
+                    {% endif %}
+                </select>
             </div>
             <div class="form-group">
                 <label>Descripción corta (se ve en la tarjeta):</label>

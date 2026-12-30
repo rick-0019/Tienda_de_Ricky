@@ -1,0 +1,9 @@
+{
+  "version": "1.0.2",
+  "archivos": [
+    "admin.py",
+    "requirements.txt",
+    "templates/admin.html",
+    "templates/edit.html"
+  ]
+}

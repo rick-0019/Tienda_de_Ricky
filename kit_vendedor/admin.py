@@ -97,8 +97,61 @@ def github_put_file(owner, repo, branch, remote_path, raw_bytes, commit_msg, tok
     return True
 
 
+def sync_from_github_if_needed(force=False):
+    """Si el catálogo local está vacío (o force=True), baja productos.json y fotos desde GitHub."""
+    cfg = read_config()
+    owner = (cfg.get('github_owner') or '').strip()
+    repo = (cfg.get('github_repo') or '').strip()
+    branch = (cfg.get('github_branch') or 'main').strip()
+    carpeta = (cfg.get('carpeta') or '').strip().strip('/')
+    token = (cfg.get('github_token') or '').strip()
+
+    if not owner or not repo or not token:
+        return False
+
+    local_prods = read_json()
+    if local_prods and not force:
+        return False
+
+    prefix = f"{carpeta}/" if carpeta else ""
+    try:
+        meta = github_get_file_meta(owner, repo, branch, f"{prefix}productos.json", token)
+        if not meta or not meta.get('content'):
+            return False
+        raw_json = base64.b64decode(meta['content']).decode('utf-8')
+        remote_prods = json.loads(raw_json)
+        if not isinstance(remote_prods, list) or len(remote_prods) == 0:
+            return False
+
+        # Bajar imágenes que falten en local
+        for p in remote_prods:
+            for img in (p.get('imagenes') or []):
+                if not img:
+                    continue
+                local_img = os.path.join(IMAGE_DIR, img)
+                if not os.path.exists(local_img):
+                    try:
+                        img_meta = github_get_file_meta(owner, repo, branch, f"{prefix}imagenes/{img}", token)
+                        if img_meta and img_meta.get('download_url'):
+                            req = urllib.request.Request(img_meta['download_url'], headers={"User-Agent": "TiendaRusticaKitVendedor/1.0"})
+                            with urllib.request.urlopen(req, timeout=15) as r:
+                                with open(local_img, 'wb') as out:
+                                    out.write(r.read())
+                        elif img_meta and img_meta.get('content'):
+                            with open(local_img, 'wb') as out:
+                                out.write(base64.b64decode(img_meta['content']))
+                    except Exception:
+                        pass
+
+        write_json(remote_prods)
+        return True
+    except Exception:
+        return False
+
+
 @app.route('/')
 def index():
+    sync_from_github_if_needed(force=False)
     productos = read_json()
     categorias = read_categorias()
     config = read_config()
