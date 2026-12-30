@@ -605,6 +605,7 @@ def add_vendedor():
     # Datos estrictamente privados (NUNCA van a vendedores.json ni a GitHub)
     nombre_real = (data.get('nombre_real') or '').strip()
     email = (data.get('email') or '').strip()
+    sistema_operativo = (data.get('sistema_operativo') or '').strip()
     notas = (data.get('notas') or '').strip()
 
     if not nombre or not whatsapp:
@@ -650,6 +651,7 @@ def add_vendedor():
     privados[vid] = {
         "nombre_real": nombre_real,
         "email": email,
+        "sistema_operativo": sistema_operativo,
         "notas": notas
     }
     write_vendedores_privados(privados)
@@ -684,6 +686,7 @@ def update_vendedor(vid):
     privados[vid] = {
         "nombre_real": (data.get('nombre_real') or '').strip(),
         "email": (data.get('email') or '').strip(),
+        "sistema_operativo": (data.get('sistema_operativo') or '').strip(),
         "notas": (data.get('notas') or '').strip()
     }
     write_vendedores_privados(privados)

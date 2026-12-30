@@ -8,7 +8,10 @@
     "esPrincipal": true,
     "destacados": [
       "1798645270"
-    ]
+    ],
+    "plan": "Plan Básico",
+    "rol": "",
+    "limite_destacados": 0
   },
   {
     "id": "seineldo",
