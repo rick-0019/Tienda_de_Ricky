@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Producto - Mi Tienda Rústica</title>
+    <title>Editar Producto - Mi Tiendita</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -153,13 +153,38 @@
                     <button type="button" id="btnAddCat" style="width: auto; padding: 10px 15px; font-size: 1.2rem; line-height: 1;">+</button>
                 </div>
             </div>
-            <div class="form-group">
-                <label>Precio:</label>
-                <input type="text" name="precio" value="{{ producto.precio }}" required>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label>Precio:</label>
+                    <input type="text" name="precio" value="{{ producto.precio }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Estado:</label>
+                    {% set est = producto.estado or 'Disponible' %}
+                    <select name="estado">
+                        <option value="Disponible" {% if est == 'Disponible' %}selected{% endif %}>Disponible</option>
+                        <option value="Reservado" {% if est == 'Reservado' %}selected{% endif %}>Reservado</option>
+                        <option value="Vendido" {% if est == 'Vendido' %}selected{% endif %}>Vendido</option>
+                    </select>
+                </div>
             </div>
             <div class="form-group">
-                <label>Descripción:</label>
-                <textarea name="descripcion" rows="4" required>{{ producto.descripcion }}</textarea>
+                <label>Condición (opcional):</label>
+                <input type="text" name="condicion" list="condicionesList" value="{{ producto.condicion or '' }}" placeholder="Ej: Nuevo, Caja abierta, Usado - Excelente">
+                <datalist id="condicionesList">
+                    <option value="Nuevo - Sellado">
+                    <option value="Nuevo - Caja abierta">
+                    <option value="Usado - Como nuevo">
+                    <option value="Usado - Buen estado">
+                </datalist>
+            </div>
+            <div class="form-group">
+                <label>Descripción corta (se ve en la tarjeta):</label>
+                <textarea name="descripcion" rows="3" required>{{ producto.descripcion }}</textarea>
+            </div>
+            <div class="form-group">
+                <label>Detalles completos / Ficha técnica (opcional):</label>
+                <textarea name="detalles" rows="5" placeholder="Una característica por línea. Podés usar 'Dato: Valor', ej:&#10;Marca: Hasegawa&#10;Escala: 1/72">{{ producto.detalles or '' }}</textarea>
             </div>
             
             <div class="form-group" style="background-color: #222; padding: 15px; border-radius: 4px;">
@@ -169,8 +194,12 @@
                     <li>{{ img }}</li>
                     {% endfor %}
                 </ul>
-                <label>Reemplazar imágenes (deja vacío para mantener las actuales):</label>
+                <label>Subir imágenes nuevas (deja vacío para no cambiar):</label>
                 <input type="file" name="imagenes" accept="image/*" multiple>
+                <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: normal; font-size: 0.9rem; color: #ccc; cursor: pointer;">
+                    <input type="checkbox" name="mantener_imagenes" style="width: auto;" checked>
+                    Conservar imágenes actuales y sumar las nuevas
+                </label>
             </div>
             
             <button type="submit">Guardar Cambios</button>

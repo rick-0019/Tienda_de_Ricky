@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Control - Mi Tienda Rústica</title>
+    <title>Panel de Control - Mi Tiendita</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -159,13 +159,43 @@
             background-color: #1a1a1a;
             padding: 15px;
             border: 1px solid var(--border-color);
-            border-radius: 4px;
+            border-radius: 6px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
         .product-info h3 { margin: 0 0 5px 0; color: var(--primary-accent); }
         .product-info p { margin: 0; font-size: 0.9rem; color: #888; }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .status-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .status-reservado { background: rgba(255, 193, 7, 0.9); color: #000; }
+        .status-vendido { background: rgba(255, 68, 68, 0.9); color: #fff; }
+        .estado-select {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .estado-select.is-reservado { border-color: #ffc107; color: #ffc107; }
+        .estado-select.is-vendido { border-color: #ff4444; color: #ff4444; }
+        .field-hint { font-size: 0.8rem; color: #888; margin-top: 4px; display: block; }
 
         /* --- Lightbox --- */
         .img-container img {
@@ -313,6 +343,11 @@
         <h3 style="margin-top:0; color:#aaa;">Último producto cargado:</h3>
         <article class="store-card">
             <div class="img-container">
+                {% if ultimo_producto.estado == 'Reservado' %}
+                <span class="status-badge status-reservado">Reservado</span>
+                {% elif ultimo_producto.estado == 'Vendido' %}
+                <span class="status-badge status-vendido">Vendido</span>
+                {% endif %}
                 <span class="category-badge">{{ ultimo_producto.categoria }}</span>
                 {% if ultimo_producto.imagenes %}
                 <img src="/imagenes/{{ ultimo_producto.imagenes[0] }}" alt="{{ ultimo_producto.titulo }}" style="width: 100%; height: 100%; object-fit: contain;">
@@ -320,6 +355,9 @@
             </div>
             <div class="store-card-content">
                 <h2 class="store-card-title">{{ ultimo_producto.titulo }}</h2>
+                {% if ultimo_producto.condicion %}
+                <p style="font-size: 0.8rem; color: var(--primary-accent); margin: 0 0 8px 0;">{{ ultimo_producto.condicion }}</p>
+                {% endif %}
                 <p class="store-card-desc">{{ ultimo_producto.descripcion }}</p>
                 <div class="store-price">{{ ultimo_producto.precio }}</div>
                 <div class="whatsapp-btn">
@@ -332,7 +370,10 @@
     </div>
 
     <div class="main-content">
-        <h1 style="margin-top:0;">Panel de Control 🛠️</h1>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+            <h1 style="margin:0;">Panel de Control 🛠️</h1>
+            <a href="/tienda" target="_blank" style="background-color: transparent; color: var(--primary-accent); border: 1px solid var(--primary-accent); padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem;">👁️ Ver tienda local</a>
+        </div>
     
     <button class="btn-git" id="btnGit">🚀 Subir cambios a GitHub ahora</button>
     
@@ -354,13 +395,38 @@
                     <button type="button" id="btnAddCat" style="width: auto; padding: 10px 15px; font-size: 1.2rem; line-height: 1;">+</button>
                 </div>
             </div>
-            <div class="form-group">
-                <label>Precio:</label>
-                <input type="text" name="precio" placeholder="Ej: $ 45.000" required>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Precio:</label>
+                    <input type="text" name="precio" placeholder="Ej: $ 45.000" required>
+                </div>
+                <div class="form-group">
+                    <label>Estado:</label>
+                    <select name="estado">
+                        <option value="Disponible" selected>Disponible</option>
+                        <option value="Reservado">Reservado</option>
+                        <option value="Vendido">Vendido</option>
+                    </select>
+                </div>
             </div>
             <div class="form-group">
-                <label>Descripción:</label>
-                <textarea name="descripcion" rows="3" required></textarea>
+                <label>Condición (opcional):</label>
+                <input type="text" name="condicion" list="condicionesList" placeholder="Ej: Nuevo, Caja abierta, Usado - Excelente">
+                <datalist id="condicionesList">
+                    <option value="Nuevo - Sellado">
+                    <option value="Nuevo - Caja abierta">
+                    <option value="Usado - Como nuevo">
+                    <option value="Usado - Buen estado">
+                </datalist>
+            </div>
+            <div class="form-group">
+                <label>Descripción corta (se ve en la tarjeta):</label>
+                <textarea name="descripcion" rows="2" required placeholder="Resumen breve del producto..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Detalles completos / Ficha técnica (opcional, se ve al abrir el producto):</label>
+                <textarea name="detalles" rows="4" placeholder="Una característica por línea. Podés usar 'Dato: Valor', ej:&#10;Marca: Hasegawa&#10;Escala: 1/72&#10;Bolsas selladas, calcas intactas"></textarea>
+                <span class="field-hint">Tip: las líneas con ":" (ej. Marca: Tamiya) se muestran como ficha técnica prolija.</span>
             </div>
             <div class="form-group">
                 <label>Imágenes (puedes seleccionar varias para un carrusel):</label>
@@ -371,18 +437,27 @@
     </div>
 
     <div class="card">
-        <h2>Productos Actuales</h2>
-        <div class="product-list">
-            {% for p in productos %}
-            <div class="product-item">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
+            <h2 style="margin: 0;">Productos Actuales ({{ productos | length }})</h2>
+            <input type="text" id="adminSearch" placeholder="Filtrar productos..." style="max-width: 260px;">
+        </div>
+        <div class="product-list" id="adminProductList">
+            {% for p in productos | reverse %}
+            {% set est = p.estado or 'Disponible' %}
+            <div class="product-item" data-search="{{ (p.titulo ~ ' ' ~ p.categoria ~ ' ' ~ est) | lower }}">
                 <div class="product-info">
                     <h3>{{ p.titulo }}</h3>
-                    <p>{{ p.categoria | upper }} - {{ p.precio }}</p>
+                    <p>{{ p.categoria | upper }} - {{ p.precio }}{% if p.condicion %} · {{ p.condicion }}{% endif %}</p>
                 </div>
-                <div style="display: flex; gap: 10px;">
-                    <a href="/edit/{{ p.id }}" style="background-color: var(--primary-accent); color: #000; padding: 10px 15px; text-decoration: none; border-radius: 4px; font-weight: bold;">Editar</a>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <select class="estado-select {% if est == 'Reservado' %}is-reservado{% elif est == 'Vendido' %}is-vendido{% endif %}" data-id="{{ p.id }}" title="Cambiar estado">
+                        <option value="Disponible" {% if est == 'Disponible' %}selected{% endif %}>Disponible</option>
+                        <option value="Reservado" {% if est == 'Reservado' %}selected{% endif %}>Reservado</option>
+                        <option value="Vendido" {% if est == 'Vendido' %}selected{% endif %}>Vendido</option>
+                    </select>
+                    <a href="/edit/{{ p.id }}" style="background-color: var(--primary-accent); color: #000; padding: 8px 14px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 0.9rem;">Editar</a>
                     <form action="/api/productos/delete/{{ p.id }}" method="POST" onsubmit="event.preventDefault(); showModal({type: 'confirm', message: '¿Seguro que quieres borrar este producto?', onConfirm: (res) => { if(res) this.submit(); } });">
-                        <button type="submit" class="btn-danger">Borrar</button>
+                        <button type="submit" class="btn-danger" style="padding: 8px 14px; font-size: 0.9rem;">Borrar</button>
                     </form>
                 </div>
             </div>
@@ -516,6 +591,39 @@
                 });
             });
         }
+
+        // --- FILTRO RÁPIDO EN ADMIN ---
+        const adminSearch = document.getElementById('adminSearch');
+        if (adminSearch) {
+            adminSearch.addEventListener('input', () => {
+                const q = adminSearch.value.trim().toLowerCase();
+                document.querySelectorAll('#adminProductList .product-item').forEach(item => {
+                    const txt = item.getAttribute('data-search') || '';
+                    item.style.display = txt.includes(q) ? 'flex' : 'none';
+                });
+            });
+        }
+
+        // --- CAMBIO RÁPIDO DE ESTADO EN ADMIN ---
+        document.querySelectorAll('.estado-select').forEach(sel => {
+            sel.addEventListener('change', async () => {
+                const id = sel.getAttribute('data-id');
+                const estado = sel.value;
+                sel.classList.remove('is-reservado', 'is-vendido');
+                if (estado === 'Reservado') sel.classList.add('is-reservado');
+                if (estado === 'Vendido') sel.classList.add('is-vendido');
+                try {
+                    const res = await fetch(`/api/productos/estado/${id}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ estado })
+                    });
+                    if (!res.ok) showModal({ message: 'No se pudo actualizar el estado.' });
+                } catch (e) {
+                    showModal({ message: 'Error de conexión al cambiar estado.' });
+                }
+            });
+        });
 
         // --- LOGICA DE LIGHTBOX EN ADMIN ---
         const lightbox = document.getElementById('lightbox');

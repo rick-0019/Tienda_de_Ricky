@@ -45,6 +45,21 @@ def serve_image(filename):
     from flask import send_from_directory
     return send_from_directory(IMAGE_DIR, filename)
 
+@app.route('/tienda')
+def preview_store():
+    from flask import send_from_directory
+    return send_from_directory(BASE_DIR, 'index.html')
+
+@app.route('/productos.json')
+def serve_productos_json():
+    from flask import send_from_directory
+    return send_from_directory(BASE_DIR, 'productos.json')
+
+@app.route('/categorias.json')
+def serve_categorias_json():
+    from flask import send_from_directory
+    return send_from_directory(BASE_DIR, 'categorias.json')
+
 @app.route('/api/categorias', methods=['POST'])
 def add_categoria():
     nueva = request.json.get('categoria', '').strip().title()
@@ -57,19 +72,20 @@ def add_categoria():
 
 @app.route('/api/productos', methods=['POST'])
 def add_producto():
-    titulo = request.form.get('titulo')
+    titulo = request.form.get('titulo', '').strip()
     # Capitalizamos la primera letra de cada palabra para que se vea bien como categoría
-    categoria = request.form.get('categoria').strip().title()
-    precio = request.form.get('precio')
-    descripcion = request.form.get('descripcion')
+    categoria = request.form.get('categoria', '').strip().title()
+    precio = request.form.get('precio', '').strip()
+    descripcion = request.form.get('descripcion', '').strip()
+    estado = request.form.get('estado', 'Disponible').strip()
+    condicion = request.form.get('condicion', '').strip()
+    detalles = request.form.get('detalles', '').strip()
     
     files = request.files.getlist('imagenes')
     saved_images = []
     
     for file in files:
         if file and file.filename:
-            # Reemplazamos espacios por guiones para que sea seguro en web,
-            # pero mantenemos los nombres simples.
             filename = secure_filename(file.filename)
             file_path = os.path.join(IMAGE_DIR, filename)
             file.save(file_path)
@@ -83,13 +99,27 @@ def add_producto():
         "titulo": titulo,
         "categoria": categoria,
         "precio": precio,
+        "estado": estado,
+        "condicion": condicion,
         "descripcion": descripcion,
+        "detalles": detalles,
         "imagenes": saved_images
     }
     
     productos.append(nuevo_producto)
     write_json(productos)
     return redirect(url_for('index'))
+
+@app.route('/api/productos/estado/<prod_id>', methods=['POST'])
+def update_estado(prod_id):
+    nuevo_estado = request.json.get('estado', 'Disponible').strip()
+    productos = read_json()
+    for p in productos:
+        if str(p.get('id')) == str(prod_id):
+            p['estado'] = nuevo_estado
+            break
+    write_json(productos)
+    return jsonify({"status": "ok", "estado": nuevo_estado})
 
 @app.route('/api/productos/delete/<prod_id>', methods=['POST'])
 def delete_producto(prod_id):
@@ -113,10 +143,13 @@ def update_producto(prod_id):
     
     for p in productos:
         if str(p.get('id')) == str(prod_id):
-            p['titulo'] = request.form.get('titulo')
-            p['categoria'] = request.form.get('categoria').strip().title()
-            p['precio'] = request.form.get('precio')
-            p['descripcion'] = request.form.get('descripcion')
+            p['titulo'] = request.form.get('titulo', '').strip()
+            p['categoria'] = request.form.get('categoria', '').strip().title()
+            p['precio'] = request.form.get('precio', '').strip()
+            p['descripcion'] = request.form.get('descripcion', '').strip()
+            p['estado'] = request.form.get('estado', 'Disponible').strip()
+            p['condicion'] = request.form.get('condicion', '').strip()
+            p['detalles'] = request.form.get('detalles', '').strip()
             
             files = request.files.getlist('imagenes')
             saved_images = []
@@ -128,9 +161,12 @@ def update_producto(prod_id):
                     file.save(file_path)
                     saved_images.append(filename)
             
-            # Si subió imágenes nuevas, reemplazamos. Si no, mantenemos las viejas.
+            keep_existing = request.form.get('mantener_imagenes') == 'on'
             if saved_images:
-                p['imagenes'] = saved_images
+                if keep_existing:
+                    p['imagenes'] = p.get('imagenes', []) + saved_images
+                else:
+                    p['imagenes'] = saved_images
                 
             break
             
