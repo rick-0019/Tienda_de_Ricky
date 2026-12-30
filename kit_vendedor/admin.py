@@ -14,9 +14,8 @@ from flask import Flask, render_template, request, jsonify, redirect, url_for, s
 from werkzeug.utils import secure_filename
 from PIL import Image, ImageOps
 
-app = Flask(__name__)
-
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+app = Flask(__name__, template_folder=os.path.join(BASE_DIR, 'templates'))
 JSON_FILE = os.path.join(BASE_DIR, 'productos.json')
 CATS_FILE = os.path.join(BASE_DIR, 'categorias.json')
 SUBCATS_FILE = os.path.join(BASE_DIR, 'subcategorias.json')

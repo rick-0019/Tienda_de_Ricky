@@ -669,23 +669,6 @@
         window.history.replaceState({}, '', '/');
     }
 
-    document.getElementById('btnAddCat').addEventListener('click', () => {
-        showModal({
-            type: 'prompt',
-            message: 'Nombre de la nueva categoría:',
-            onConfirm: async (nueva) => {
-                if (nueva && nueva.trim()) {
-                    const res = await fetch('/api/categorias', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ categoria: nueva })
-                    });
-                    if (res.ok) window.location.reload();
-                }
-            }
-        });
-    });
-
     const adminSearch = document.getElementById('adminSearch');
     const adminSearchClear = document.getElementById('adminSearchClear');
     const adminEstadoFilter = document.getElementById('adminEstadoFilter');
