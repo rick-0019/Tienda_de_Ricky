@@ -355,15 +355,45 @@
         btnCancel.onclick = () => { closeModal(); if (onConfirm) onConfirm(type === 'prompt' ? null : false); };
     }
 
+    let cooldownTimer = null;
+    function startPublishCooldown(btn, originalText, seconds) {
+        if (cooldownTimer) clearInterval(cooldownTimer);
+        let remaining = seconds;
+        btn.disabled = true;
+        btn.style.opacity = '0.6';
+        btn.innerText = `⏳ Esperá ${remaining}s para volver a publicar...`;
+        cooldownTimer = setInterval(() => {
+            remaining -= 1;
+            if (remaining <= 0) {
+                clearInterval(cooldownTimer);
+                cooldownTimer = null;
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.innerText = originalText;
+            } else {
+                btn.innerText = `⏳ Esperá ${remaining}s para volver a publicar...`;
+            }
+        }, 1000);
+    }
+
     document.getElementById('btnGit').addEventListener('click', async (e) => {
         const btn = e.target;
-        const originalText = btn.innerText;
+        if (btn.disabled) return;
+        const originalText = '🚀 Publicar productos en la tienda';
         btn.innerText = "Publicando...";
         btn.disabled = true;
         try {
             const response = await fetch('/api/publicar', { method: 'POST' });
             const result = await response.json();
             showModal({ message: result.message || (response.ok ? '🚀 ¡Publicado!' : 'Error al publicar.') });
+            if (result.retry_after) {
+                startPublishCooldown(btn, originalText, result.retry_after);
+                return;
+            }
+            if (response.ok && result.cooldown) {
+                startPublishCooldown(btn, originalText, result.cooldown);
+                return;
+            }
         } catch (err) {
             showModal({ message: 'Error al comunicarse con el servidor local.' });
         }

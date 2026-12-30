@@ -2,6 +2,8 @@ import os
 import json
 import time
 import base64
+import hashlib
+import threading
 import urllib.request
 import urllib.parse
 import urllib.error
@@ -14,9 +16,42 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_FILE = os.path.join(BASE_DIR, 'productos.json')
 CATS_FILE = os.path.join(BASE_DIR, 'categorias.json')
 CONFIG_FILE = os.path.join(BASE_DIR, 'config_vendedor.json')
+PUBLISH_STATE_FILE = os.path.join(BASE_DIR, '.last_publish.json')
 IMAGE_DIR = os.path.join(BASE_DIR, 'imagenes')
 
+PUBLISH_COOLDOWN_SECONDS = 60
+PUBLISH_LOCK = threading.Lock()
+
 os.makedirs(IMAGE_DIR, exist_ok=True)
+
+
+def read_publish_state():
+    if not os.path.exists(PUBLISH_STATE_FILE):
+        return {"last_ts": 0, "last_hash": ""}
+    try:
+        with open(PUBLISH_STATE_FILE, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return {"last_ts": 0, "last_hash": ""}
+
+
+def write_publish_state(ts, catalog_hash):
+    with open(PUBLISH_STATE_FILE, 'w', encoding='utf-8') as f:
+        json.dump({"last_ts": ts, "last_hash": catalog_hash}, f)
+
+
+def compute_catalog_hash(productos):
+    h = hashlib.sha256()
+    h.update(json.dumps(productos, ensure_ascii=False, sort_keys=True).encode('utf-8'))
+    seen = set()
+    for p in productos:
+        for img in (p.get('imagenes') or []):
+            if img and img not in seen:
+                seen.add(img)
+                img_path = os.path.join(IMAGE_DIR, img)
+                size = os.path.getsize(img_path) if os.path.exists(img_path) else -1
+                h.update(f"|{img}:{size}".encode('utf-8'))
+    return h.hexdigest()
 
 
 def read_config():
@@ -144,6 +179,7 @@ def sync_from_github_if_needed(force=False):
                         pass
 
         write_json(remote_prods)
+        write_publish_state(0, compute_catalog_hash(remote_prods))
         return True
     except Exception:
         return False
@@ -292,24 +328,49 @@ def update_producto(prod_id):
 
 @app.route('/api/publicar', methods=['POST'])
 def publicar():
-    cfg = read_config()
-    owner = (cfg.get('github_owner') or '').strip()
-    repo = (cfg.get('github_repo') or '').strip()
-    branch = (cfg.get('github_branch') or 'main').strip()
-    carpeta = (cfg.get('carpeta') or '').strip().strip('/')
-    token = (cfg.get('github_token') or '').strip()
-    nombre = cfg.get('nombre', 'Vendedor')
-
-    if not owner or not repo or not token:
+    if not PUBLISH_LOCK.acquire(blocking=False):
         return jsonify({
-            "message": "Falta el archivo config_vendedor.json con los datos de publicación. Pedile a Ricky que te reenvíe el Kit."
-        }), 400
-
-    prefix = f"{carpeta}/" if carpeta else ""
-    productos = read_json()
+            "message": "⏳ Ya hay una publicación en curso. Esperá a que termine."
+        }), 429
 
     try:
-        # 1. Subir imágenes nuevas referenciadas en productos.json
+        cfg = read_config()
+        owner = (cfg.get('github_owner') or '').strip()
+        repo = (cfg.get('github_repo') or '').strip()
+        branch = (cfg.get('github_branch') or 'main').strip()
+        carpeta = (cfg.get('carpeta') or '').strip().strip('/')
+        token = (cfg.get('github_token') or '').strip()
+        nombre = cfg.get('nombre', 'Vendedor')
+
+        if not owner or not repo or not token:
+            return jsonify({
+                "message": "Falta el archivo config_vendedor.json con los datos de publicación. Pedile a Ricky que te reenvíe el Kit."
+            }), 400
+
+        productos = read_json()
+        current_hash = compute_catalog_hash(productos)
+        pub_state = read_publish_state()
+
+        # 1. Evitar commits vacíos si no cambió nada desde la última publicación
+        if pub_state.get('last_hash') == current_hash:
+            return jsonify({
+                "message": "✅ Ya está todo publicado. No hay cambios nuevos para subir.",
+                "unchanged": True
+            })
+
+        # 2. Cooldown anti-spam entre publicaciones
+        now = time.time()
+        elapsed = now - float(pub_state.get('last_ts') or 0)
+        if elapsed < PUBLISH_COOLDOWN_SECONDS:
+            wait_sec = int(PUBLISH_COOLDOWN_SECONDS - elapsed) + 1
+            return jsonify({
+                "message": f"⏳ Esperá {wait_sec} segundos antes de volver a publicar.",
+                "retry_after": wait_sec
+            }), 429
+
+        prefix = f"{carpeta}/" if carpeta else ""
+
+        # 3. Subir imágenes nuevas referenciadas en productos.json
         uploaded_imgs = 0
         referenced_imgs = []
         for p in productos:
@@ -330,16 +391,19 @@ def publicar():
                 if was_uploaded:
                     uploaded_imgs += 1
 
-        # 2. Subir productos.json
+        # 4. Subir productos.json
         json_bytes = json.dumps(productos, ensure_ascii=False, indent=2).encode('utf-8')
         github_put_file(
             owner, repo, branch, f"{prefix}productos.json", json_bytes,
             f"Actualizar catalogo de {nombre}", token, skip_if_same_size=False
         )
 
+        write_publish_state(time.time(), current_hash)
+
         extra = f" ({uploaded_imgs} foto(s) nueva(s))" if uploaded_imgs else ""
         return jsonify({
-            "message": f"🚀 ¡Publicado con éxito{extra}! En 1 a 2 minutos tus productos aparecen en la tienda."
+            "message": f"🚀 ¡Publicado con éxito{extra}! En 1 a 2 minutos tus productos aparecen en la tienda.",
+            "cooldown": PUBLISH_COOLDOWN_SECONDS
         })
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):
@@ -347,6 +411,8 @@ def publicar():
         return jsonify({"message": f"Error al publicar en GitHub (HTTP {e.code})."}), 500
     except Exception as e:
         return jsonify({"message": f"Error de conexión al publicar: {e}"}), 500
+    finally:
+        PUBLISH_LOCK.release()
 
 
 if __name__ == '__main__':

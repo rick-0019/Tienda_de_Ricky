@@ -348,7 +348,7 @@ def download_vendor_kit(vid):
             if '__pycache__' in root:
                 continue
             for fname in files:
-                if fname in ('config_vendedor.json', '.synced_images.json') or fname.endswith('.pyc'):
+                if fname in ('config_vendedor.json', '.synced_images.json', '.last_publish.json') or fname.endswith('.pyc'):
                     continue
                 full_path = os.path.join(root, fname)
                 rel_path = os.path.relpath(full_path, KIT_DIR)

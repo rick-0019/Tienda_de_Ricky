@@ -15,6 +15,7 @@ PROTECTED_FILES = {
     'categorias.json',
     'config_vendedor.json',
     '.synced_images.json',
+    '.last_publish.json',
 }
 
 
