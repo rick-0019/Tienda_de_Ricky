@@ -1315,7 +1315,6 @@
 
         <div class="benefits-bar">
             <span class="benefit-pill highlight">💸 Sin comisión por venta</span>
-            <span class="benefit-pill accent">🚕 Envío GRATIS en CABA</span>
             <span class="benefit-pill">💬 Trato directo por WhatsApp</span>
         </div>
         
@@ -1629,7 +1628,34 @@
                 return `${window.location.origin}${window.location.pathname}?p=${encodeURIComponent(shareId)}`;
             }
 
+            function trackEvent(payload) {
+                if (!SHARE_WORKER_URL) return;
+                // No inflar estadísticas cuando probás la tienda en localhost
+                if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') return;
+                try {
+                    fetch(`${SHARE_WORKER_URL}/track`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                        keepalive: true
+                    }).catch(() => {});
+                } catch (e) {}
+            }
+
+            // Registrar 1 visita por sesión de navegador
+            if (!sessionStorage.getItem('mi_tiendita_visit_tracked')) {
+                sessionStorage.setItem('mi_tiendita_visit_tracked', '1');
+                trackEvent({ type: 'visit' });
+            }
+
             function openWhatsApp(prod) {
+                trackEvent({
+                    type: 'wa',
+                    vendorId: prod._vendorId || 'ricky',
+                    vendorName: prod._vendorName || 'Ricky',
+                    productId: prod._globalId || prod.id,
+                    productTitle: prod.titulo || ''
+                });
                 const priceText = formatPrice(prod.precio);
                 const waNum = prod._vendorWa || DEFAULT_VENDOR.whatsapp;
                 const productUrl = getProductShareUrl(prod);
@@ -1697,6 +1723,13 @@
             const detailShareBtn = document.getElementById('detailShareBtn');
 
             function openProductDetail(prod) {
+                trackEvent({
+                    type: 'view',
+                    vendorId: prod._vendorId || 'ricky',
+                    vendorName: prod._vendorName || 'Ricky',
+                    productId: prod._globalId || prod.id,
+                    productTitle: prod.titulo || ''
+                });
                 const imgs = (prod.imagenes || []).map(img => resolveImgUrl(prod, img));
                 let activeImgIndex = 0;
 
@@ -1744,8 +1777,11 @@
                 detailPrice.textContent = formatPrice(prod.precio);
                 detailDesc.textContent = prod.descripcion || '';
 
-                // Detalles / Ficha técnica (incluye Subcategoría, Marca y Escala estructuradas)
+                // Detalles / Ficha técnica (incluye Subcategoría, Marca, Escala y Envío)
                 const specItems = [];
+                if (prod.envio) {
+                    specItems.push(`<li><span class="spec-key">🚚 Envío / Entrega</span><span class="spec-val">${escapeHtml(prod.envio)}</span></li>`);
+                }
                 if (prod.subcategoria) {
                     specItems.push(`<li><span class="spec-key">Subcategoría</span><span class="spec-val">${escapeHtml(prod.subcategoria)}</span></li>`);
                 }
@@ -2035,6 +2071,12 @@
                     if (prod.escala) metaParts.push(prod.escala);
                     const condHtml = metaParts.length ? `<div class="card-condition">${escapeHtml(metaParts.join(' · '))}</div>` : '';
 
+                    const envioVal = (prod.envio || '').trim();
+                    const isFreeShipping = /gratis/i.test(envioVal);
+                    const shippingBadgeHtml = isFreeShipping
+                        ? `<div style="font-size: 0.78rem; font-weight: 700; color: var(--primary-accent); margin-bottom: 8px;">🚚 ${escapeHtml(envioVal)}</div>`
+                        : '';
+
                     const card = document.createElement('article');
                     card.className = 'card' + (isSold ? ' is-sold' : '') + (prod._destacado ? ' is-featured' : '');
                     card.innerHTML = `
@@ -2048,6 +2090,7 @@
                             ${vendorHtml}
                             <h2 class="card-title">${escapeHtml(prod.titulo)}</h2>
                             ${condHtml}
+                            ${shippingBadgeHtml}
                             <p class="card-desc">${escapeHtml(prod.descripcion)}</p>
                             <div class="price-container">
                                 <span class="price">${escapeHtml(formatPrice(prod.precio))}</span>

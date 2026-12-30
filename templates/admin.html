@@ -651,6 +651,7 @@
     <div class="admin-tabs">
         <button type="button" class="tab-btn active" data-tab="tab-productos">📦 Mis Productos</button>
         <button type="button" class="tab-btn" data-tab="tab-vendedores">👥 Vendedores y Destacados ({{ vendedores | length }})</button>
+        <button type="button" class="tab-btn" data-tab="tab-stats" id="tabBtnStats">📊 Estadísticas</button>
     </div>
 
     <div id="tab-productos" class="tab-panel active">
@@ -673,6 +674,7 @@
                         <button type="button" id="btnAddCat" title="Agregar categoría" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
                         <button type="button" id="btnDelCat" class="btn-danger" title="Quitar categoría seleccionada" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">−</button>
                     </div>
+                    <span class="field-hint" id="catHint"></span>
                 </div>
                 <div class="form-group">
                     <label>Subcategoría (opcional):</label>
@@ -703,16 +705,27 @@
                     </select>
                 </div>
             </div>
-            <div class="form-group">
-                <label>Condición (opcional):</label>
-                <select name="condicion">
-                    <option value="">Sin especificar</option>
-                    <option value="Nuevo - Sellado">Nuevo - Sellado</option>
-                    <option value="Nuevo - Caja abierta">Nuevo - Caja abierta</option>
-                    <option value="Usado - Como nuevo">Usado - Como nuevo</option>
-                    <option value="Usado - Buen estado">Usado - Buen estado</option>
-                    <option value="Con faltantes">Con faltantes</option>
-                </select>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Condición (opcional):</label>
+                    <select name="condicion">
+                        <option value="">Sin especificar</option>
+                        <option value="Nuevo - Sellado">Nuevo - Sellado</option>
+                        <option value="Nuevo - Caja abierta">Nuevo - Caja abierta</option>
+                        <option value="Usado - Como nuevo">Usado - Como nuevo</option>
+                        <option value="Usado - Buen estado">Usado - Buen estado</option>
+                        <option value="Con faltantes">Con faltantes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Envío / Entrega:</label>
+                    <select name="envio">
+                        <option value="A coordinar" selected>A coordinar</option>
+                        <option value="Envío gratis en CABA">Envío gratis en CABA</option>
+                        <option value="Retiro en persona">Retiro en persona</option>
+                        <option value="Envío a cargo del comprador">Envío a cargo del comprador</option>
+                    </select>
+                </div>
             </div>
             <div class="form-row">
                 <div class="form-group">
@@ -1003,6 +1016,75 @@
             </div>
             {% endfor %}
         </div>
+    </div> <!-- fin tab-vendedores -->
+
+    <div id="tab-stats" class="tab-panel">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+                <h2 style="margin: 0;">📊 Auditoría y Estadísticas de la Tienda</h2>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" id="btnRefreshStats" class="btn-secondary">🔄 Actualizar</button>
+                    <button type="button" id="btnResetStats" class="btn-danger" style="padding: 8px 12px; font-size: 0.85rem;">🗑️ Reiniciar</button>
+                </div>
+            </div>
+            <div id="statsStatusMsg" style="color: #999; font-size: 0.9rem; margin-bottom: 14px;">Hacé clic en Actualizar para cargar las estadísticas en vivo desde Cloudflare.</div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 22px;">
+                <div style="background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 16px;">
+                    <div style="font-size: 0.78rem; color: #888; text-transform: uppercase;">Visitas Totales</div>
+                    <div id="kpiVisitsTotal" style="font-size: 1.9rem; font-weight: 700; color: var(--primary-accent); margin-top: 4px;">—</div>
+                </div>
+                <div style="background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 16px;">
+                    <div style="font-size: 0.78rem; color: #888; text-transform: uppercase;">Visitas Hoy</div>
+                    <div id="kpiVisitsToday" style="font-size: 1.9rem; font-weight: 700; color: #fff; margin-top: 4px;">—</div>
+                </div>
+                <div style="background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 16px;">
+                    <div style="font-size: 0.78rem; color: #888; text-transform: uppercase;">Vistas de Productos</div>
+                    <div id="kpiViewsTotal" style="font-size: 1.9rem; font-weight: 700; color: #ffd54f; margin-top: 4px;">—</div>
+                </div>
+                <div style="background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 16px;">
+                    <div style="font-size: 0.78rem; color: #888; text-transform: uppercase;">Consultas WhatsApp</div>
+                    <div id="kpiWaTotal" style="font-size: 1.9rem; font-weight: 700; color: #25D366; margin-top: 4px;">—</div>
+                </div>
+            </div>
+
+            <h3 style="color: #fff; margin: 0 0 10px 0;">👥 Rendimiento por Vendedor</h3>
+            <div style="overflow-x: auto; margin-bottom: 24px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid #333; color: #888; text-align: left;">
+                            <th style="padding: 8px;">Vendedor</th>
+                            <th style="padding: 8px; text-align: right;">Vistas de productos</th>
+                            <th style="padding: 8px; text-align: right;">Consultas WhatsApp</th>
+                            <th style="padding: 8px; text-align: right;">Conversión</th>
+                        </tr>
+                    </thead>
+                    <tbody id="statsVendorsBody">
+                        <tr><td colspan="4" style="padding: 12px; color: #666;">Sin datos todavía.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: #fff; margin: 0 0 10px 0;">🔥 Productos más vistos y consultados (Top 20)</h3>
+            <div style="overflow-x: auto; margin-bottom: 24px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid #333; color: #888; text-align: left;">
+                            <th style="padding: 8px;">Producto</th>
+                            <th style="padding: 8px;">Vendedor</th>
+                            <th style="padding: 8px; text-align: right;">Vistas</th>
+                            <th style="padding: 8px; text-align: right;">WhatsApp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="statsProductsBody">
+                        <tr><td colspan="4" style="padding: 12px; color: #666;">Sin datos todavía.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: #fff; margin: 0 0 10px 0;">📅 Visitas por día (últimos 14 días)</h3>
+            <div id="statsDaysList" style="display: flex; gap: 8px; flex-wrap: wrap; color: #999; font-size: 0.85rem;">—</div>
+        </div>
     </div>
 
         </div>
@@ -1215,6 +1297,32 @@
                     }
                 });
             });
+        }
+
+        // --- GUÍA DINÁMICA DE CATEGORÍA ---
+        const CAT_HINTS = {
+            'coleccionables y varios': 'Cascos, réplicas, pines, llaveros, chapas, memorabilia y artículos especiales.',
+            'cómics, mangas e historietas': 'Cómics americanos/europeos, mangas, historietas nacionales y novelas gráficas.',
+            'diecast': 'Todo lo que viene armado en aleación de metal: autos, aviones, tanques, motos.',
+            'figuras': 'Figuras de acción, estatuas PVC/resina, anime, Funko, bustos y personajes.',
+            'impresión 3d': 'Piezas, figuras, bustos, dioramas, repuestos y modelos impresos en 3D (resina o filamento).',
+            'insumos y herramientas': 'Pinturas, pegamentos, calcas, fotograbados, pinceles, lijas y bases para dioramas.',
+            'juegos de mesa y cartas': 'Juegos de mesa, juegos de rol, cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh!) y álbumes.',
+            'juguetes': 'Muñecas, peluches, títeres, juguetes clásicos y retro.',
+            'kits plásticos': 'Maquetas y modelos para armar (aviones, tanques, barcos, autos, mecha, ciencia ficción).',
+            'libros y revistas': 'Manuales técnicos, fascículos, enciclopedias y revistas de modelismo/hobby.',
+            'posters y láminas': 'Posters, láminas, cuadros, prints y arte ilustrado.'
+        };
+        const catSelEl = document.getElementById('categoriaSelect');
+        const catHintEl = document.getElementById('catHint');
+        function updateCatHint() {
+            if (!catSelEl || !catHintEl) return;
+            const desc = CAT_HINTS[(catSelEl.value || '').trim().toLowerCase()];
+            catHintEl.textContent = desc ? '💡 ' + desc : '';
+        }
+        if (catSelEl) {
+            catSelEl.addEventListener('change', updateCatHint);
+            updateCatHint();
         }
 
         // --- GESTIÓN DE CATEGORÍAS, SUBCATEGORÍAS, MARCAS Y ESCALAS (SOLO ADMIN) ---
@@ -2090,6 +2198,112 @@
             }
 
             vpModal.classList.add('active');
+        }
+
+        // --- ESTADÍSTICAS Y AUDITORÍA (CLOUDFLARE KV) ---
+        async function loadStats() {
+            const msgEl = document.getElementById('statsStatusMsg');
+            if (msgEl) msgEl.textContent = 'Cargando estadísticas desde Cloudflare...';
+            try {
+                const res = await fetch('/api/stats');
+                const data = await res.json();
+                if (!res.ok) {
+                    if (msgEl) msgEl.textContent = '⚠️ ' + (data.message || 'No se pudieron cargar las estadísticas.');
+                    return;
+                }
+                if (!data.stats_enabled) {
+                    if (msgEl) msgEl.innerHTML = '⚠️ Falta vincular el almacén <strong>KV</strong> (<code>STATS_KV</code>) en tu Worker de Cloudflare.';
+                    return;
+                }
+                const s = data.stats || {};
+                const today = data.today || '';
+                const visitsByDay = s.visits_by_day || {};
+                document.getElementById('kpiVisitsTotal').textContent = s.visits_total || 0;
+                document.getElementById('kpiVisitsToday').textContent = visitsByDay[today] || 0;
+                document.getElementById('kpiViewsTotal').textContent = s.views_total || 0;
+                document.getElementById('kpiWaTotal').textContent = s.wa_total || 0;
+
+                if (msgEl) {
+                    msgEl.textContent = s.updated_at
+                        ? `✅ Última actividad registrada: ${new Date(s.updated_at).toLocaleString('es-AR')}`
+                        : '✅ Conectado a Cloudflare KV. Todavía no hay visitas registradas.';
+                }
+
+                // Tabla por vendedor
+                const vBody = document.getElementById('statsVendorsBody');
+                const vEntries = Object.values(s.vendors || {}).sort((a, b) => (b.wa_clicks - a.wa_clicks) || (b.views - a.views));
+                vBody.innerHTML = '';
+                if (!vEntries.length) {
+                    vBody.innerHTML = '<tr><td colspan="4" style="padding:12px; color:#666;">Sin actividad de vendedores todavía.</td></tr>';
+                } else {
+                    vEntries.forEach(v => {
+                        const conv = v.views > 0 ? Math.round((v.wa_clicks / v.views) * 100) + '%' : '—';
+                        const tr = document.createElement('tr');
+                        tr.style.borderBottom = '1px solid #222';
+                        tr.innerHTML = `<td style="padding:8px; color:#fff; font-weight:600;"></td><td style="padding:8px; text-align:right; color:#ffd54f;"></td><td style="padding:8px; text-align:right; color:#25D366; font-weight:700;"></td><td style="padding:8px; text-align:right; color:#aaa;"></td>`;
+                        tr.children[0].textContent = v.nombre || 'Vendedor';
+                        tr.children[1].textContent = v.views || 0;
+                        tr.children[2].textContent = v.wa_clicks || 0;
+                        tr.children[3].textContent = conv;
+                        vBody.appendChild(tr);
+                    });
+                }
+
+                // Tabla top productos
+                const pBody = document.getElementById('statsProductsBody');
+                const pEntries = Object.values(s.products || {}).sort((a, b) => (b.wa_clicks - a.wa_clicks) || (b.views - a.views)).slice(0, 20);
+                pBody.innerHTML = '';
+                if (!pEntries.length) {
+                    pBody.innerHTML = '<tr><td colspan="4" style="padding:12px; color:#666;">Sin actividad de productos todavía.</td></tr>';
+                } else {
+                    pEntries.forEach(p => {
+                        const tr = document.createElement('tr');
+                        tr.style.borderBottom = '1px solid #222';
+                        tr.innerHTML = `<td style="padding:8px; color:#fff;"></td><td style="padding:8px; color:#aaa;"></td><td style="padding:8px; text-align:right; color:#ffd54f;"></td><td style="padding:8px; text-align:right; color:#25D366; font-weight:700;"></td>`;
+                        tr.children[0].textContent = p.titulo || 'Producto';
+                        tr.children[1].textContent = p.vendorName || '';
+                        tr.children[2].textContent = p.views || 0;
+                        tr.children[3].textContent = p.wa_clicks || 0;
+                        pBody.appendChild(tr);
+                    });
+                }
+
+                // Visitas por día
+                const daysEl = document.getElementById('statsDaysList');
+                const dayKeys = Object.keys(visitsByDay).sort().reverse().slice(0, 14);
+                daysEl.innerHTML = '';
+                if (!dayKeys.length) {
+                    daysEl.textContent = 'Sin visitas diarias registradas todavía.';
+                } else {
+                    dayKeys.forEach(d => {
+                        const pill = document.createElement('span');
+                        pill.style.cssText = 'background:#1a1a1a; border:1px solid #2a2a2a; padding:6px 12px; border-radius:8px; color:#ddd;';
+                        pill.textContent = `${d}: ${visitsByDay[d]} visita(s)`;
+                        daysEl.appendChild(pill);
+                    });
+                }
+            } catch (e) {
+                if (msgEl) msgEl.textContent = '⚠️ Error de conexión al consultar estadísticas.';
+            }
+        }
+
+        const tabBtnStats = document.getElementById('tabBtnStats');
+        if (tabBtnStats) tabBtnStats.addEventListener('click', loadStats);
+        const btnRefreshStats = document.getElementById('btnRefreshStats');
+        if (btnRefreshStats) btnRefreshStats.addEventListener('click', loadStats);
+        const btnResetStats = document.getElementById('btnResetStats');
+        if (btnResetStats) {
+            btnResetStats.addEventListener('click', () => {
+                showModal({
+                    type: 'confirm',
+                    message: '¿Seguro que querés reiniciar a cero todos los contadores de visitas y consultas?',
+                    onConfirm: async (ok) => {
+                        if (!ok) return;
+                        const r = await fetch('/api/stats/reset', { method: 'POST' });
+                        if (r.ok) loadStats();
+                    }
+                });
+            });
         }
 
         // --- LOGICA DE LIGHTBOX EN ADMIN ---

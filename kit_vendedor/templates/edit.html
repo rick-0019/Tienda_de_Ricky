@@ -223,6 +223,7 @@
                         <option value="{{ cat }}" {% if producto.categoria == cat %}selected{% endif %}>{{ cat }}</option>
                         {% endfor %}
                     </select>
+                    <span id="catHint" style="font-size: 0.78rem; color: #888; margin-top: 4px; display: block;"></span>
                 </div>
                 <div class="form-group">
                     <label>Subcategoría (opcional):</label>
@@ -254,19 +255,34 @@
                     </select>
                 </div>
             </div>
-            <div class="form-group">
-                <label>Condición (opcional):</label>
-                {% set cond = producto.condicion or '' %}
-                {% set cond_opts = ['Nuevo - Sellado', 'Nuevo - Caja abierta', 'Usado - Como nuevo', 'Usado - Buen estado', 'Con faltantes'] %}
-                <select name="condicion">
-                    <option value="" {% if not cond %}selected{% endif %}>Sin especificar</option>
-                    {% for opt in cond_opts %}
-                    <option value="{{ opt }}" {% if cond == opt %}selected{% endif %}>{{ opt }}</option>
-                    {% endfor %}
-                    {% if cond and cond not in cond_opts %}
-                    <option value="{{ cond }}" selected>{{ cond }}</option>
-                    {% endif %}
-                </select>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label>Condición (opcional):</label>
+                    {% set cond = producto.condicion or '' %}
+                    {% set cond_opts = ['Nuevo - Sellado', 'Nuevo - Caja abierta', 'Usado - Como nuevo', 'Usado - Buen estado', 'Con faltantes'] %}
+                    <select name="condicion">
+                        <option value="" {% if not cond %}selected{% endif %}>Sin especificar</option>
+                        {% for opt in cond_opts %}
+                        <option value="{{ opt }}" {% if cond == opt %}selected{% endif %}>{{ opt }}</option>
+                        {% endfor %}
+                        {% if cond and cond not in cond_opts %}
+                        <option value="{{ cond }}" selected>{{ cond }}</option>
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Envío / Entrega:</label>
+                    {% set p_envio = producto.envio or 'A coordinar' %}
+                    {% set envio_opts = ['A coordinar', 'Envío gratis en CABA', 'Retiro en persona', 'Envío a cargo del comprador'] %}
+                    <select name="envio">
+                        {% for opt in envio_opts %}
+                        <option value="{{ opt }}" {% if p_envio == opt %}selected{% endif %}>{{ opt }}</option>
+                        {% endfor %}
+                        {% if p_envio and p_envio not in envio_opts %}
+                        <option value="{{ p_envio }}" selected>{{ p_envio }}</option>
+                        {% endif %}
+                    </select>
+                </div>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                 <div class="form-group">
@@ -496,6 +512,31 @@
                 renderPreview();
             });
         })();
+
+        const CAT_HINTS = {
+            'coleccionables y varios': 'Cascos, réplicas, pines, llaveros, chapas, memorabilia y artículos especiales.',
+            'cómics, mangas e historietas': 'Cómics americanos/europeos, mangas, historietas nacionales y novelas gráficas.',
+            'diecast': 'Todo lo que viene armado en aleación de metal: autos, aviones, tanques, motos.',
+            'figuras': 'Figuras de acción, estatuas PVC/resina, anime, Funko, bustos y personajes.',
+            'impresión 3d': 'Piezas, figuras, bustos, dioramas, repuestos y modelos impresos en 3D (resina o filamento).',
+            'insumos y herramientas': 'Pinturas, pegamentos, calcas, fotograbados, pinceles, lijas y bases para dioramas.',
+            'juegos de mesa y cartas': 'Juegos de mesa, juegos de rol, cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh!) y álbumes.',
+            'juguetes': 'Muñecas, peluches, títeres, juguetes clásicos y retro.',
+            'kits plásticos': 'Maquetas y modelos para armar (aviones, tanques, barcos, autos, mecha, ciencia ficción).',
+            'libros y revistas': 'Manuales técnicos, fascículos, enciclopedias y revistas de modelismo/hobby.',
+            'posters y láminas': 'Posters, láminas, cuadros, prints y arte ilustrado.'
+        };
+        const catSelEl = document.getElementById('categoriaSelect');
+        const catHintEl = document.getElementById('catHint');
+        function updateCatHint() {
+            if (!catSelEl || !catHintEl) return;
+            const desc = CAT_HINTS[(catSelEl.value || '').trim().toLowerCase()];
+            catHintEl.textContent = desc ? '💡 ' + desc : '';
+        }
+        if (catSelEl) {
+            catSelEl.addEventListener('change', updateCatHint);
+            updateCatHint();
+        }
 
         const btnAddCat = document.getElementById('btnAddCat');
         if(btnAddCat) {

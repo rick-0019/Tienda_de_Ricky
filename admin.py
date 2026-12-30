@@ -419,6 +419,7 @@ def add_producto():
     descripcion = request.form.get('descripcion', '').strip()
     estado = request.form.get('estado', 'Disponible').strip()
     condicion = request.form.get('condicion', '').strip()
+    envio = request.form.get('envio', 'A coordinar').strip()
     marca = request.form.get('marca', '').strip()
     escala = request.form.get('escala', '').strip()
     detalles = request.form.get('detalles', '').strip()
@@ -450,6 +451,7 @@ def add_producto():
         "precio": precio,
         "estado": estado,
         "condicion": condicion,
+        "envio": envio,
         "marca": marca,
         "escala": escala,
         "descripcion": descripcion,
@@ -506,6 +508,7 @@ def update_producto(prod_id):
             p['descripcion'] = request.form.get('descripcion', '').strip()
             p['estado'] = request.form.get('estado', 'Disponible').strip()
             p['condicion'] = request.form.get('condicion', '').strip()
+            p['envio'] = request.form.get('envio', 'A coordinar').strip()
             p['marca'] = request.form.get('marca', '').strip()
             p['escala'] = request.form.get('escala', '').strip()
             p['detalles'] = request.form.get('detalles', '').strip()
@@ -872,6 +875,52 @@ def get_vendedor_productos(vid):
         return jsonify({"status": "ok", "productos": result})
     except Exception as e:
         return jsonify({"status": "error", "message": f"No se pudo leer el catálogo de {vendor.get('nombre')}: {e}"}), 502
+
+@app.route('/api/stats', methods=['GET'])
+def get_store_stats():
+    gh = read_local_gh_config()
+    worker_url = (gh.get('worker_url') or '').strip().rstrip('/')
+    master_secret = (gh.get('master_secret') or '').strip()
+    if not worker_url or not master_secret:
+        return jsonify({"status": "error", "message": "Configurá primero el Worker y la Clave Maestra en la pestaña Vendedores."}), 400
+    try:
+        req = urllib.request.Request(
+            f"{worker_url}/stats",
+            headers={
+                "X-Admin-Secret": master_secret,
+                "User-Agent": "TiendaRusticaAdmin/1.0"
+            },
+            method="GET"
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+        return jsonify({"status": "ok", **data})
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"No se pudieron consultar las estadísticas: {e}"}), 502
+
+@app.route('/api/stats/reset', methods=['POST'])
+def reset_store_stats():
+    gh = read_local_gh_config()
+    worker_url = (gh.get('worker_url') or '').strip().rstrip('/')
+    master_secret = (gh.get('master_secret') or '').strip()
+    if not worker_url or not master_secret:
+        return jsonify({"status": "error", "message": "Falta configurar el Worker."}), 400
+    try:
+        req = urllib.request.Request(
+            f"{worker_url}/stats/reset",
+            data=b"{}",
+            headers={
+                "X-Admin-Secret": master_secret,
+                "Content-Type": "application/json",
+                "User-Agent": "TiendaRusticaAdmin/1.0"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            resp.read()
+        return jsonify({"status": "ok"})
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"No se pudieron reiniciar las estadísticas: {e}"}), 502
 
 @app.route('/api/git-push', methods=['POST'])
 def git_push():

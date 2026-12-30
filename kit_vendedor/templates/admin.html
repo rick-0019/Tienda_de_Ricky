@@ -360,6 +360,7 @@
                             <option value="{{ cat }}">{{ cat }}</option>
                             {% endfor %}
                         </select>
+                        <span class="field-hint" id="catHint"></span>
                     </div>
                     <div class="form-group">
                         <label>Subcategoría (opcional):</label>
@@ -386,16 +387,27 @@
                         </select>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Condición (opcional):</label>
-                    <select name="condicion">
-                        <option value="">Sin especificar</option>
-                        <option value="Nuevo - Sellado">Nuevo - Sellado</option>
-                        <option value="Nuevo - Caja abierta">Nuevo - Caja abierta</option>
-                        <option value="Usado - Como nuevo">Usado - Como nuevo</option>
-                        <option value="Usado - Buen estado">Usado - Buen estado</option>
-                        <option value="Con faltantes">Con faltantes</option>
-                    </select>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Condición (opcional):</label>
+                        <select name="condicion">
+                            <option value="">Sin especificar</option>
+                            <option value="Nuevo - Sellado">Nuevo - Sellado</option>
+                            <option value="Nuevo - Caja abierta">Nuevo - Caja abierta</option>
+                            <option value="Usado - Como nuevo">Usado - Como nuevo</option>
+                            <option value="Usado - Buen estado">Usado - Buen estado</option>
+                            <option value="Con faltantes">Con faltantes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Envío / Entrega:</label>
+                        <select name="envio">
+                            <option value="A coordinar" selected>A coordinar</option>
+                            <option value="Envío gratis en CABA">Envío gratis en CABA</option>
+                            <option value="Retiro en persona">Retiro en persona</option>
+                            <option value="Envío a cargo del comprador">Envío a cargo del comprador</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -667,6 +679,32 @@
     if (urlMsg) {
         showModal({ message: urlMsg });
         window.history.replaceState({}, '', '/');
+    }
+
+    // --- GUÍA DINÁMICA DE CATEGORÍA ---
+    const CAT_HINTS = {
+        'coleccionables y varios': 'Cascos, réplicas, pines, llaveros, chapas, memorabilia y artículos especiales.',
+        'cómics, mangas e historietas': 'Cómics americanos/europeos, mangas, historietas nacionales y novelas gráficas.',
+        'diecast': 'Todo lo que viene armado en aleación de metal: autos, aviones, tanques, motos.',
+        'figuras': 'Figuras de acción, estatuas PVC/resina, anime, Funko, bustos y personajes.',
+        'impresión 3d': 'Piezas, figuras, bustos, dioramas, repuestos y modelos impresos en 3D (resina o filamento).',
+        'insumos y herramientas': 'Pinturas, pegamentos, calcas, fotograbados, pinceles, lijas y bases para dioramas.',
+        'juegos de mesa y cartas': 'Juegos de mesa, juegos de rol, cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh!) y álbumes.',
+        'juguetes': 'Muñecas, peluches, títeres, juguetes clásicos y retro.',
+        'kits plásticos': 'Maquetas y modelos para armar (aviones, tanques, barcos, autos, mecha, ciencia ficción).',
+        'libros y revistas': 'Manuales técnicos, fascículos, enciclopedias y revistas de modelismo/hobby.',
+        'posters y láminas': 'Posters, láminas, cuadros, prints y arte ilustrado.'
+    };
+    const catSelEl = document.getElementById('categoriaSelect');
+    const catHintEl = document.getElementById('catHint');
+    function updateCatHint() {
+        if (!catSelEl || !catHintEl) return;
+        const desc = CAT_HINTS[(catSelEl.value || '').trim().toLowerCase()];
+        catHintEl.textContent = desc ? '💡 ' + desc : '';
+    }
+    if (catSelEl) {
+        catSelEl.addEventListener('change', updateCatHint);
+        updateCatHint();
     }
 
     const adminSearch = document.getElementById('adminSearch');

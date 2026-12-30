@@ -442,6 +442,7 @@ def add_producto():
     descripcion = request.form.get('descripcion', '').strip()
     estado = request.form.get('estado', 'Disponible').strip()
     condicion = request.form.get('condicion', '').strip()
+    envio = request.form.get('envio', 'A coordinar').strip()
     marca = request.form.get('marca', '').strip()
     escala = request.form.get('escala', '').strip()
     detalles = request.form.get('detalles', '').strip()
@@ -472,6 +473,7 @@ def add_producto():
         "precio": precio,
         "estado": estado,
         "condicion": condicion,
+        "envio": envio,
         "marca": marca,
         "escala": escala,
         "descripcion": descripcion,
@@ -532,6 +534,7 @@ def update_producto(prod_id):
             p['descripcion'] = request.form.get('descripcion', '').strip()
             p['estado'] = request.form.get('estado', 'Disponible').strip()
             p['condicion'] = request.form.get('condicion', '').strip()
+            p['envio'] = request.form.get('envio', 'A coordinar').strip()
             p['marca'] = request.form.get('marca', '').strip()
             p['escala'] = request.form.get('escala', '').strip()
             p['detalles'] = request.form.get('detalles', '').strip()

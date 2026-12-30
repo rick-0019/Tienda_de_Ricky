@@ -26,7 +26,7 @@ function jsonResponse(data, status = 200) {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, X-Vendor-Id, X-Vendor-Key",
+      "Access-Control-Allow-Headers": "Content-Type, X-Vendor-Id, X-Vendor-Key, X-Admin-Secret",
     },
   });
 }
@@ -304,6 +304,93 @@ async function handleProductPreview(env, globalId, requestUrl) {
   });
 }
 
+function getArgentinaDateStr() {
+  const now = new Date(Date.now() - 3 * 60 * 60 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
+function emptyStats() {
+  return {
+    visits_total: 0,
+    views_total: 0,
+    wa_total: 0,
+    visits_by_day: {},
+    vendors: {},
+    products: {},
+    updated_at: null,
+  };
+}
+
+async function handleTrackEvent(request, env) {
+  if (!env.STATS_KV) {
+    return jsonResponse({ ok: false, reason: "kv_not_configured" }, 200);
+  }
+  try {
+    const body = await request.json().catch(() => ({}));
+    const type = String(body.type || "").trim();
+    if (!["visit", "view", "wa"].includes(type)) {
+      return jsonResponse({ ok: false }, 400);
+    }
+
+    const raw = await env.STATS_KV.get("stats:global");
+    const stats = raw ? { ...emptyStats(), ...JSON.parse(raw) } : emptyStats();
+    const today = getArgentinaDateStr();
+
+    if (type === "visit") {
+      stats.visits_total = (stats.visits_total || 0) + 1;
+      stats.visits_by_day = stats.visits_by_day || {};
+      stats.visits_by_day[today] = (stats.visits_by_day[today] || 0) + 1;
+      // Mantener los últimos 45 días
+      const days = Object.keys(stats.visits_by_day).sort();
+      if (days.length > 45) {
+        for (const oldDay of days.slice(0, days.length - 45)) {
+          delete stats.visits_by_day[oldDay];
+        }
+      }
+    } else {
+      const vid = String(body.vendorId || "ricky").slice(0, 50);
+      const vname = String(body.vendorName || vid).slice(0, 60);
+      const pid = String(body.productId || "").slice(0, 80);
+      const ptitle = String(body.productTitle || pid).slice(0, 120);
+
+      stats.vendors = stats.vendors || {};
+      if (!stats.vendors[vid]) stats.vendors[vid] = { nombre: vname, views: 0, wa_clicks: 0 };
+      stats.vendors[vid].nombre = vname;
+
+      if (type === "view") {
+        stats.views_total = (stats.views_total || 0) + 1;
+        stats.vendors[vid].views += 1;
+      } else if (type === "wa") {
+        stats.wa_total = (stats.wa_total || 0) + 1;
+        stats.vendors[vid].wa_clicks += 1;
+      }
+
+      if (pid) {
+        stats.products = stats.products || {};
+        if (!stats.products[pid]) {
+          stats.products[pid] = { titulo: ptitle, vendorId: vid, vendorName: vname, views: 0, wa_clicks: 0 };
+        }
+        stats.products[pid].titulo = ptitle;
+        stats.products[pid].vendorName = vname;
+        if (type === "view") stats.products[pid].views += 1;
+        if (type === "wa") stats.products[pid].wa_clicks += 1;
+      }
+    }
+
+    stats.updated_at = new Date().toISOString();
+    await env.STATS_KV.put("stats:global", JSON.stringify(stats));
+    return jsonResponse({ ok: true });
+  } catch (e) {
+    return jsonResponse({ ok: false, error: e.message }, 500);
+  }
+}
+
+function verifyAdminSecret(request, env) {
+  if (!env.MASTER_SECRET) return false;
+  const provided = (request.headers.get("X-Admin-Secret") || "").trim();
+  return timingSafeEqual(provided, env.MASTER_SECRET);
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -317,7 +404,34 @@ export default {
         status: "ok",
         service: "Tienda Rustica - Portero Seguro",
         configured: Boolean(env.GITHUB_TOKEN && env.MASTER_SECRET),
+        stats_enabled: Boolean(env.STATS_KV),
       });
+    }
+
+    if (request.method === "POST" && url.pathname === "/track") {
+      return handleTrackEvent(request, env);
+    }
+
+    if (request.method === "GET" && url.pathname === "/stats") {
+      if (!verifyAdminSecret(request, env)) {
+        return jsonResponse({ message: "No autorizado." }, 403);
+      }
+      if (!env.STATS_KV) {
+        return jsonResponse({ stats_enabled: false, stats: emptyStats() });
+      }
+      const raw = await env.STATS_KV.get("stats:global");
+      const stats = raw ? { ...emptyStats(), ...JSON.parse(raw) } : emptyStats();
+      return jsonResponse({ stats_enabled: true, today: getArgentinaDateStr(), stats });
+    }
+
+    if (request.method === "POST" && url.pathname === "/stats/reset") {
+      if (!verifyAdminSecret(request, env)) {
+        return jsonResponse({ message: "No autorizado." }, 403);
+      }
+      if (env.STATS_KV) {
+        await env.STATS_KV.put("stats:global", JSON.stringify(emptyStats()));
+      }
+      return jsonResponse({ ok: true });
     }
 
     if (request.method === "GET" && url.pathname.startsWith("/p/")) {

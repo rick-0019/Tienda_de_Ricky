@@ -2,7 +2,7 @@
   {
     "id": "1",
     "titulo": "Manual de Modelismo de Albert Jackson y David Day",
-    "categoria": "Libros",
+    "categoria": "Libros y Revistas",
     "precio": "$ 49.000",
     "descripcion": "Manual de modelismo ilustrado de 363 paginas con mas de 1000 tecnicas de modelismo",
     "imagenes": [
@@ -78,12 +78,18 @@
   {
     "id": "1789005110",
     "titulo": "Rem Re Zero",
-    "categoria": "Posters",
+    "categoria": "Posters Y Láminas",
     "precio": "39.000",
     "descripcion": "Material PVC",
     "imagenes": [
       "aac5f0367da8f138d6ac567214bf0b55.webp"
-    ]
+    ],
+    "subcategoria": "",
+    "estado": "Disponible",
+    "condicion": "",
+    "marca": "",
+    "escala": "",
+    "detalles": ""
   },
   {
     "id": "1798638699",
@@ -116,6 +122,7 @@
       "WhatsApp_Image_2026-11-11_at_17.26.39.webp",
       "WhatsApp_Image_2026-11-11_at_17.26.39_2.webp",
       "WhatsApp_Image_2026-11-11_at_17.26.39_1.webp"
-    ]
+    ],
+    "envio": "Envío gratis en CABA"
   }
 ]
