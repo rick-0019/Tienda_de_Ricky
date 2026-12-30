@@ -38,5 +38,19 @@
     "plan": "Plan Básico",
     "rol": "",
     "limite_destacados": 0
+  },
+  {
+    "id": "mauro09",
+    "nombre": "Mauro09",
+    "whatsapp": "5491150447393",
+    "baseUrl": "https://rick-0019.github.io/vendedores-tienda/mauro09/",
+    "activo": true,
+    "esPrincipal": false,
+    "key_version": 1,
+    "plan": "Plan Básico",
+    "rol": "",
+    "limite_destacados": 0,
+    "destacados": [],
+    "ocultos": []
   }
 ]
