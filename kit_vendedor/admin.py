@@ -385,6 +385,7 @@ def index():
         marcas=marcas,
         escalas=escalas,
         vendedor_nombre=vendedor_nombre,
+        max_productos=MAX_PRODUCTS_PER_VENDOR,
         ultimo_producto=ultimo_producto,
     )
 

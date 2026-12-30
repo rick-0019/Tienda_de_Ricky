@@ -451,7 +451,8 @@
 
         <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
-                <h2 style="margin: 0;">Mis Productos (<span id="adminVisibleCount">{{ productos | length }}</span> / {{ productos | length }})</h2>
+                <h2 style="margin: 0;">Mis Productos ({{ productos | length }} / {{ max_productos }})</h2>
+                <span id="adminFilterInfo" style="font-size: 0.85rem; color: #888;"></span>
             </div>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px;">
                 <div style="position: relative; flex: 1 1 260px;">
@@ -711,7 +712,7 @@
     const adminSearchClear = document.getElementById('adminSearchClear');
     const adminEstadoFilter = document.getElementById('adminEstadoFilter');
     const adminPerPage = document.getElementById('adminPerPage');
-    const adminVisibleCount = document.getElementById('adminVisibleCount');
+    const adminFilterInfo = document.getElementById('adminFilterInfo');
     const adminPagination = document.getElementById('adminPagination');
     let adminPage = 1;
 
@@ -741,7 +742,11 @@
             item.style.display = 'grid';
         });
 
-        if (adminVisibleCount) adminVisibleCount.textContent = total;
+        if (adminFilterInfo) {
+            adminFilterInfo.textContent = (q || estFilter !== 'all')
+                ? `Mostrando ${total} de ${allItems.length} coincidencia(s)`
+                : '';
+        }
         renderAdminPagination(totalPages);
     }
 
