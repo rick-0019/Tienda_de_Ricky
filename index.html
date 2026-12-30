@@ -20,6 +20,87 @@
             --transition: 0.25s ease;
         }
 
+        /* --- Paleta Light Mode --- */
+        [data-theme="light"] {
+            --bg-color: #f3f5f8;
+            --text-color: #1a1f29;
+            --text-muted: #5a6473;
+            --card-bg: #ffffff;
+            --primary-accent: #0084a8;
+            --secondary-accent: #15803d;
+            --border-color: #dce2ea;
+            --whatsapp-color: #16a34a;
+        }
+
+        [data-theme="light"] header {
+            background: radial-gradient(circle at top center, rgba(0, 132, 168, 0.10), #ffffff 65%);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+        }
+
+        [data-theme="light"] h1 {
+            background: linear-gradient(90deg, #111827 30%, var(--primary-accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        [data-theme="light"] .description { color: #4b5563; }
+        [data-theme="light"] .benefit-pill { background: #f8fafc; color: #1f2937; }
+        [data-theme="light"] .benefit-pill.highlight { background: rgba(21, 128, 61, 0.09); border-color: rgba(21, 128, 61, 0.35); color: #15803d; }
+        [data-theme="light"] .benefit-pill.accent { background: rgba(0, 132, 168, 0.09); border-color: rgba(0, 132, 168, 0.35); color: #007799; }
+        [data-theme="light"] .filter-btn.active,
+        [data-theme="light"] .page-btn.active { color: #ffffff; }
+        [data-theme="light"] .sidebar-title,
+        [data-theme="light"] .card-title,
+        [data-theme="light"] .detail-title,
+        [data-theme="light"] .footer-text h3 { color: #111827; }
+        [data-theme="light"] .card { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); }
+        [data-theme="light"] .card:hover { box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); border-color: #b8c4d4; }
+        [data-theme="light"] .img-container { background: linear-gradient(135deg, #eef2f6, #e5ebf2); }
+        [data-theme="light"] .filter-select,
+        [data-theme="light"] .sort-select,
+        [data-theme="light"] #searchInput { background-color: #ffffff; color: #1a1f29; }
+        [data-theme="light"] .vendor-tag { background: #f1f5f9; color: #334155; border-color: #d8e0ea; }
+        [data-theme="light"] .detail-gallery { background: #f1f5f9; }
+        [data-theme="light"] .detail-main-img-wrap { background: #e8eef5; }
+        [data-theme="light"] .detail-desc { color: #374151; }
+        [data-theme="light"] .detail-specs { background: #f8fafc; border-color: #dce2ea; }
+        [data-theme="light"] .detail-specs h3 { color: #111827; }
+        [data-theme="light"] .specs-list li { border-bottom-color: #e5eaf0; }
+        [data-theme="light"] .spec-val { color: #111827; }
+        [data-theme="light"] .detail-pill { background: #f1f5f9; color: #334155; border-color: #d8e0ea; }
+        [data-theme="light"] .detail-pill.featured { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+        [data-theme="light"] .detail-close { background: rgba(255,255,255,0.92); color: #111827; }
+        [data-theme="light"] .share-btn { color: #334155; border-color: #cbd5e1; }
+        [data-theme="light"] .share-btn:hover { background: #f1f5f9; color: #111827; }
+        [data-theme="light"] .store-footer { background: #ffffff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); }
+        [data-theme="light"] .active-chip { background: rgba(0, 132, 168, 0.10); border-color: rgba(0, 132, 168, 0.35); color: #007799; }
+
+        .theme-toggle-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 7px 13px;
+            border-radius: 30px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .theme-toggle-btn:hover {
+            border-color: var(--primary-accent);
+            color: var(--primary-accent);
+        }
+        [data-theme="light"] .theme-toggle-btn {
+            background: #f8fafc;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -37,6 +118,7 @@
 
         /* --- Header --- */
         header {
+            position: relative;
             text-align: center;
             margin-top: 12px;
             margin-bottom: 30px;
@@ -1165,6 +1247,7 @@
 <body>
 
     <header>
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Cambiar entre modo oscuro y modo claro">☀️ Modo claro</button>
         <h1>Mi Tiendita</h1>
         <p class="description">Kits plásticos, libros técnicos, modelos a escala, figuras y coleccionables.</p>
 
@@ -1322,6 +1405,26 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // --- MODO OSCURO / MODO CLARO (por defecto oscuro, recuerda preferencia) ---
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            function applyTheme(theme) {
+                const isLight = theme === 'light';
+                document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+                if (themeToggleBtn) {
+                    themeToggleBtn.textContent = isLight ? '🌙 Modo oscuro' : '☀️ Modo claro';
+                }
+            }
+            const savedTheme = localStorage.getItem('mi_tiendita_theme') || 'dark';
+            applyTheme(savedTheme);
+            if (themeToggleBtn) {
+                themeToggleBtn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+                    const next = current === 'light' ? 'dark' : 'light';
+                    localStorage.setItem('mi_tiendita_theme', next);
+                    applyTheme(next);
+                });
+            }
+
             const DEFAULT_VENDOR = {
                 id: 'ricky',
                 nombre: 'Ricky',
