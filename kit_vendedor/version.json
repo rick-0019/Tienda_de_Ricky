@@ -1,9 +1,12 @@
 {
-  "version": "1.3.8",
+  "version": "1.3.10",
   "archivos": [
     "actualizar.py",
     "admin.py",
     "requirements.txt",
+    "run_admin.sh",
+    "LEEME_INSTRUCCIONES.html",
+    "INSTRUCCIONES_VENDEDOR.txt",
     "templates/admin.html",
     "templates/edit.html"
   ]

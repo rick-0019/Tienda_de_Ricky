@@ -1,24 +1,15 @@
 =========================================================
-  KIT DEL VENDEDOR - USO SÚPER SIMPLE
+  KIT DEL VENDEDOR - GUÍA DE INSTALACIÓN Y USO
 =========================================================
 
-No necesitás cuenta de GitHub ni instalar Git.
-Solo necesitás tener Python instalado en tu PC (https://python.org).
+>>> Hacé doble clic en "LEEME_INSTRUCCIONES.html" para
+    ver la guía ilustrada paso a paso en tu navegador! <<<
 
---- CÓMO USARLO ---
+RESUMEN RÁPIDO:
+1. Descomprimí el .zip en una carpeta de tu PC (NO lo abras desde adentro del .zip).
+2. Instalá Python desde https://www.python.org/downloads/
+   (IMPORTANTE: tildá la casilla "Add python.exe to PATH" antes de apretar Install Now).
+3. Hacé doble clic en "run_admin.bat" y dejá abierta la ventana negra mientras usás el panel.
+4. Cargá tus productos y apretá el botón verde "Publicar productos en la tienda".
 
-1. Descomprimí esta carpeta en cualquier lugar de tu PC
-   (por ejemplo, en el Escritorio o Documentos).
-
-2. Hacé doble clic en "run_admin.bat".
-   (La primera vez tarda unos segundos instalando Flask.)
-
-3. Se va a abrir tu panel en el navegador:
-   - Cargá tus productos con fotos, precio y descripción.
-   - Podés editarlos o marcarlos como Reservado / Vendido.
-
-4. Cuando termines, apretá el botón verde:
-   "🚀 Publicar productos en la tienda"
-
-5. ¡Listo! En 1 a 2 minutos tus productos aparecen solos
-   en la tienda con tu botón de WhatsApp.
+¿Necesitás ayuda? Escribile a Ricky por WhatsApp: https://wa.me/5491165827370

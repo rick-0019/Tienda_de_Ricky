@@ -824,7 +824,7 @@
             min-width: 40px;
         }
 
-        .page-btn:hover:not(:disabled) {
+        .page-btn:hover:not(:disabled):not(.active) {
             border-color: var(--primary-accent);
             color: var(--primary-accent);
         }
@@ -2028,18 +2028,24 @@
                 });
             }
 
-            function renderFilters(categories) {
+            function renderFilters(categories, catCounts, totalVisible) {
                 const filterContainer = document.getElementById('filters-container');
+                const allBtn = filterContainer.querySelector('[data-filter="all"]');
+                if (allBtn) allBtn.textContent = `Todos (${totalVisible})`;
+
                 categories.forEach(cat => {
+                    const count = catCounts.get(cat.toLowerCase()) || 0;
+                    if (count === 0) return; // Ocultar categorías vacías
+
                     const btn = document.createElement('button');
                     btn.className = 'filter-btn';
                     btn.setAttribute('data-filter', cat);
-                    btn.textContent = cat;
+                    btn.textContent = `${cat} (${count})`;
                     filterContainer.appendChild(btn);
 
                     const opt = document.createElement('option');
                     opt.value = cat.toLowerCase();
-                    opt.textContent = cat;
+                    opt.textContent = `${cat} (${count})`;
                     categorySelect.appendChild(opt);
                 });
 
@@ -2233,7 +2239,15 @@
                     condSelect.appendChild(opt);
                 });
 
-                renderFilters(categories);
+                // Contar productos visibles (no pausados) por categoría para ocultar vacías y mostrar el numerito
+                const visibleProds = allProducts.filter(p => (p.estado || 'Disponible') !== 'Pausado');
+                const catCounts = new Map();
+                visibleProds.forEach(p => {
+                    const key = String(p.categoria || '').trim().toLowerCase();
+                    if (key) catCounts.set(key, (catCounts.get(key) || 0) + 1);
+                });
+
+                renderFilters(categories, catCounts, visibleProds.length);
                 renderPage();
 
                 // Si llegó con ?p=<id>, abrir directo ese producto

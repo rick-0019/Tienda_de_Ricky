@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Paso a Paso - Kit de Vendedor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d0d0d;
+            --card: #161616;
+            --border: #2a2a2a;
+            --text: #e6e6e6;
+            --muted: #9a9a9a;
+            --cyan: #00e5ff;
+            --green: #25D366;
+            --yellow: #ffc107;
+            --red: #ff5252;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding: 24px 16px 60px;
+        }
+        .wrap { max-width: 820px; margin: 0 auto; }
+
+        .hero {
+            text-align: center;
+            padding: 36px 24px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: radial-gradient(circle at top center, rgba(0, 229, 255, 0.12), #151515 70%);
+            margin-bottom: 28px;
+        }
+        .hero h1 {
+            font-size: clamp(1.8rem, 4.5vw, 2.5rem);
+            background: linear-gradient(90deg, #ffffff 30%, var(--cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        .hero p { color: #bdbdbd; font-size: 1.02rem; max-width: 600px; margin: 0 auto; }
+        .badge-easy {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: rgba(37, 211, 102, 0.12);
+            border: 1px solid rgba(37, 211, 102, 0.45);
+            color: var(--green);
+        }
+
+        .step-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .step-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .step-num {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--cyan);
+            color: #000;
+            font-weight: 800;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .step-head h2 { font-size: 1.25rem; color: #fff; }
+        .step-tag {
+            margin-left: auto;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .step-tag.once { background: rgba(0, 229, 255, 0.12); color: var(--cyan); }
+        .step-tag.daily { background: rgba(37, 211, 102, 0.14); color: var(--green); }
+
+        ul, ol { margin-left: 20px; margin-top: 8px; }
+        li { margin-bottom: 8px; color: #d6d6d6; }
+        code {
+            background: #232323;
+            border: 1px solid #353535;
+            padding: 2px 7px;
+            border-radius: 5px;
+            color: var(--cyan);
+            font-size: 0.92em;
+        }
+
+        .alert {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 0.93rem;
+        }
+        .alert-warn {
+            background: rgba(255, 193, 7, 0.12);
+            border: 1px solid rgba(255, 193, 7, 0.55);
+            color: #ffe082;
+        }
+        .alert-danger {
+            background: rgba(255, 82, 82, 0.12);
+            border: 1px solid rgba(255, 82, 82, 0.5);
+            color: #ffab91;
+        }
+        .alert-info {
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            color: #b2ebf2;
+        }
+
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            background: var(--cyan);
+            color: #000;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-size: 0.96rem;
+        }
+        .btn-download:hover { filter: brightness(1.1); }
+
+        /* Mini maqueta visual del instalador de Python */
+        .py-mockup {
+            margin-top: 14px;
+            background: #f5f5f5;
+            color: #222;
+            border-radius: 10px;
+            padding: 16px 18px;
+            border: 2px solid var(--yellow);
+            font-family: "Segoe UI", sans-serif;
+            max-width: 480px;
+        }
+        .py-mockup-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 10px; color: #111; }
+        .py-mockup-btn {
+            background: #e8f1fb;
+            border: 1px solid #8ab4f8;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: #0b57d0;
+            font-size: 0.92rem;
+        }
+        .py-mockup-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff3cd;
+            border: 2px dashed #e65100;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            color: #b71c1c;
+            font-size: 0.9rem;
+        }
+        .py-box {
+            width: 18px;
+            height: 18px;
+            background: #0b57d0;
+            color: #fff;
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .faq-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .faq-item:last-child { border-bottom: none; }
+        .faq-q { font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .faq-a { color: #bdbdbd; font-size: 0.93rem; }
+
+        .support-box {
+            text-align: center;
+            padding: 26px 20px;
+            border: 1px solid rgba(37, 211, 102, 0.45);
+            border-radius: 16px;
+            background: rgba(37, 211, 102, 0.07);
+            margin-top: 28px;
+        }
+        .support-box h3 { color: #fff; margin-bottom: 6px; }
+        .support-box p { color: #bdbdbd; margin-bottom: 16px; font-size: 0.95rem; }
+        .btn-wa {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--green);
+            color: #000;
+            text-decoration: none;
+            font-weight: 800;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        .btn-wa:hover { filter: brightness(1.1); }
+    </style>
+</head>
+<body>
+<div class="wrap">
+
+    <header class="hero">
+        <h1>Guía Rápida para Vendedores</h1>
+        <p>Seguí estos 4 pasos simples para cargar tus productos y publicarlos en <strong>Mi Tiendita</strong>. No necesitás crear cuentas ni saber de programación.</p>
+        <span class="badge-easy">⏱️ La configuración inicial toma menos de 3 minutos</span>
+    </header>
+
+    <!-- PASO 1 -->
+    <section class="step-card">
+        <div class="step-head">
+            <div class="step-num">1</div>
+            <h2>Descomprimir el archivo ZIP en una carpeta</h2>
+            <span class="step-tag once">Solo 1 vez</span>
+        </div>
+        <ol>
+            <li>Buscá el archivo <code>.zip</code> que te mandó Ricky (por ejemplo <code>kit_pablo.zip</code>).</li>
+            <li>Hacé <strong>clic derecho</strong> sobre el archivo <code>.zip</code> y elegí <strong>"Extraer todo..."</strong> (o <em>"Extraer aquí"</em> si usás WinRAR / 7-Zip).</li>
+            <li>Guardá la carpeta descomprimida en un lugar cómodo, por ejemplo en tu <strong>Escritorio</strong> o en <strong>Documentos</strong>.</li>
+        </ol>
+        <div class="alert alert-danger">
+            <strong>⚠️ Muy importante:</strong> NO abras los archivos desde adentro del <code>.zip</code> sin descomprimir primero, porque si no el programa no va a poder guardar tus productos ni tus fotos.
+        </div>
+    </section>
+
+    <!-- PASO 2 -->
+    <section class="step-card">
+        <div class="step-head">
+            <div class="step-num">2</div>
+            <h2>Instalar Python en tu computadora</h2>
+            <span class="step-tag once">Solo 1 vez</span>
+        </div>
+        <p>Tu panel de vendedor funciona con <strong>Python</strong> (un programa gratuito y oficial). Si ya lo tenés instalado, saltá directo al Paso 3.</p>
+        <ol>
+            <li>Hacé clic en el botón de abajo para bajar Python gratis desde su página oficial:
+                <div>
+                    <a class="btn-download" href="https://www.python.org/downloads/" target="_blank" rel="noopener">⬇️ Descargar Python (página oficial)</a>
+                </div>
+            </li>
+            <li>Apretá el botón amarillo grande <strong>"Download Python 3.x..."</strong> y abrí el archivo descargado.</li>
+            <li><strong>ANTES de apretar "Install Now"</strong>, tildá la casilla de abajo que dice <code>Add python.exe to PATH</code>:</li>
+        </ol>
+
+        <div class="py-mockup">
+            <div class="py-mockup-title">Install Python 3.x (64-bit)</div>
+            <div class="py-mockup-btn">➔ Install Now (después de tildar abajo)</div>
+            <div class="py-mockup-check">
+                <span class="py-box">✓</span>
+                <span>Add python.exe to PATH &nbsp;← ¡TILDÁ ESTO SÍ O SÍ!</span>
+            </div>
+        </div>
+
+        <div class="alert alert-warn">
+            <strong>💡 ¿Te olvidaste de tildar "Add python.exe to PATH"?</strong> No pasa nada: volvés a ejecutar el instalador de Python, elegís <em>Modify / Uninstall</em> y lo instalás tildando esa casilla.
+        </div>
+    </section>
+
+    <!-- PASO 3 -->
+    <section class="step-card">
+        <div class="step-head">
+            <div class="step-num">3</div>
+            <h2>Abrir tu Panel de Vendedor</h2>
+            <span class="step-tag daily">Uso diario</span>
+        </div>
+        <ol>
+            <li>Entrá a la carpeta que descomprimiste en el Paso 1.</li>
+            <li>Hacé doble clic en el archivo <code>run_admin.bat</code>.</li>
+            <li>Se va a abrir una <strong>ventana negra</strong> y después tu navegador (Chrome, Edge o Brave) con tu panel listo para usar.</li>
+        </ol>
+        <div class="alert alert-info">
+            <strong>ℹ️ Dos cosas normales:</strong><br>
+            • La <strong>primera vez</strong> tarda unos 10 a 20 segundos instalando un par de complementos sola. ¡Esperala sin cerrarla!<br>
+            • <strong>No cierres la ventana negra</strong> mientras cargás productos (es el motor del panel). Cuando termines de usar todo, recién ahí la cerrás.
+        </div>
+    </section>
+
+    <!-- PASO 4 -->
+    <section class="step-card">
+        <div class="step-head">
+            <div class="step-num">4</div>
+            <h2>Cargar tus productos y publicarlos</h2>
+            <span class="step-tag daily">Uso diario</span>
+        </div>
+        <ol>
+            <li>Completá los datos del producto: <strong>Título, Categoría, Precio, Estado</strong> y opcionalmente <em>Subcategoría, Condición, Marca, Escala</em> y <em>Detalles</em>.</li>
+            <li>Elegí hasta <strong>3 fotos</strong> (pueden ser directo del celular, el panel las comprime y optimiza solas):
+                <ul>
+                    <li>Con <strong>★</strong> elegís cuál foto sale como <strong>Portada</strong>.</li>
+                    <li>Con <strong>◀ / ▶</strong> cambiás el orden.</li>
+                    <li>Con <strong>↻</strong> rotás una foto si salió de costado o al revés.</li>
+                </ul>
+            </li>
+            <li>Apretá <strong>Guardar Producto</strong> (podes cargar varios productos seguidos antes de publicar).</li>
+            <li>Cuando termines, apretá el botón verde grande de arriba: <strong>🚀 Publicar productos en la tienda</strong>.</li>
+            <li><strong>¡Listo!</strong> En 1 a 2 minutos tus productos aparecen en la web con tu botón directo de WhatsApp.</li>
+        </ol>
+        <div class="alert alert-info">
+            <strong>💡 Tip de stock:</strong> Si te quedás sin stock pero querés conservar el producto y sus fotos para más adelante, cambiale el estado a <strong>Pausado (oculto)</strong> en vez de borrarlo.
+        </div>
+    </section>
+
+    <!-- PREGUNTAS FRECUENTES -->
+    <section class="step-card">
+        <div class="step-head">
+            <div class="step-num">?</div>
+            <h2>Preguntas frecuentes (por si algo te frena)</h2>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q">Windows me muestra un cartel azul diciendo "Windows protegió su PC" al abrir run_admin.bat</div>
+            <div class="faq-a">Es normal en Windows con archivos <code>.bat</code> descargados. Hacé clic en <strong>"Más información"</strong> y luego en <strong>"Ejecutar de todas formas"</strong>.</div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q">¿Qué archivos NO debo borrar de mi carpeta?</div>
+            <div class="faq-a">No borres <code>config_vendedor.json</code> (es tu llave personal de acceso), ni <code>admin.py</code>, ni <code>run_admin.bat</code>. Tampoco hace falta tocar nada adentro de la carpeta a mano: todo se maneja desde el panel.</div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q">¿Tengo que bajar el programa de nuevo cuando haya mejoras?</div>
+            <div class="faq-a"><strong>No.</strong> Cada vez que abrís <code>run_admin.bat</code> con internet, tu panel busca mejoras y se actualiza solo sin tocar tus productos ni tus fotos.</div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q">¿Qué pasa si uso Linux o Mac en vez de Windows?</div>
+            <div class="faq-a">El kit también funciona en Linux y Mac. Abrí una terminal dentro de la carpeta descomprimida y ejecutá <code>bash run_admin.sh</code> (asegurate de tener Python 3 instalado; en Ubuntu/Debian: <code>sudo apt install python3 python3-venv</code>).</div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q">¿Qué pasa si cambio de computadora?</div>
+            <div class="faq-a">Copiás tu carpeta a la compu nueva (o le pedís el ZIP a Ricky), instalás Python y al abrir <code>run_admin.bat</code> te recupera automáticamente todos los productos que ya tenías publicados.</div>
+        </div>
+    </section>
+
+    <div class="support-box">
+        <h3>¿Te trabaste en algún paso?</h3>
+        <p>Escribile directo a Ricky por WhatsApp y te damos una mano al toque.</p>
+        <a class="btn-wa" href="https://wa.me/5491165827370?text=%C2%A1Hola%20Ricky!%20Necesito%20una%20mano%20para%20instalar%20el%20Kit%20de%20Vendedor." target="_blank" rel="noopener">
+            💬 Pedir ayuda por WhatsApp
+        </a>
+    </div>
+
+</div>
+</body>
+</html>
