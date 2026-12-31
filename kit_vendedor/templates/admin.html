@@ -357,23 +357,25 @@
                     <label>Título:</label>
                     <input type="text" name="titulo" required>
                 </div>
+                <div class="form-group">
+                    <label>Rubro:</label>
+                    <select name="rubro" id="rubroSelect" required>
+                        {% for r in rubros %}
+                        <option value="{{ r }}">{{ (taxonomia[r].icono ~ ' ') if taxonomia[r].icono else '' }}{{ r }}</option>
+                        {% endfor %}
+                    </select>
+                    <span class="field-hint">Elegí el rubro primero: las categorías, marcas, condiciones y campos extra se ajustan automáticamente.</span>
+                </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Categoría:</label>
-                        <select name="categoria" id="categoriaSelect" required>
-                            {% for cat in categorias %}
-                            <option value="{{ cat }}">{{ cat }}</option>
-                            {% endfor %}
-                        </select>
+                        <select name="categoria" id="categoriaSelect" required></select>
                         <span class="field-hint" id="catHint"></span>
                     </div>
                     <div class="form-group">
-                        <label>Subcategoría (opcional):</label>
-                        <select name="subcategoria">
+                        <label id="subcategoriaLabel">Subcategoría (opcional):</label>
+                        <select name="subcategoria" id="subcategoriaSelect">
                             <option value="">Sin especificar</option>
-                            {% for sub in subcategorias %}
-                            <option value="{{ sub }}">{{ sub }}</option>
-                            {% endfor %}
                         </select>
                     </div>
                 </div>
@@ -395,13 +397,8 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Condición (opcional):</label>
-                        <select name="condicion">
+                        <select name="condicion" id="condicionSelect">
                             <option value="">Sin especificar</option>
-                            <option value="Nuevo - Sellado">Nuevo - Sellado</option>
-                            <option value="Nuevo - Caja abierta">Nuevo - Caja abierta</option>
-                            <option value="Usado - Como nuevo">Usado - Como nuevo</option>
-                            <option value="Usado - Buen estado">Usado - Buen estado</option>
-                            <option value="Con faltantes">Con faltantes</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -414,26 +411,13 @@
                         </select>
                     </div>
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Marca (opcional):</label>
-                        <select name="marca">
-                            <option value="">Sin especificar</option>
-                            {% for m in marcas %}
-                            <option value="{{ m }}">{{ m }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Escala (opcional):</label>
-                        <select name="escala">
-                            <option value="">Sin especificar</option>
-                            {% for esc in escalas %}
-                            <option value="{{ esc }}">{{ esc }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
+                <div class="form-group">
+                    <label>Marca (opcional):</label>
+                    <select name="marca" id="marcaSelect">
+                        <option value="">Sin especificar</option>
+                    </select>
                 </div>
+                <div class="form-row" id="dynamicFieldsContainer"></div>
                 <div class="form-group">
                     <label>Descripción corta (se ve en la tarjeta):</label>
                     <textarea name="descripcion" rows="2" required placeholder="Resumen breve del producto..."></textarea>
@@ -491,7 +475,8 @@
             <div class="product-list" id="adminProductList">
                 {% for p in productos | reverse %}
                 {% set est = p.estado or 'Disponible' %}
-                <div class="product-item" data-estado="{{ est | lower }}" data-search="{{ (p.titulo ~ ' ' ~ (p.categoria or '') ~ ' ' ~ (p.subcategoria or '') ~ ' ' ~ (p.marca or '') ~ ' ' ~ (p.escala or '') ~ ' ' ~ (p.condicion or '') ~ ' ' ~ (p.precio or '') ~ ' ' ~ est) | lower }}">
+                {% set attr_vals = (p.atributos.values() | list | join(' ')) if p.atributos else '' %}
+                <div class="product-item" data-estado="{{ est | lower }}" data-search="{{ (p.titulo ~ ' ' ~ (p.rubro or '') ~ ' ' ~ (p.categoria or '') ~ ' ' ~ (p.subcategoria or '') ~ ' ' ~ (p.marca or '') ~ ' ' ~ (p.escala or '') ~ ' ' ~ attr_vals ~ ' ' ~ (p.condicion or '') ~ ' ' ~ (p.precio or '') ~ ' ' ~ est) | lower }}">
                     {% if p.imagenes and p.imagenes[0] %}
                     <img class="product-row-thumb" src="/imagenes/{{ p.imagenes[0] }}" alt="{{ p.titulo }}" loading="lazy">
                     {% else %}
@@ -499,7 +484,7 @@
                     {% endif %}
                     <div class="product-info">
                         <h3 title="{{ p.titulo }}">{{ p.titulo }}</h3>
-                        <p title="{{ p.categoria | upper }} - {{ p.precio }}">{{ p.categoria | upper }} - {{ p.precio }}{% if p.condicion %} · {{ p.condicion }}{% endif %}</p>
+                        <p title="{{ p.categoria | upper }} - {{ p.precio }}">{% if p.rubro %}{{ p.rubro }} · {% endif %}{{ p.categoria | upper }} - {{ p.precio }}{% if p.condicion %} · {{ p.condicion }}{% endif %}</p>
                     </div>
                     <select class="estado-select {% if est == 'Reservado' %}is-reservado{% elif est == 'Vendido' %}is-vendido{% elif est == 'Pausado' %}is-pausado{% endif %}" data-id="{{ p.id }}">
                         <option value="Disponible" {% if est == 'Disponible' %}selected{% endif %}>Disponible</option>
@@ -687,31 +672,83 @@
         window.history.replaceState({}, '', '/');
     }
 
-    // --- GUÍA DINÁMICA DE CATEGORÍA ---
-    const CAT_HINTS = {
-        'coleccionables y varios': 'Cascos, réplicas, pines, llaveros, chapas, memorabilia y artículos especiales.',
-        'cómics, mangas e historietas': 'Cómics americanos/europeos, mangas, historietas nacionales y novelas gráficas.',
-        'diecast': 'Todo lo que viene armado en aleación de metal: autos, aviones, tanques, motos.',
-        'figuras': 'Figuras de acción, estatuas PVC/resina, anime, Funko, bustos y personajes.',
-        'impresión 3d': 'Piezas, figuras, bustos, dioramas, repuestos y modelos impresos en 3D (resina o filamento).',
-        'insumos y herramientas': 'Pinturas, pegamentos, calcas, fotograbados, pinceles, lijas y bases para dioramas.',
-        'juegos de mesa y cartas': 'Juegos de mesa, juegos de rol, cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh!) y álbumes.',
-        'juguetes': 'Muñecas, peluches, títeres, juguetes clásicos y retro.',
-        'kits plásticos': 'Maquetas y modelos para armar (aviones, tanques, barcos, autos, mecha, ciencia ficción).',
-        'libros y revistas': 'Manuales técnicos, fascículos, enciclopedias y revistas de modelismo/hobby.',
-        'posters y láminas': 'Posters, láminas, cuadros, prints y arte ilustrado.'
-    };
+    // --- TAXONOMÍA DINÁMICA POR RUBRO ---
+    const TAXONOMIA = {{ taxonomia | tojson }};
+    const rubroSelEl = document.getElementById('rubroSelect');
     const catSelEl = document.getElementById('categoriaSelect');
     const catHintEl = document.getElementById('catHint');
+    const subcatSelEl = document.getElementById('subcategoriaSelect');
+    const subcatLabelEl = document.getElementById('subcategoriaLabel');
+    const condSelEl = document.getElementById('condicionSelect');
+    const marcaSelEl = document.getElementById('marcaSelect');
+    const dynFieldsContainer = document.getElementById('dynamicFieldsContainer');
+
+    function populateSelect(sel, options, { includeEmpty = false, emptyLabel = 'Sin especificar' } = {}) {
+        if (!sel) return;
+        sel.innerHTML = '';
+        if (includeEmpty) {
+            const emptyOpt = document.createElement('option');
+            emptyOpt.value = '';
+            emptyOpt.textContent = emptyLabel;
+            sel.appendChild(emptyOpt);
+        }
+        (options || []).forEach(val => {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            sel.appendChild(opt);
+        });
+    }
+
     function updateCatHint() {
-        if (!catSelEl || !catHintEl) return;
-        const desc = CAT_HINTS[(catSelEl.value || '').trim().toLowerCase()];
+        if (!rubroSelEl || !catSelEl || !catHintEl) return;
+        const rdata = TAXONOMIA[rubroSelEl.value] || {};
+        const desc = (rdata.hints || {})[catSelEl.value] || '';
         catHintEl.textContent = desc ? '💡 ' + desc : '';
     }
-    if (catSelEl) {
-        catSelEl.addEventListener('change', updateCatHint);
+
+    function renderRubroFields() {
+        if (!rubroSelEl) return;
+        const rdata = TAXONOMIA[rubroSelEl.value] || {};
+        populateSelect(catSelEl, rdata.categorias || [], { includeEmpty: false });
+        if (subcatLabelEl) subcatLabelEl.textContent = (rdata.subcategoria_label || 'Subcategoría') + ' (opcional):';
+        populateSelect(subcatSelEl, rdata.subcategorias || [], { includeEmpty: true });
+        populateSelect(condSelEl, rdata.condiciones || [], { includeEmpty: true });
+        populateSelect(marcaSelEl, rdata.marcas || [], { includeEmpty: true });
         updateCatHint();
+
+        if (dynFieldsContainer) {
+            dynFieldsContainer.innerHTML = '';
+            const campos = rdata.campos || [];
+            dynFieldsContainer.style.display = campos.length ? '' : 'none';
+            campos.forEach(campo => {
+                const group = document.createElement('div');
+                group.className = 'form-group';
+                const lbl = document.createElement('label');
+                lbl.textContent = `${campo.label} (opcional):`;
+                group.appendChild(lbl);
+                if (campo.tipo === 'select') {
+                    const sel = document.createElement('select');
+                    sel.name = `attr_${campo.id}`;
+                    populateSelect(sel, campo.opciones || [], { includeEmpty: true });
+                    group.appendChild(sel);
+                } else {
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.name = `attr_${campo.id}`;
+                    inp.placeholder = campo.placeholder || '';
+                    group.appendChild(inp);
+                }
+                dynFieldsContainer.appendChild(group);
+            });
+        }
     }
+
+    if (rubroSelEl) {
+        rubroSelEl.addEventListener('change', renderRubroFields);
+        renderRubroFields();
+    }
+    if (catSelEl) catSelEl.addEventListener('change', updateCatHint);
 
     const adminSearch = document.getElementById('adminSearch');
     const adminSearchClear = document.getElementById('adminSearchClear');

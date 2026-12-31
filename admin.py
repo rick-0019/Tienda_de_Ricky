@@ -88,6 +88,7 @@ app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_FILE = os.path.join(BASE_DIR, 'productos.json')
+TAXONOMIA_FILE = os.path.join(BASE_DIR, 'taxonomia.json')
 CATS_FILE = os.path.join(BASE_DIR, 'categorias.json')
 SUBCATS_FILE = os.path.join(BASE_DIR, 'subcategorias.json')
 MARCAS_FILE = os.path.join(BASE_DIR, 'marcas.json')
@@ -166,6 +167,58 @@ def read_escalas():
 def write_escalas(data):
     with open(ESCALAS_FILE, 'w', encoding='utf-8') as f:
         json.dump(sort_escalas(data), f, ensure_ascii=False, indent=2)
+
+def read_taxonomia():
+    if os.path.exists(TAXONOMIA_FILE):
+        try:
+            with open(TAXONOMIA_FILE, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                if isinstance(data, dict) and data:
+                    return data
+        except Exception:
+            pass
+    return {
+        "Modelismo y Hobby": {
+            "icono": "✈️",
+            "subcategoria_label": "Temática / Subcategoría",
+            "categorias": read_categorias(),
+            "hints": {},
+            "subcategorias": read_subcategorias(),
+            "marcas": read_marcas(),
+            "condiciones": ["Usado - Como nuevo", "Usado - Buen estado", "Con faltantes"],
+            "campos": [{"id": "escala", "label": "Escala", "tipo": "select", "filtrable": True, "opciones": read_escalas()}]
+        }
+    }
+
+def write_taxonomia(data):
+    with open(TAXONOMIA_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def infer_rubro_for_product(producto, taxonomia):
+    rubros = list(taxonomia.keys())
+    if not rubros:
+        return ""
+    r = (producto.get('rubro') or '').strip()
+    if r and r in taxonomia:
+        return r
+    cat_low = (producto.get('categoria') or '').strip().lower()
+    if cat_low:
+        for rname, rdata in taxonomia.items():
+            if any(c.lower() == cat_low for c in (rdata.get('categorias') or [])):
+                return rname
+    return rubros[0]
+
+def extract_atributos_from_form(rubro, taxonomia, form):
+    rdata = taxonomia.get(rubro) or {}
+    atributos = {}
+    for campo in (rdata.get('campos') or []):
+        cid = campo.get('id')
+        if not cid:
+            continue
+        val = (form.get(f'attr_{cid}') or '').strip()
+        if val:
+            atributos[cid] = val
+    return atributos
 
 def read_vendedores():
     if not os.path.exists(VENDORS_FILE):
@@ -248,6 +301,7 @@ def index():
     productos = read_json()
     if cleanup_and_sync_images(productos, IMAGE_DIR):
         write_json(productos)
+    taxonomia = read_taxonomia()
     categorias = read_categorias()
     subcategorias = read_subcategorias()
     marcas = read_marcas()
@@ -262,6 +316,8 @@ def index():
     return render_template(
         'admin.html',
         productos=productos,
+        taxonomia=taxonomia,
+        rubros=list(taxonomia.keys()),
         categorias=categorias,
         subcategorias=subcategorias,
         marcas=marcas,
@@ -311,6 +367,70 @@ def preview_store():
 def serve_productos_json():
     from flask import send_from_directory
     return send_from_directory(BASE_DIR, 'productos.json')
+
+@app.route('/taxonomia.json')
+def serve_taxonomia_json():
+    from flask import send_from_directory
+    return send_from_directory(BASE_DIR, 'taxonomia.json')
+
+@app.route('/api/taxonomia/add', methods=['POST'])
+def taxonomia_add():
+    data = request.get_json(silent=True) or {}
+    rubro = (data.get('rubro') or '').strip()
+    campo = (data.get('campo') or '').strip()
+    valor = (data.get('valor') or '').strip()
+    if not rubro or not campo or not valor:
+        return jsonify({"status": "error", "message": "Faltan datos."}), 400
+    tax = read_taxonomia()
+    if rubro not in tax:
+        return jsonify({"status": "error", "message": "Rubro no encontrado."}), 404
+    rdata = tax[rubro]
+    if campo in ('categorias', 'subcategorias', 'marcas', 'condiciones'):
+        lst = rdata.get(campo) or []
+        if valor.lower() not in {x.lower() for x in lst}:
+            lst.append(valor)
+            rdata[campo] = sort_es(lst) if campo != 'condiciones' else lst
+            write_taxonomia(tax)
+    elif campo.startswith('campo:'):
+        cid = campo.split(':', 1)[1]
+        for c in (rdata.get('campos') or []):
+            if c.get('id') == cid and c.get('tipo') == 'select':
+                opts = c.get('opciones') or []
+                if valor.lower() not in {x.lower() for x in opts}:
+                    opts.append(valor)
+                    c['opciones'] = sort_escalas(opts) if cid == 'escala' else sort_es(opts)
+                    write_taxonomia(tax)
+                break
+    else:
+        return jsonify({"status": "error", "message": "Campo no soportado."}), 400
+    return jsonify({"status": "ok", "taxonomia": tax})
+
+@app.route('/api/taxonomia/delete', methods=['POST'])
+def taxonomia_delete():
+    data = request.get_json(silent=True) or {}
+    rubro = (data.get('rubro') or '').strip()
+    campo = (data.get('campo') or '').strip()
+    valor = (data.get('valor') or '').strip()
+    if not rubro or not campo or not valor:
+        return jsonify({"status": "error", "message": "Faltan datos."}), 400
+    tax = read_taxonomia()
+    if rubro not in tax:
+        return jsonify({"status": "error", "message": "Rubro no encontrado."}), 404
+    rdata = tax[rubro]
+    if campo in ('categorias', 'subcategorias', 'marcas', 'condiciones'):
+        lst = rdata.get(campo) or []
+        rdata[campo] = [x for x in lst if x.lower() != valor.lower()]
+        write_taxonomia(tax)
+    elif campo.startswith('campo:'):
+        cid = campo.split(':', 1)[1]
+        for c in (rdata.get('campos') or []):
+            if c.get('id') == cid and c.get('tipo') == 'select':
+                c['opciones'] = [x for x in (c.get('opciones') or []) if x.lower() != valor.lower()]
+                write_taxonomia(tax)
+                break
+    else:
+        return jsonify({"status": "error", "message": "Campo no soportado."}), 400
+    return jsonify({"status": "ok", "taxonomia": tax})
 
 @app.route('/categorias.json')
 def serve_categorias_json():
@@ -411,9 +531,12 @@ def delete_subcategoria():
 
 @app.route('/api/productos', methods=['POST'])
 def add_producto():
+    taxonomia = read_taxonomia()
     titulo = request.form.get('titulo', '').strip()
-    # Capitalizamos la primera letra de cada palabra para que se vea bien como categoría
-    categoria = request.form.get('categoria', '').strip().title()
+    rubro = request.form.get('rubro', '').strip()
+    if rubro not in taxonomia and taxonomia:
+        rubro = next(iter(taxonomia.keys()))
+    categoria = request.form.get('categoria', '').strip()
     subcategoria = request.form.get('subcategoria', '').strip()
     precio = request.form.get('precio', '').strip()
     descripcion = request.form.get('descripcion', '').strip()
@@ -421,7 +544,8 @@ def add_producto():
     condicion = request.form.get('condicion', '').strip()
     envio = request.form.get('envio', 'A coordinar').strip()
     marca = request.form.get('marca', '').strip()
-    escala = request.form.get('escala', '').strip()
+    atributos = extract_atributos_from_form(rubro, taxonomia, request.form)
+    escala = atributos.get('escala', '')
     detalles = request.form.get('detalles', '').strip()
     
     files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
@@ -446,6 +570,7 @@ def add_producto():
         "id": new_id,
         "creado_en": now_ts,
         "titulo": titulo,
+        "rubro": rubro,
         "categoria": categoria,
         "subcategoria": subcategoria,
         "precio": precio,
@@ -454,6 +579,7 @@ def add_producto():
         "envio": envio,
         "marca": marca,
         "escala": escala,
+        "atributos": atributos,
         "descripcion": descripcion,
         "detalles": detalles,
         "imagenes": saved_images
@@ -487,22 +613,36 @@ def delete_producto(prod_id):
 def edit_producto(prod_id):
     productos = read_json()
     producto = next((p for p in productos if str(p.get('id')) == str(prod_id)), None)
-    categorias = read_categorias()
-    subcategorias = read_subcategorias()
-    marcas = read_marcas()
-    escalas = read_escalas()
     if producto:
-        return render_template('edit.html', producto=producto, categorias=categorias, subcategorias=subcategorias, marcas=marcas, escalas=escalas)
+        taxonomia = read_taxonomia()
+        rubro_actual = infer_rubro_for_product(producto, taxonomia)
+        atributos = dict(producto.get('atributos') or {})
+        if producto.get('escala') and 'escala' not in atributos:
+            atributos['escala'] = producto.get('escala')
+        return render_template(
+            'edit.html',
+            producto=producto,
+            taxonomia=taxonomia,
+            rubros=list(taxonomia.keys()),
+            rubro_actual=rubro_actual,
+            atributos_actuales=atributos
+        )
     return redirect(url_for('index'))
 
 @app.route('/api/productos/edit/<prod_id>', methods=['POST'])
 def update_producto(prod_id):
     productos = read_json()
+    taxonomia = read_taxonomia()
     
     for p in productos:
         if str(p.get('id')) == str(prod_id):
+            rubro = request.form.get('rubro', '').strip()
+            if rubro not in taxonomia and taxonomia:
+                rubro = next(iter(taxonomia.keys()))
+            atributos = extract_atributos_from_form(rubro, taxonomia, request.form)
             p['titulo'] = request.form.get('titulo', '').strip()
-            p['categoria'] = request.form.get('categoria', '').strip().title()
+            p['rubro'] = rubro
+            p['categoria'] = request.form.get('categoria', '').strip()
             p['subcategoria'] = request.form.get('subcategoria', '').strip()
             p['precio'] = request.form.get('precio', '').strip()
             p['descripcion'] = request.form.get('descripcion', '').strip()
@@ -510,7 +650,8 @@ def update_producto(prod_id):
             p['condicion'] = request.form.get('condicion', '').strip()
             p['envio'] = request.form.get('envio', 'A coordinar').strip()
             p['marca'] = request.form.get('marca', '').strip()
-            p['escala'] = request.form.get('escala', '').strip()
+            p['atributos'] = atributos
+            p['escala'] = atributos.get('escala', '')
             p['detalles'] = request.form.get('detalles', '').strip()
             
             # Orden y conservación de imágenes existentes elegidas en edit.html
@@ -730,11 +871,15 @@ def download_vendor_kit(vid):
             if '__pycache__' in root:
                 continue
             for fname in files:
-                if fname in ('config_vendedor.json', '.synced_images.json', '.last_publish.json') or fname.endswith('.pyc'):
+                if fname in ('config_vendedor.json', 'taxonomia.json', '.synced_images.json', '.last_publish.json') or fname.endswith('.pyc'):
                     continue
                 full_path = os.path.join(root, fname)
                 rel_path = os.path.relpath(full_path, KIT_DIR)
                 zf.write(full_path, os.path.join(folder_prefix, rel_path))
+        zf.writestr(
+            os.path.join(folder_prefix, 'taxonomia.json'),
+            json.dumps(read_taxonomia(), ensure_ascii=False, indent=2)
+        )
         zf.writestr(
             os.path.join(folder_prefix, 'config_vendedor.json'),
             json.dumps(vendor_cfg, ensure_ascii=False, indent=2)
@@ -861,10 +1006,12 @@ def get_vendedor_productos(vid):
                 "global_id": global_id,
                 "vendedor_nombre": vendor.get('nombre', vid),
                 "titulo": p.get('titulo', 'Sin título'),
+                "rubro": p.get('rubro', ''),
                 "categoria": p.get('categoria', ''),
                 "subcategoria": p.get('subcategoria', ''),
                 "marca": p.get('marca', ''),
                 "escala": p.get('escala', ''),
+                "atributos": p.get('atributos') or {},
                 "condicion": p.get('condicion', ''),
                 "descripcion": p.get('descripcion', ''),
                 "detalles": p.get('detalles', ''),

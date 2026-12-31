@@ -1311,7 +1311,7 @@
     <header>
         <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Cambiar entre modo oscuro y modo claro">☀️ Modo claro</button>
         <h1>Mi Tiendita</h1>
-        <p class="description">Kits plásticos, libros técnicos, modelos a escala, figuras y coleccionables.</p>
+        <p class="description">Modelismo, coleccionismo y gaming retro usado. Hallazgos de feria con trato directo.</p>
 
         <div class="benefits-bar">
             <span class="benefit-pill highlight">💸 Sin comisión por venta</span>
@@ -1319,10 +1319,10 @@
         </div>
         
         <div class="search-container">
-            <input type="text" id="searchInput" placeholder="Buscar por nombre, marca, escala o descripción...">
+            <input type="text" id="searchInput" placeholder="Buscar por nombre, consola, marca, escala o descripción...">
         </div>
         <div class="filters" id="filters-container">
-            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn active" data-rubro="all">Todos</button>
         </div>
     </header>
 
@@ -1333,7 +1333,14 @@
                 <button type="button" class="clear-filters-btn" id="clearFiltersBtn">Limpiar</button>
             </div>
 
-            <div class="filter-group">
+            <div class="filter-group" id="rubroGroup">
+                <label class="filter-label" for="rubroSelect">Rubro</label>
+                <select id="rubroSelect" class="filter-select">
+                    <option value="all">Todos los rubros</option>
+                </select>
+            </div>
+
+            <div class="filter-group" id="categoryGroup">
                 <label class="filter-label" for="categorySelect">Categoría</label>
                 <select id="categorySelect" class="filter-select">
                     <option value="all">Todas las categorías</option>
@@ -1341,18 +1348,13 @@
             </div>
 
             <div class="filter-group" id="subcatGroup">
-                <label class="filter-label" for="subcatSelect">Subcategoría</label>
+                <label class="filter-label" for="subcatSelect" id="subcatFilterLabel">Subcategoría</label>
                 <select id="subcatSelect" class="filter-select">
-                    <option value="all">Todas las subcategorías</option>
+                    <option value="all">Todas</option>
                 </select>
             </div>
 
-            <div class="filter-group" id="scaleGroup">
-                <label class="filter-label" for="scaleSelect">Escala</label>
-                <select id="scaleSelect" class="filter-select">
-                    <option value="all">Todas las escalas</option>
-                </select>
-            </div>
+            <div id="dynamicFiltersContainer"></div>
 
             <div class="filter-group" id="brandGroup">
                 <label class="filter-label" for="brandSelect">Marca</label>
@@ -1544,24 +1546,31 @@
             const mobileFilterToggle = document.getElementById('mobileFilterToggle');
             const clearFiltersBtn = document.getElementById('clearFiltersBtn');
             const activeFiltersBar = document.getElementById('activeFiltersBar');
+            const rubroSelect = document.getElementById('rubroSelect');
             const categorySelect = document.getElementById('categorySelect');
             const vendorGroup = document.getElementById('vendorGroup');
             const vendorSelect = document.getElementById('vendorSelect');
+            const subcatGroup = document.getElementById('subcatGroup');
+            const subcatFilterLabel = document.getElementById('subcatFilterLabel');
             const subcatSelect = document.getElementById('subcatSelect');
+            const brandGroup = document.getElementById('brandGroup');
             const brandSelect = document.getElementById('brandSelect');
-            const scaleSelect = document.getElementById('scaleSelect');
+            const condGroup = document.getElementById('condGroup');
             const condSelect = document.getElementById('condSelect');
+            const dynamicFiltersContainer = document.getElementById('dynamicFiltersContainer');
             const sortSelect = document.getElementById('sortSelect');
             const hideSoldCheckbox = document.getElementById('hideSoldCheckbox');
 
+            let taxonomia = {};
             let allProducts = [];
             let activeVendors = [];
+            let activeRubro = 'all';
             let activeCategory = 'all';
             let activeVendor = 'all';
             let activeSubcat = 'all';
             let activeBrand = 'all';
-            let activeScale = 'all';
             let activeCond = 'all';
+            let activeAttrs = {};
             let currentPage = 1;
 
             // --- Helpers ---
@@ -1777,20 +1786,33 @@
                 detailPrice.textContent = formatPrice(prod.precio);
                 detailDesc.textContent = prod.descripcion || '';
 
-                // Detalles / Ficha técnica (incluye Subcategoría, Marca, Escala y Envío)
+                // Detalles / Ficha técnica (adaptada al rubro del producto)
                 const specItems = [];
+                const rdata = (prod._rubro && taxonomia[prod._rubro]) ? taxonomia[prod._rubro] : null;
                 if (prod.envio) {
                     specItems.push(`<li><span class="spec-key">🚚 Envío / Entrega</span><span class="spec-val">${escapeHtml(prod.envio)}</span></li>`);
                 }
+                if (prod._rubro) {
+                    specItems.push(`<li><span class="spec-key">Rubro</span><span class="spec-val">${escapeHtml(prod._rubro)}</span></li>`);
+                }
                 if (prod.subcategoria) {
-                    specItems.push(`<li><span class="spec-key">Subcategoría</span><span class="spec-val">${escapeHtml(prod.subcategoria)}</span></li>`);
+                    const subLbl = (rdata && rdata.subcategoria_label) || 'Subcategoría';
+                    specItems.push(`<li><span class="spec-key">${escapeHtml(subLbl)}</span><span class="spec-val">${escapeHtml(prod.subcategoria)}</span></li>`);
                 }
                 if (prod.marca) {
                     specItems.push(`<li><span class="spec-key">Marca</span><span class="spec-val">${escapeHtml(prod.marca)}</span></li>`);
                 }
-                if (prod.escala) {
-                    specItems.push(`<li><span class="spec-key">Escala</span><span class="spec-val">${escapeHtml(prod.escala)}</span></li>`);
+                const attrs = prod._atributos || {};
+                const camposMap = {};
+                if (rdata && Array.isArray(rdata.campos)) {
+                    rdata.campos.forEach(c => { camposMap[c.id] = c.label; });
                 }
+                Object.entries(attrs).forEach(([k, v]) => {
+                    if (v) {
+                        const lbl = camposMap[k] || (k.charAt(0).toUpperCase() + k.slice(1));
+                        specItems.push(`<li><span class="spec-key">${escapeHtml(lbl)}</span><span class="spec-val">${escapeHtml(v)}</span></li>`);
+                    }
+                });
                 const detallesRaw = (prod.detalles || '').trim();
                 if (detallesRaw) {
                     const lines = detallesRaw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1911,6 +1933,9 @@
                 let list = allProducts.filter(p => {
                     if ((p.estado || 'Disponible') === 'Pausado') return false;
 
+                    const rub = (p._rubro || '').toLowerCase();
+                    if (activeRubro !== 'all' && activeRubro !== rub) return false;
+
                     const cat = (p.categoria || '').toLowerCase();
                     const matchCat = activeCategory === 'all' || activeCategory === cat;
                     if (!matchCat) return false;
@@ -1918,13 +1943,20 @@
                     if (activeVendor !== 'all' && p._vendorId !== activeVendor) return false;
                     if (activeSubcat !== 'all' && (p.subcategoria || '').toLowerCase() !== activeSubcat) return false;
                     if (activeBrand !== 'all' && (p.marca || '').toLowerCase() !== activeBrand) return false;
-                    if (activeScale !== 'all' && (p.escala || '').toLowerCase() !== activeScale) return false;
                     if (activeCond !== 'all' && (p.condicion || '').toLowerCase() !== activeCond) return false;
+
+                    const pAttrs = p._atributos || {};
+                    for (const [aid, aval] of Object.entries(activeAttrs)) {
+                        if (aval && aval !== 'all') {
+                            if (String(pAttrs[aid] || '').toLowerCase() !== aval) return false;
+                        }
+                    }
 
                     if (hideSold && (p.estado || 'Disponible') === 'Vendido') return false;
 
                     if (query) {
-                        const haystack = `${p.titulo || ''} ${p.descripcion || ''} ${p.detalles || ''} ${p.categoria || ''} ${p.subcategoria || ''} ${p.condicion || ''} ${p.marca || ''} ${p.escala || ''} ${p._vendorName || ''}`.toLowerCase();
+                        const attrVals = Object.values(pAttrs).join(' ');
+                        const haystack = `${p.titulo || ''} ${p.descripcion || ''} ${p.detalles || ''} ${p._rubro || ''} ${p.categoria || ''} ${p.subcategoria || ''} ${p.condicion || ''} ${p.marca || ''} ${attrVals} ${p._vendorName || ''}`.toLowerCase();
                         if (!haystack.includes(query)) return false;
                     }
                     return true;
@@ -1952,18 +1984,32 @@
 
             function renderActiveChips() {
                 const chips = [];
+                if (activeRubro !== 'all') {
+                    const label = rubroSelect.options[rubroSelect.selectedIndex]?.text || activeRubro;
+                    chips.push({ label, clear: () => setRubro('all') });
+                }
                 if (activeCategory !== 'all') {
                     const label = categorySelect.options[categorySelect.selectedIndex]?.text || activeCategory;
-                    chips.push({ label, clear: () => setCategory('all') });
+                    chips.push({ label, clear: () => { activeCategory = 'all'; categorySelect.value = 'all'; } });
                 }
                 if (activeSubcat !== 'all') {
                     const label = subcatSelect.options[subcatSelect.selectedIndex]?.text || activeSubcat;
                     chips.push({ label, clear: () => { activeSubcat = 'all'; subcatSelect.value = 'all'; } });
                 }
-                if (activeScale !== 'all') {
-                    const label = 'Escala ' + (scaleSelect.options[scaleSelect.selectedIndex]?.text || activeScale);
-                    chips.push({ label, clear: () => { activeScale = 'all'; scaleSelect.value = 'all'; } });
-                }
+                Object.entries(activeAttrs).forEach(([aid, aval]) => {
+                    if (aval && aval !== 'all') {
+                        const sel = document.getElementById(`dynFilter_${aid}`);
+                        const fieldLabel = sel ? (sel.getAttribute('data-label') || aid) : aid;
+                        const optLabel = sel ? (sel.options[sel.selectedIndex]?.text || aval) : aval;
+                        chips.push({
+                            label: `${fieldLabel}: ${optLabel}`,
+                            clear: () => {
+                                delete activeAttrs[aid];
+                                if (sel) sel.value = 'all';
+                            }
+                        });
+                    }
+                });
                 if (activeBrand !== 'all') {
                     const label = brandSelect.options[brandSelect.selectedIndex]?.text || activeBrand;
                     chips.push({ label, clear: () => { activeBrand = 'all'; brandSelect.value = 'all'; } });
@@ -2068,7 +2114,7 @@
                     if (prod.condicion) metaParts.push(prod.condicion);
                     if (prod.subcategoria) metaParts.push(prod.subcategoria);
                     if (prod.marca) metaParts.push(prod.marca);
-                    if (prod.escala) metaParts.push(prod.escala);
+                    Object.values(prod._atributos || {}).forEach(v => { if (v) metaParts.push(v); });
                     const condHtml = metaParts.length ? `<div class="card-condition">${escapeHtml(metaParts.join(' · '))}</div>` : '';
 
                     const envioVal = (prod.envio || '').trim();
@@ -2198,39 +2244,239 @@
                 paginationEl.appendChild(next);
             }
 
-            function setCategory(catLower) {
-                activeCategory = catLower;
-                categorySelect.value = catLower;
-                document.querySelectorAll('#filters-container .filter-btn').forEach(b => {
-                    b.classList.toggle('active', b.getAttribute('data-filter').toLowerCase() === catLower);
-                });
+            function getActiveRubroObj() {
+                if (activeRubro === 'all') return null;
+                const key = Object.keys(taxonomia).find(k => k.toLowerCase() === activeRubro);
+                return key ? { name: key, data: taxonomia[key] } : null;
             }
 
-            function renderFilters(categories, catCounts, totalVisible) {
+            function inferProductRubro(p) {
+                const rawRubro = String(p.rubro || '').trim();
+                if (rawRubro) {
+                    const match = Object.keys(taxonomia).find(k => k.toLowerCase() === rawRubro.toLowerCase());
+                    return match || rawRubro;
+                }
+                const catLow = String(p.categoria || '').trim().toLowerCase();
+                if (catLow) {
+                    for (const [rname, rdata] of Object.entries(taxonomia)) {
+                        if ((rdata.categorias || []).some(c => c.toLowerCase() === catLow)) {
+                            return rname;
+                        }
+                    }
+                }
+                const firstRubro = Object.keys(taxonomia)[0];
+                return firstRubro || 'General';
+            }
+
+            function parseScaleKey(s) {
+                const m = String(s || '').trim().match(/^(\d+)\s*[/:\-]\s*(\d+)$/);
+                return m ? [0, parseInt(m[1], 10), parseInt(m[2], 10), ''] : [1, 0, 0, String(s || '').toLowerCase()];
+            }
+
+            function rebuildSidebarForRubro() {
+                const visibleProds = allProducts.filter(p => (p.estado || 'Disponible') !== 'Pausado');
+                const scopedProds = activeRubro === 'all'
+                    ? visibleProds
+                    : visibleProds.filter(p => (p._rubro || '').toLowerCase() === activeRubro);
+                const rObj = getActiveRubroObj();
+
+                // Categorías con productos en este rubro
+                const catCounts = new Map();
+                const catLabels = new Map();
+                scopedProds.forEach(p => {
+                    const c = String(p.categoria || '').trim();
+                    if (!c) return;
+                    const low = c.toLowerCase();
+                    catLabels.set(low, c);
+                    catCounts.set(low, (catCounts.get(low) || 0) + 1);
+                });
+                categorySelect.innerHTML = '<option value="all">Todas las categorías</option>';
+                Array.from(catLabels.entries())
+                    .sort((a, b) => a[1].localeCompare(b[1], 'es', { sensitivity: 'base' }))
+                    .forEach(([low, label]) => {
+                        const opt = document.createElement('option');
+                        opt.value = low;
+                        opt.textContent = `${label} (${catCounts.get(low)})`;
+                        categorySelect.appendChild(opt);
+                    });
+                if (!catLabels.has(activeCategory)) activeCategory = 'all';
+                categorySelect.value = activeCategory;
+
+                // Subcategoría (label adaptado al rubro)
+                if (subcatFilterLabel) {
+                    subcatFilterLabel.textContent = (rObj && rObj.data.subcategoria_label) || 'Subcategoría';
+                }
+                const subMap = new Map();
+                scopedProds.forEach(p => {
+                    const s = String(p.subcategoria || '').trim();
+                    if (s) subMap.set(s.toLowerCase(), s);
+                });
+                subcatSelect.innerHTML = '<option value="all">Todas</option>';
+                Array.from(subMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })).forEach(sc => {
+                    const opt = document.createElement('option');
+                    opt.value = sc.toLowerCase();
+                    opt.textContent = sc;
+                    subcatSelect.appendChild(opt);
+                });
+                if (!subMap.has(activeSubcat)) activeSubcat = 'all';
+                subcatSelect.value = activeSubcat;
+                if (subcatGroup) subcatGroup.style.display = subMap.size > 0 ? 'block' : 'none';
+
+                // Filtros dinámicos por atributos del rubro (ej. Escala en Modelismo, Completitud/Norma en Gaming Retro)
+                dynamicFiltersContainer.innerHTML = '';
+                const camposToRender = [];
+                if (rObj && Array.isArray(rObj.data.campos)) {
+                    rObj.data.campos.forEach(c => { if (c.filtrable) camposToRender.push(c); });
+                } else {
+                    // En "Todos", solo mostrar filtros si todos los productos visibles comparten un único rubro
+                    const presentRubros = new Set(visibleProds.map(p => (p._rubro || '').toLowerCase()).filter(Boolean));
+                    if (presentRubros.size === 1) {
+                        const onlyRubro = Array.from(presentRubros)[0];
+                        const key = Object.keys(taxonomia).find(k => k.toLowerCase() === onlyRubro);
+                        if (key && Array.isArray(taxonomia[key].campos)) {
+                            taxonomia[key].campos.forEach(c => { if (c.filtrable) camposToRender.push(c); });
+                        }
+                    }
+                }
+
+                const validAttrIds = new Set();
+                camposToRender.forEach(campo => {
+                    const valMap = new Map();
+                    scopedProds.forEach(p => {
+                        const v = String((p._atributos || {})[campo.id] || '').trim();
+                        if (v) valMap.set(v.toLowerCase(), v);
+                    });
+                    if (valMap.size === 0) return;
+
+                    validAttrIds.add(campo.id);
+                    const grp = document.createElement('div');
+                    grp.className = 'filter-group';
+
+                    const lbl = document.createElement('label');
+                    lbl.className = 'filter-label';
+                    lbl.setAttribute('for', `dynFilter_${campo.id}`);
+                    lbl.textContent = campo.label;
+
+                    const sel = document.createElement('select');
+                    sel.id = `dynFilter_${campo.id}`;
+                    sel.className = 'filter-select';
+                    sel.setAttribute('data-label', campo.label);
+                    sel.innerHTML = `<option value="all">Todas</option>`;
+
+                    const sortedVals = Array.from(valMap.values()).sort((a, b) => {
+                        if (campo.id === 'escala') {
+                            const ka = parseScaleKey(a), kb = parseScaleKey(b);
+                            if (ka[0] !== kb[0]) return ka[0] - kb[0];
+                            if (ka[1] !== kb[1]) return ka[1] - kb[1];
+                            if (ka[2] !== kb[2]) return ka[2] - kb[2];
+                            return ka[3].localeCompare(kb[3], 'es', { sensitivity: 'base' });
+                        }
+                        return a.localeCompare(b, 'es', { sensitivity: 'base' });
+                    });
+
+                    sortedVals.forEach(v => {
+                        const opt = document.createElement('option');
+                        opt.value = v.toLowerCase();
+                        opt.textContent = v;
+                        sel.appendChild(opt);
+                    });
+
+                    if (activeAttrs[campo.id] && valMap.has(activeAttrs[campo.id])) {
+                        sel.value = activeAttrs[campo.id];
+                    } else {
+                        delete activeAttrs[campo.id];
+                        sel.value = 'all';
+                    }
+
+                    sel.addEventListener('change', () => {
+                        if (sel.value === 'all') delete activeAttrs[campo.id];
+                        else activeAttrs[campo.id] = sel.value;
+                        currentPage = 1;
+                        renderPage();
+                    });
+
+                    grp.appendChild(lbl);
+                    grp.appendChild(sel);
+                    dynamicFiltersContainer.appendChild(grp);
+                });
+                Object.keys(activeAttrs).forEach(k => { if (!validAttrIds.has(k)) delete activeAttrs[k]; });
+
+                // Marcas presentes en el rubro actual
+                const brandMap = new Map();
+                scopedProds.forEach(p => {
+                    const m = String(p.marca || '').trim();
+                    if (m) brandMap.set(m.toLowerCase(), m);
+                });
+                brandSelect.innerHTML = '<option value="all">Todas las marcas</option>';
+                Array.from(brandMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })).forEach(b => {
+                    const opt = document.createElement('option');
+                    opt.value = b.toLowerCase();
+                    opt.textContent = b;
+                    brandSelect.appendChild(opt);
+                });
+                if (!brandMap.has(activeBrand)) activeBrand = 'all';
+                brandSelect.value = activeBrand;
+                if (brandGroup) brandGroup.style.display = brandMap.size > 0 ? 'block' : 'none';
+
+                // Condiciones presentes en el rubro actual
+                const condMap = new Map();
+                scopedProds.forEach(p => {
+                    const cd = String(p.condicion || '').trim();
+                    if (cd) condMap.set(cd.toLowerCase(), cd);
+                });
+                condSelect.innerHTML = '<option value="all">Todas las condiciones</option>';
+                Array.from(condMap.values()).forEach(cd => {
+                    const opt = document.createElement('option');
+                    opt.value = cd.toLowerCase();
+                    opt.textContent = cd;
+                    condSelect.appendChild(opt);
+                });
+                if (!condMap.has(activeCond)) activeCond = 'all';
+                condSelect.value = activeCond;
+                if (condGroup) condGroup.style.display = condMap.size > 0 ? 'block' : 'none';
+            }
+
+            function setRubro(rubroLower) {
+                activeRubro = rubroLower;
+                activeCategory = 'all';
+                activeSubcat = 'all';
+                activeBrand = 'all';
+                activeCond = 'all';
+                activeAttrs = {};
+                if (rubroSelect) rubroSelect.value = rubroLower;
+                document.querySelectorAll('#filters-container .filter-btn').forEach(b => {
+                    b.classList.toggle('active', (b.getAttribute('data-rubro') || 'all').toLowerCase() === rubroLower);
+                });
+                rebuildSidebarForRubro();
+            }
+
+            function renderRubroFilters(rubrosList, rubroCounts, totalVisible) {
                 const filterContainer = document.getElementById('filters-container');
-                const allBtn = filterContainer.querySelector('[data-filter="all"]');
+                const allBtn = filterContainer.querySelector('[data-rubro="all"]');
                 if (allBtn) allBtn.textContent = `Todos (${totalVisible})`;
 
-                categories.forEach(cat => {
-                    const count = catCounts.get(cat.toLowerCase()) || 0;
-                    if (count === 0) return; // Ocultar categorías vacías
+                rubroSelect.innerHTML = '<option value="all">Todos los rubros</option>';
+
+                rubrosList.forEach(r => {
+                    const count = rubroCounts.get(r.toLowerCase()) || 0;
+                    if (count === 0) return;
+                    const icon = (taxonomia[r] && taxonomia[r].icono) ? taxonomia[r].icono + ' ' : '';
 
                     const btn = document.createElement('button');
                     btn.className = 'filter-btn';
-                    btn.setAttribute('data-filter', cat);
-                    btn.textContent = `${cat} (${count})`;
+                    btn.setAttribute('data-rubro', r);
+                    btn.textContent = `${icon}${r} (${count})`;
                     filterContainer.appendChild(btn);
 
                     const opt = document.createElement('option');
-                    opt.value = cat.toLowerCase();
-                    opt.textContent = `${cat} (${count})`;
-                    categorySelect.appendChild(opt);
+                    opt.value = r.toLowerCase();
+                    opt.textContent = `${icon}${r} (${count})`;
+                    rubroSelect.appendChild(opt);
                 });
 
-                const filterBtns = document.querySelectorAll('.filter-btn');
-                filterBtns.forEach(btn => {
+                document.querySelectorAll('#filters-container .filter-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
-                        setCategory(btn.getAttribute('data-filter').toLowerCase());
+                        setRubro((btn.getAttribute('data-rubro') || 'all').toLowerCase());
                         currentPage = 1;
                         renderPage();
                     });
@@ -2242,11 +2488,7 @@
             });
 
             clearFiltersBtn.addEventListener('click', () => {
-                setCategory('all');
-                activeSubcat = 'all'; subcatSelect.value = 'all';
-                activeBrand = 'all'; brandSelect.value = 'all';
-                activeScale = 'all'; scaleSelect.value = 'all';
-                activeCond = 'all'; condSelect.value = 'all';
+                setRubro('all');
                 activeVendor = 'all'; vendorSelect.value = 'all';
                 searchInput.value = '';
                 hideSoldCheckbox.checked = false;
@@ -2255,11 +2497,11 @@
             });
 
             searchInput.addEventListener('input', () => { currentPage = 1; renderPage(); });
-            categorySelect.addEventListener('change', () => { setCategory(categorySelect.value); currentPage = 1; renderPage(); });
+            if (rubroSelect) rubroSelect.addEventListener('change', () => { setRubro(rubroSelect.value); currentPage = 1; renderPage(); });
+            categorySelect.addEventListener('change', () => { activeCategory = categorySelect.value; currentPage = 1; renderPage(); });
             vendorSelect.addEventListener('change', () => { activeVendor = vendorSelect.value; currentPage = 1; renderPage(); });
             subcatSelect.addEventListener('change', () => { activeSubcat = subcatSelect.value; currentPage = 1; renderPage(); });
             brandSelect.addEventListener('change', () => { activeBrand = brandSelect.value; currentPage = 1; renderPage(); });
-            scaleSelect.addEventListener('change', () => { activeScale = scaleSelect.value; currentPage = 1; renderPage(); });
             condSelect.addEventListener('change', () => { activeCond = condSelect.value; currentPage = 1; renderPage(); });
             sortSelect.addEventListener('change', () => { currentPage = 1; renderPage(); });
             if (perPageSelect) {
@@ -2308,11 +2550,8 @@
                     });
                 }
 
-                const [baseCats, baseSubcats, baseBrands, baseScales, vendorResults] = await Promise.all([
-                    fetch(`categorias.json?v=${cacheKey}`).then(r => r.ok ? r.json() : []).catch(() => []),
-                    fetch(`subcategorias.json?v=${cacheKey}`).then(r => r.ok ? r.json() : []).catch(() => []),
-                    fetch(`marcas.json?v=${cacheKey}`).then(r => r.ok ? r.json() : []).catch(() => []),
-                    fetch(`escalas.json?v=${cacheKey}`).then(r => r.ok ? r.json() : []).catch(() => []),
+                const [loadedTaxonomia, vendorResults] = await Promise.all([
+                    fetch(`taxonomia.json?v=${cacheKey}`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
                     Promise.allSettled(activeVendors.map(async vendor => {
                         const baseUrl = normalizeBaseUrl(vendor.baseUrl);
                         const jsonUrl = baseUrl === './'
@@ -2339,6 +2578,8 @@
                     }))
                 ]);
 
+                taxonomia = (loadedTaxonomia && typeof loadedTaxonomia === 'object') ? loadedTaxonomia : {};
+
                 allProducts = [];
                 vendorResults.forEach((result, i) => {
                     if (result.status === 'fulfilled') {
@@ -2348,88 +2589,27 @@
                     }
                 });
 
-                // Unir categorías base + categorías de productos de todos los vendedores (sin duplicados)
-                const catMap = new Map();
-                (baseCats || []).forEach(c => {
-                    const clean = String(c || '').trim();
-                    if (clean) catMap.set(clean.toLowerCase(), clean);
-                });
+                // Normalizar _rubro y _atributos (retrocompatible con productos sin rubro o con escala suelta)
                 allProducts.forEach(p => {
-                    const clean = String(p.categoria || '').trim();
-                    if (clean && !catMap.has(clean.toLowerCase())) {
-                        catMap.set(clean.toLowerCase(), clean);
-                    }
-                });
-                const categories = Array.from(catMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-
-                // Poblar filtros del sidebar (Subcategoría, Marca, Escala, Condición) combinando listas oficiales + productos
-                const subcatMap = new Map();
-                const brandMap = new Map();
-                const scaleMap = new Map();
-                const condMap = new Map();
-
-                (baseSubcats || []).forEach(x => { const s = String(x || '').trim(); if (s) subcatMap.set(s.toLowerCase(), s); });
-                (baseBrands || []).forEach(x => { const s = String(x || '').trim(); if (s) brandMap.set(s.toLowerCase(), s); });
-                (baseScales || []).forEach(x => { const s = String(x || '').trim(); if (s) scaleMap.set(s.toLowerCase(), s); });
-
-                allProducts.forEach(p => {
-                    const sc = String(p.subcategoria || '').trim();
-                    const m = String(p.marca || '').trim();
-                    const s = String(p.escala || '').trim();
-                    const cd = String(p.condicion || '').trim();
-                    if (sc && !subcatMap.has(sc.toLowerCase())) subcatMap.set(sc.toLowerCase(), sc);
-                    if (m && !brandMap.has(m.toLowerCase())) brandMap.set(m.toLowerCase(), m);
-                    if (s && !scaleMap.has(s.toLowerCase())) scaleMap.set(s.toLowerCase(), s);
-                    if (cd && !condMap.has(cd.toLowerCase())) condMap.set(cd.toLowerCase(), cd);
+                    p._rubro = inferProductRubro(p);
+                    const attrs = Object.assign({}, p.atributos || {});
+                    if (p.escala && !attrs.escala) attrs.escala = p.escala;
+                    p._atributos = attrs;
                 });
 
-                Array.from(subcatMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })).forEach(sc => {
-                    const opt = document.createElement('option');
-                    opt.value = sc.toLowerCase();
-                    opt.textContent = sc;
-                    subcatSelect.appendChild(opt);
-                });
-                Array.from(brandMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })).forEach(b => {
-                    const opt = document.createElement('option');
-                    opt.value = b.toLowerCase();
-                    opt.textContent = b;
-                    brandSelect.appendChild(opt);
-                });
-                const parseScaleKey = (s) => {
-                    const m = String(s || '').trim().match(/^(\d+)\s*[/:\-]\s*(\d+)$/);
-                    return m ? [0, parseInt(m[1], 10), parseInt(m[2], 10), ''] : [1, 0, 0, String(s || '').toLowerCase()];
-                };
-                Array.from(scaleMap.values()).sort((a, b) => {
-                    const ka = parseScaleKey(a), kb = parseScaleKey(b);
-                    if (ka[0] !== kb[0]) return ka[0] - kb[0];
-                    if (ka[1] !== kb[1]) return ka[1] - kb[1];
-                    if (ka[2] !== kb[2]) return ka[2] - kb[2];
-                    return ka[3].localeCompare(kb[3], 'es', { sensitivity: 'base' });
-                }).forEach(s => {
-                    const opt = document.createElement('option');
-                    opt.value = s.toLowerCase();
-                    opt.textContent = s;
-                    scaleSelect.appendChild(opt);
-                });
-                ['Nuevo - Sellado', 'Nuevo - Caja abierta', 'Usado - Como nuevo', 'Usado - Buen estado', 'Con faltantes'].forEach(cd => {
-                    if (!condMap.has(cd.toLowerCase())) condMap.set(cd.toLowerCase(), cd);
-                });
-                Array.from(condMap.values()).forEach(cd => {
-                    const opt = document.createElement('option');
-                    opt.value = cd.toLowerCase();
-                    opt.textContent = cd;
-                    condSelect.appendChild(opt);
-                });
-
-                // Contar productos visibles (no pausados) por categoría para ocultar vacías y mostrar el numerito
                 const visibleProds = allProducts.filter(p => (p.estado || 'Disponible') !== 'Pausado');
-                const catCounts = new Map();
+                const rubroCounts = new Map();
+                const rubroOrder = Object.keys(taxonomia).slice();
                 visibleProds.forEach(p => {
-                    const key = String(p.categoria || '').trim().toLowerCase();
-                    if (key) catCounts.set(key, (catCounts.get(key) || 0) + 1);
+                    const r = String(p._rubro || '').trim();
+                    if (!r) return;
+                    const low = r.toLowerCase();
+                    rubroCounts.set(low, (rubroCounts.get(low) || 0) + 1);
+                    if (!rubroOrder.some(x => x.toLowerCase() === low)) rubroOrder.push(r);
                 });
 
-                renderFilters(categories, catCounts, visibleProds.length);
+                renderRubroFilters(rubroOrder, rubroCounts, visibleProds.length);
+                rebuildSidebarForRubro();
                 renderPage();
 
                 // Si llegó con ?p=<id>, abrir directo ese producto

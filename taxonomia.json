@@ -1,0 +1,195 @@
+{
+  "Modelismo y Hobby": {
+    "icono": "✈️",
+    "subcategoria_label": "Temática / Subcategoría",
+    "categorias": [
+      "Diecast",
+      "Figuras",
+      "Impresión 3D",
+      "Insumos y Herramientas",
+      "Kits Plásticos",
+      "Libros y Revistas"
+    ],
+    "hints": {
+      "Diecast": "Modelos armados en metal: autos, aviones, tanques, motos.",
+      "Figuras": "Figuras de acción, estatuas PVC/resina, anime, bustos y personajes.",
+      "Impresión 3D": "Piezas, figuras, bustos, dioramas y repuestos impresos en 3D.",
+      "Insumos y Herramientas": "Pinturas, pegamentos, calcas, fotograbados, pinceles y bases.",
+      "Kits Plásticos": "Maquetas y modelos para armar (aviones, tanques, barcos, autos, mecha).",
+      "Libros y Revistas": "Manuales técnicos, fascículos, enciclopedias y revistas de modelismo."
+    },
+    "subcategorias": [
+      "Aéreo",
+      "Espacial",
+      "Marítimo",
+      "Sci-Fi / Mecha",
+      "Terrestre",
+      "Varios"
+    ],
+    "marcas": [
+      "AMT",
+      "Bandai",
+      "Good Smile Company",
+      "Hasegawa",
+      "Italeri",
+      "Revell",
+      "Salvat",
+      "Tamiya",
+      "Otra"
+    ],
+    "condiciones": [
+      "Usado - Como nuevo",
+      "Usado - Buen estado",
+      "Caja abierta / Bolsas cerradas",
+      "Empezado",
+      "Armado",
+      "Con faltantes / Para repuesto",
+      "Cerrado de época (NOS)"
+    ],
+    "campos": [
+      {
+        "id": "escala",
+        "label": "Escala",
+        "tipo": "select",
+        "filtrable": true,
+        "opciones": [
+          "1/12",
+          "1/18",
+          "1/24",
+          "1/32",
+          "1/35",
+          "1/48",
+          "1/64",
+          "1/72",
+          "1/100",
+          "1/144",
+          "1/350",
+          "Sin escala"
+        ]
+      }
+    ]
+  },
+  "Gaming Retro": {
+    "icono": "🕹️",
+    "subcategoria_label": "Plataforma / Consola",
+    "categorias": [
+      "Cartuchos y Juegos",
+      "Consolas",
+      "Joysticks y Accesorios",
+      "Repuestos y Lotes",
+      "Revistas y Guías"
+    ],
+    "hints": {
+      "Cartuchos y Juegos": "Cartuchos de Family, Sega, SNES, N64, discos de PS1/PS2, Game Boy, etc.",
+      "Consolas": "Consolas retro usadas, clones de época, portátiles y home computers.",
+      "Joysticks y Accesorios": "Controles, fuentes, cables AV/RF, memory cards, pistolas y adaptadores.",
+      "Repuestos y Lotes": "Consolas para reparar, carcasas, plaquetas y lotes de feria.",
+      "Revistas y Guías": "Club Nintendo, Action Games, Top Kids, guías de trucos y manuales."
+    },
+    "subcategorias": [
+      "Atari / Arcade",
+      "Family Game / Famicom / NES",
+      "Game Boy / Portátiles",
+      "Nintendo 64",
+      "PC Retro",
+      "PlayStation 1 / 2",
+      "Sega Genesis / Mega Drive",
+      "SNES / Super Famicom",
+      "Otra"
+    ],
+    "marcas": [
+      "Atari",
+      "Electrolab",
+      "Genérico / Clon de época",
+      "Nintendo",
+      "NTDEC",
+      "Sega",
+      "Sony",
+      "Otra"
+    ],
+    "condiciones": [
+      "Probado - Funciona perfecto",
+      "Funciona con detalles",
+      "Sin probar (como se encontró)",
+      "Para repuesto / No enciende"
+    ],
+    "campos": [
+      {
+        "id": "completitud",
+        "label": "Completitud",
+        "tipo": "select",
+        "filtrable": true,
+        "opciones": [
+          "Suelto (Loose)",
+          "Con caja",
+          "Completo en caja (CIB)",
+          "Con manual / folletos"
+        ]
+      },
+      {
+        "id": "norma",
+        "label": "Norma / Región",
+        "tipo": "select",
+        "filtrable": true,
+        "opciones": [
+          "PAL-N (Argentina)",
+          "NTSC (USA)",
+          "NTSC-J (Japón)",
+          "Multinorma",
+          "No aplica"
+        ]
+      }
+    ]
+  },
+  "Coleccionables y Feria": {
+    "icono": "🏺",
+    "subcategoria_label": "Época / Temática",
+    "categorias": [
+      "Cómics, Mangas e Historietas",
+      "Curiosidades y Hallazgos",
+      "Electrónica / Hardware Retro",
+      "Juegos de Mesa y Cartas",
+      "Juguetes Vintage",
+      "Posters y Láminas"
+    ],
+    "hints": {
+      "Cómics, Mangas e Historietas": "Cómics clásicos, mangas, historietas nacionales y álbumes de figuritas.",
+      "Curiosidades y Hallazgos": "Chapas, pines, llaveros, cascos, réplicas y objetos raros de feria.",
+      "Electrónica / Hardware Retro": "Walkman, cámaras viejas, componentes de PC retro, radios y audio vintage.",
+      "Juegos de Mesa y Cartas": "Juegos de mesa antiguos, cartas coleccionables y rol.",
+      "Juguetes Vintage": "Muñecos, robots, autos antiguos, peluches y juguetes de los 70/80/90.",
+      "Posters y Láminas": "Posters originales de época, láminas, afiches y arte ilustrado."
+    },
+    "subcategorias": [
+      "Años 70 / 80",
+      "Años 90",
+      "Años 2000+",
+      "General"
+    ],
+    "marcas": [
+      "Bandai",
+      "Hasbro",
+      "Kenner",
+      "Mattel",
+      "Playmates",
+      "Top Toys",
+      "Genérico / Sin marca",
+      "Otra"
+    ],
+    "condiciones": [
+      "Excelente estado",
+      "Bueno con marcas de uso",
+      "Con detalles / Incompleto",
+      "Para restaurar"
+    ],
+    "campos": [
+      {
+        "id": "epoca",
+        "label": "Año / Época aproximada",
+        "tipo": "text",
+        "placeholder": "Ej: 1993, Fines de los 80",
+        "filtrable": false
+      }
+    ]
+  }
+}

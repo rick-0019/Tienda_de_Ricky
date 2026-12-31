@@ -17,6 +17,7 @@ from PIL import Image, ImageOps
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, template_folder=os.path.join(BASE_DIR, 'templates'))
 JSON_FILE = os.path.join(BASE_DIR, 'productos.json')
+TAXONOMIA_FILE = os.path.join(BASE_DIR, 'taxonomia.json')
 CATS_FILE = os.path.join(BASE_DIR, 'categorias.json')
 SUBCATS_FILE = os.path.join(BASE_DIR, 'subcategorias.json')
 MARCAS_FILE = os.path.join(BASE_DIR, 'marcas.json')
@@ -217,6 +218,82 @@ def read_escalas():
     return sort_escalas(fetch_official_list('escalas.json', ESCALAS_FILE, default))
 
 
+def read_taxonomia():
+    """Descarga taxonomia.json oficial desde la tienda principal con caché local."""
+    try:
+        url = f"{STORE_RAW_BASE}/taxonomia.json?t={int(time.time())}"
+        req = urllib.request.Request(url, headers={"User-Agent": "TiendaRusticaKitVendedor/1.5"})
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+            if isinstance(data, dict) and data:
+                with open(TAXONOMIA_FILE, 'w', encoding='utf-8') as f:
+                    json.dump(data, f, ensure_ascii=False, indent=2)
+                return data
+    except Exception:
+        pass
+    if os.path.exists(TAXONOMIA_FILE):
+        try:
+            with open(TAXONOMIA_FILE, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                if isinstance(data, dict) and data:
+                    return data
+        except Exception:
+            pass
+    return {
+        "Modelismo y Hobby": {
+            "icono": "✈️",
+            "subcategoria_label": "Temática / Subcategoría",
+            "categorias": ["Diecast", "Figuras", "Impresión 3D", "Insumos y Herramientas", "Kits Plásticos", "Libros y Revistas"],
+            "hints": {},
+            "subcategorias": ["Aéreo", "Espacial", "Marítimo", "Sci-Fi / Mecha", "Terrestre", "Varios"],
+            "marcas": ["AMT", "Bandai", "Good Smile Company", "Hasegawa", "Italeri", "Revell", "Salvat", "Tamiya", "Otra"],
+            "condiciones": ["Usado - Como nuevo", "Usado - Buen estado", "Caja abierta / Bolsas cerradas", "Empezado", "Armado", "Con faltantes / Para repuesto", "Cerrado de época (NOS)"],
+            "campos": [{"id": "escala", "label": "Escala", "tipo": "select", "filtrable": True, "opciones": ["1/12", "1/18", "1/24", "1/32", "1/35", "1/48", "1/64", "1/72", "1/100", "1/144", "1/350", "Sin escala"]}]
+        },
+        "Gaming Retro": {
+            "icono": "🕹️",
+            "subcategoria_label": "Plataforma / Consola",
+            "categorias": ["Cartuchos y Juegos", "Consolas", "Joysticks y Accesorios", "Repuestos y Lotes", "Revistas y Guías"],
+            "hints": {},
+            "subcategorias": ["Atari / Arcade", "Family Game / Famicom / NES", "Game Boy / Portátiles", "Nintendo 64", "PC Retro", "PlayStation 1 / 2", "Sega Genesis / Mega Drive", "SNES / Super Famicom", "Otra"],
+            "marcas": ["Atari", "Electrolab", "Genérico / Clon de época", "Nintendo", "NTDEC", "Sega", "Sony", "Otra"],
+            "condiciones": ["Probado - Funciona perfecto", "Funciona con detalles", "Sin probar (como se encontró)", "Para repuesto / No enciende"],
+            "campos": [
+                {"id": "completitud", "label": "Completitud", "tipo": "select", "filtrable": True, "opciones": ["Suelto (Loose)", "Con caja", "Completo en caja (CIB)", "Con manual / folletos"]},
+                {"id": "norma", "label": "Norma / Región", "tipo": "select", "filtrable": True, "opciones": ["PAL-N (Argentina)", "NTSC (USA)", "NTSC-J (Japón)", "Multinorma", "No aplica"]}
+            ]
+        }
+    }
+
+
+def infer_rubro_for_product(producto, taxonomia):
+    rubros = list(taxonomia.keys())
+    if not rubros:
+        return ""
+    r = (producto.get('rubro') or '').strip()
+    if r and r in taxonomia:
+        return r
+    cat_low = (producto.get('categoria') or '').strip().lower()
+    if cat_low:
+        for rname, rdata in taxonomia.items():
+            if any(c.lower() == cat_low for c in (rdata.get('categorias') or [])):
+                return rname
+    return rubros[0]
+
+
+def extract_atributos_from_form(rubro, taxonomia, form):
+    rdata = taxonomia.get(rubro) or {}
+    atributos = {}
+    for campo in (rdata.get('campos') or []):
+        cid = campo.get('id')
+        if not cid:
+            continue
+        val = (form.get(f'attr_{cid}') or '').strip()
+        if val:
+            atributos[cid] = val
+    return atributos
+
+
 def github_api_request(method, url, token, payload=None):
     headers = {
         "Authorization": f"Bearer {token}",
@@ -370,20 +447,15 @@ def index():
     productos = read_json()
     if cleanup_and_sync_images(productos, IMAGE_DIR):
         write_json(productos)
-    categorias = read_categorias()
-    subcategorias = read_subcategorias()
-    marcas = read_marcas()
-    escalas = read_escalas()
+    taxonomia = read_taxonomia()
     config = read_config()
     vendedor_nombre = config.get('nombre', 'Vendedor')
     ultimo_producto = productos[-1] if productos else None
     return render_template(
         'admin.html',
         productos=productos,
-        categorias=categorias,
-        subcategorias=subcategorias,
-        marcas=marcas,
-        escalas=escalas,
+        taxonomia=taxonomia,
+        rubros=list(taxonomia.keys()),
         vendedor_nombre=vendedor_nombre,
         max_productos=MAX_PRODUCTS_PER_VENDOR,
         ultimo_producto=ultimo_producto,
@@ -436,8 +508,12 @@ def add_producto():
     if len(productos) >= MAX_PRODUCTS_PER_VENDOR:
         return redirect(url_for('index', msg=f'Alcanzaste el límite máximo de {MAX_PRODUCTS_PER_VENDOR} productos.'))
 
+    taxonomia = read_taxonomia()
     titulo = request.form.get('titulo', '').strip()
-    categoria = request.form.get('categoria', '').strip().title()
+    rubro = request.form.get('rubro', '').strip()
+    if rubro not in taxonomia and taxonomia:
+        rubro = next(iter(taxonomia.keys()))
+    categoria = request.form.get('categoria', '').strip()
     subcategoria = request.form.get('subcategoria', '').strip()
     precio = request.form.get('precio', '').strip()
     descripcion = request.form.get('descripcion', '').strip()
@@ -445,7 +521,8 @@ def add_producto():
     condicion = request.form.get('condicion', '').strip()
     envio = request.form.get('envio', 'A coordinar').strip()
     marca = request.form.get('marca', '').strip()
-    escala = request.form.get('escala', '').strip()
+    atributos = extract_atributos_from_form(rubro, taxonomia, request.form)
+    escala = atributos.get('escala', '')
     detalles = request.form.get('detalles', '').strip()
 
     files = request.files.getlist('imagenes')[:MAX_IMAGES_PER_PRODUCT]
@@ -469,6 +546,7 @@ def add_producto():
         "id": new_id,
         "creado_en": now_ts,
         "titulo": titulo,
+        "rubro": rubro,
         "categoria": categoria,
         "subcategoria": subcategoria,
         "precio": precio,
@@ -477,6 +555,7 @@ def add_producto():
         "envio": envio,
         "marca": marca,
         "escala": escala,
+        "atributos": atributos,
         "descripcion": descripcion,
         "detalles": detalles,
         "imagenes": saved_images,
@@ -513,23 +592,37 @@ def delete_producto(prod_id):
 def edit_producto(prod_id):
     productos = read_json()
     producto = next((p for p in productos if str(p.get('id')) == str(prod_id)), None)
-    categorias = read_categorias()
-    subcategorias = read_subcategorias()
-    marcas = read_marcas()
-    escalas = read_escalas()
     if producto:
-        return render_template('edit.html', producto=producto, categorias=categorias, subcategorias=subcategorias, marcas=marcas, escalas=escalas)
+        taxonomia = read_taxonomia()
+        rubro_actual = infer_rubro_for_product(producto, taxonomia)
+        atributos = dict(producto.get('atributos') or {})
+        if producto.get('escala') and 'escala' not in atributos:
+            atributos['escala'] = producto.get('escala')
+        return render_template(
+            'edit.html',
+            producto=producto,
+            taxonomia=taxonomia,
+            rubros=list(taxonomia.keys()),
+            rubro_actual=rubro_actual,
+            atributos_actuales=atributos,
+        )
     return redirect(url_for('index'))
 
 
 @app.route('/api/productos/edit/<prod_id>', methods=['POST'])
 def update_producto(prod_id):
     productos = read_json()
+    taxonomia = read_taxonomia()
 
     for p in productos:
         if str(p.get('id')) == str(prod_id):
+            rubro = request.form.get('rubro', '').strip()
+            if rubro not in taxonomia and taxonomia:
+                rubro = next(iter(taxonomia.keys()))
+            atributos = extract_atributos_from_form(rubro, taxonomia, request.form)
             p['titulo'] = request.form.get('titulo', '').strip()
-            p['categoria'] = request.form.get('categoria', '').strip().title()
+            p['rubro'] = rubro
+            p['categoria'] = request.form.get('categoria', '').strip()
             p['subcategoria'] = request.form.get('subcategoria', '').strip()
             p['precio'] = request.form.get('precio', '').strip()
             p['descripcion'] = request.form.get('descripcion', '').strip()
@@ -537,7 +630,8 @@ def update_producto(prod_id):
             p['condicion'] = request.form.get('condicion', '').strip()
             p['envio'] = request.form.get('envio', 'A coordinar').strip()
             p['marca'] = request.form.get('marca', '').strip()
-            p['escala'] = request.form.get('escala', '').strip()
+            p['atributos'] = atributos
+            p['escala'] = atributos.get('escala', '')
             p['detalles'] = request.form.get('detalles', '').strip()
 
             existing_imgs = p.get('imagenes', [])

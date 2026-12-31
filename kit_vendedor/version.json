@@ -1,8 +1,9 @@
 {
-  "version": "1.4.4",
+  "version": "1.5.0",
   "archivos": [
     "actualizar.py",
     "admin.py",
+    "taxonomia.json",
     "requirements.txt",
     "run_admin.sh",
     "LEEME_INSTRUCCIONES.html",

@@ -662,30 +662,32 @@
                 <label>Título:</label>
                 <input type="text" name="titulo" required>
             </div>
+            <div class="form-group">
+                <label>Rubro:</label>
+                <select name="rubro" id="rubroSelect" required>
+                    {% for r in rubros %}
+                    <option value="{{ r }}">{{ (taxonomia[r].icono ~ ' ') if taxonomia[r].icono else '' }}{{ r }}</option>
+                    {% endfor %}
+                </select>
+                <span class="field-hint">Al cambiar el rubro se adaptan automáticamente las categorías, marcas, condiciones y campos específicos.</span>
+            </div>
             <div class="form-row">
                 <div class="form-group">
                     <label>Categoría:</label>
                     <div style="display: flex; gap: 6px;">
-                        <select name="categoria" id="categoriaSelect" required style="flex-grow: 1;">
-                            {% for cat in categorias %}
-                            <option value="{{ cat }}">{{ cat }}</option>
-                            {% endfor %}
-                        </select>
-                        <button type="button" id="btnAddCat" title="Agregar categoría" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
+                        <select name="categoria" id="categoriaSelect" required style="flex-grow: 1;"></select>
+                        <button type="button" id="btnAddCat" title="Agregar categoría en este rubro" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
                         <button type="button" id="btnDelCat" class="btn-danger" title="Quitar categoría seleccionada" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">−</button>
                     </div>
                     <span class="field-hint" id="catHint"></span>
                 </div>
                 <div class="form-group">
-                    <label>Subcategoría (opcional):</label>
+                    <label id="subcategoriaLabel">Subcategoría (opcional):</label>
                     <div style="display: flex; gap: 6px;">
                         <select name="subcategoria" id="subcategoriaSelect" style="flex-grow: 1;">
                             <option value="">Sin especificar</option>
-                            {% for sub in subcategorias %}
-                            <option value="{{ sub }}">{{ sub }}</option>
-                            {% endfor %}
                         </select>
-                        <button type="button" id="btnAddSubcat" title="Agregar subcategoría" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
+                        <button type="button" id="btnAddSubcat" title="Agregar subcategoría en este rubro" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
                         <button type="button" id="btnDelSubcat" class="btn-danger" title="Quitar subcategoría seleccionada" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">−</button>
                     </div>
                 </div>
@@ -708,13 +710,8 @@
             <div class="form-row">
                 <div class="form-group">
                     <label>Condición (opcional):</label>
-                    <select name="condicion">
+                    <select name="condicion" id="condicionSelect">
                         <option value="">Sin especificar</option>
-                        <option value="Nuevo - Sellado">Nuevo - Sellado</option>
-                        <option value="Nuevo - Caja abierta">Nuevo - Caja abierta</option>
-                        <option value="Usado - Como nuevo">Usado - Como nuevo</option>
-                        <option value="Usado - Buen estado">Usado - Buen estado</option>
-                        <option value="Con faltantes">Con faltantes</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -727,34 +724,17 @@
                     </select>
                 </div>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Marca (opcional):</label>
-                    <div style="display: flex; gap: 6px;">
-                        <select name="marca" id="marcaSelect" style="flex-grow: 1;">
-                            <option value="">Sin especificar</option>
-                            {% for m in marcas %}
-                            <option value="{{ m }}">{{ m }}</option>
-                            {% endfor %}
-                        </select>
-                        <button type="button" id="btnAddMarca" title="Agregar nueva marca" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
-                        <button type="button" id="btnDelMarca" class="btn-danger" title="Quitar marca seleccionada" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">−</button>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Escala (opcional):</label>
-                    <div style="display: flex; gap: 6px;">
-                        <select name="escala" id="escalaSelect" style="flex-grow: 1;">
-                            <option value="">Sin especificar</option>
-                            {% for esc in escalas %}
-                            <option value="{{ esc }}">{{ esc }}</option>
-                            {% endfor %}
-                        </select>
-                        <button type="button" id="btnAddEscala" title="Agregar nueva escala" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
-                        <button type="button" id="btnDelEscala" class="btn-danger" title="Quitar escala seleccionada" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">−</button>
-                    </div>
+            <div class="form-group">
+                <label>Marca (opcional):</label>
+                <div style="display: flex; gap: 6px;">
+                    <select name="marca" id="marcaSelect" style="flex-grow: 1;">
+                        <option value="">Sin especificar</option>
+                    </select>
+                    <button type="button" id="btnAddMarca" title="Agregar nueva marca en este rubro" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">+</button>
+                    <button type="button" id="btnDelMarca" class="btn-danger" title="Quitar marca seleccionada" style="width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;">−</button>
                 </div>
             </div>
+            <div class="form-row" id="dynamicFieldsContainer"></div>
             <div class="form-group">
                 <label>Descripción corta (se ve en la tarjeta):</label>
                 <textarea name="descripcion" rows="2" required placeholder="Resumen breve del producto..."></textarea>
@@ -813,7 +793,8 @@
             {% for p in productos | reverse %}
             {% set est = p.estado or 'Disponible' %}
             {% set is_dest = (p.id | string) in principal_destacados %}
-            <div class="product-item" data-estado="{{ est | lower }}" data-search="{{ (p.titulo ~ ' ' ~ (p.categoria or '') ~ ' ' ~ (p.subcategoria or '') ~ ' ' ~ (p.marca or '') ~ ' ' ~ (p.escala or '') ~ ' ' ~ (p.condicion or '') ~ ' ' ~ (p.precio or '') ~ ' ' ~ est) | lower }}">
+            {% set attr_vals = (p.atributos.values() | list | join(' ')) if p.atributos else '' %}
+            <div class="product-item" data-estado="{{ est | lower }}" data-search="{{ (p.titulo ~ ' ' ~ (p.rubro or '') ~ ' ' ~ (p.categoria or '') ~ ' ' ~ (p.subcategoria or '') ~ ' ' ~ (p.marca or '') ~ ' ' ~ (p.escala or '') ~ ' ' ~ attr_vals ~ ' ' ~ (p.condicion or '') ~ ' ' ~ (p.precio or '') ~ ' ' ~ est) | lower }}">
                 {% if p.imagenes and p.imagenes[0] %}
                 <img class="product-row-thumb" src="/imagenes/{{ p.imagenes[0] }}" alt="{{ p.titulo }}" loading="lazy">
                 {% else %}
@@ -821,7 +802,7 @@
                 {% endif %}
                 <div class="product-info">
                     <h3 title="{{ p.titulo }}">{{ p.titulo }}</h3>
-                    <p title="{{ p.categoria | upper }} - {{ p.precio }}">{{ p.categoria | upper }} - {{ p.precio }}{% if p.condicion %} · {{ p.condicion }}{% endif %}</p>
+                    <p title="{{ p.categoria | upper }} - {{ p.precio }}">{% if p.rubro %}{{ p.rubro }} · {% endif %}{{ p.categoria | upper }} - {{ p.precio }}{% if p.condicion %} · {{ p.condicion }}{% endif %}</p>
                 </div>
                 <button type="button" class="btn-star {% if is_dest %}is-featured{% endif %}" data-vendor="{{ principal_id }}" data-id="{{ p.id }}" title="Destacar este producto en portada">
                     {% if is_dest %}★ Destacado{% else %}☆ Destacar{% endif %}
@@ -1297,206 +1278,217 @@
             btn.disabled = false;
         });
 
-        const btnAddCat = document.getElementById('btnAddCat');
-        if(btnAddCat) {
-            btnAddCat.addEventListener('click', async () => {
-                showModal({
-                    type: 'prompt',
-                    message: 'Ingresa el nombre de la nueva categoría:',
-                    onConfirm: async (nueva) => {
-                        if(nueva && nueva.trim() !== '') {
-                            try {
-                                const response = await fetch('/api/categorias', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json'
-                                    },
-                                    body: JSON.stringify({categoria: nueva})
-                                });
-                                if(response.ok) {
-                                    window.location.reload();
-                                } else {
-                                    showModal({message: "Error al agregar la categoría."});
-                                }
-                            } catch (e) {
-                                showModal({message: "Error de conexión al agregar categoría."});
-                            }
-                        }
-                    }
-                });
-            });
-        }
-
-        // --- GUÍA DINÁMICA DE CATEGORÍA ---
-        const CAT_HINTS = {
-            'coleccionables y varios': 'Cascos, réplicas, pines, llaveros, chapas, memorabilia y artículos especiales.',
-            'cómics, mangas e historietas': 'Cómics americanos/europeos, mangas, historietas nacionales y novelas gráficas.',
-            'diecast': 'Todo lo que viene armado en aleación de metal: autos, aviones, tanques, motos.',
-            'figuras': 'Figuras de acción, estatuas PVC/resina, anime, Funko, bustos y personajes.',
-            'impresión 3d': 'Piezas, figuras, bustos, dioramas, repuestos y modelos impresos en 3D (resina o filamento).',
-            'insumos y herramientas': 'Pinturas, pegamentos, calcas, fotograbados, pinceles, lijas y bases para dioramas.',
-            'juegos de mesa y cartas': 'Juegos de mesa, juegos de rol, cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh!) y álbumes.',
-            'juguetes': 'Muñecas, peluches, títeres, juguetes clásicos y retro.',
-            'kits plásticos': 'Maquetas y modelos para armar (aviones, tanques, barcos, autos, mecha, ciencia ficción).',
-            'libros y revistas': 'Manuales técnicos, fascículos, enciclopedias y revistas de modelismo/hobby.',
-            'posters y láminas': 'Posters, láminas, cuadros, prints y arte ilustrado.'
-        };
+        // --- TAXONOMÍA DINÁMICA POR RUBRO (CATEGORÍAS, SUBCATEGORÍAS, MARCAS, CONDICIONES Y CAMPOS PROPIOS) ---
+        let TAXONOMIA = {{ taxonomia | tojson }};
+        const rubroSelEl = document.getElementById('rubroSelect');
         const catSelEl = document.getElementById('categoriaSelect');
         const catHintEl = document.getElementById('catHint');
+        const subcatSelEl = document.getElementById('subcategoriaSelect');
+        const subcatLabelEl = document.getElementById('subcategoriaLabel');
+        const condSelEl = document.getElementById('condicionSelect');
+        const marcaSelEl = document.getElementById('marcaSelect');
+        const dynFieldsContainer = document.getElementById('dynamicFieldsContainer');
+
+        function populateSelect(sel, options, { includeEmpty = false, emptyLabel = 'Sin especificar', selectedValue = '' } = {}) {
+            if (!sel) return;
+            sel.innerHTML = '';
+            if (includeEmpty) {
+                const emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = emptyLabel;
+                sel.appendChild(emptyOpt);
+            }
+            (options || []).forEach(val => {
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = val;
+                sel.appendChild(opt);
+            });
+            if (selectedValue && Array.from(sel.options).some(o => o.value === selectedValue)) {
+                sel.value = selectedValue;
+            }
+        }
+
         function updateCatHint() {
-            if (!catSelEl || !catHintEl) return;
-            const desc = CAT_HINTS[(catSelEl.value || '').trim().toLowerCase()];
+            if (!rubroSelEl || !catSelEl || !catHintEl) return;
+            const rdata = TAXONOMIA[rubroSelEl.value] || {};
+            const hints = rdata.hints || {};
+            const desc = hints[catSelEl.value] || '';
             catHintEl.textContent = desc ? '💡 ' + desc : '';
         }
-        if (catSelEl) {
-            catSelEl.addEventListener('change', updateCatHint);
+
+        function renderRubroFields(preserveValues = {}) {
+            if (!rubroSelEl) return;
+            const rubro = rubroSelEl.value;
+            const rdata = TAXONOMIA[rubro] || {};
+
+            populateSelect(catSelEl, rdata.categorias || [], { includeEmpty: false, selectedValue: preserveValues.categoria || '' });
+            if (subcatLabelEl) {
+                subcatLabelEl.textContent = (rdata.subcategoria_label || 'Subcategoría') + ' (opcional):';
+            }
+            populateSelect(subcatSelEl, rdata.subcategorias || [], { includeEmpty: true, selectedValue: preserveValues.subcategoria || '' });
+            populateSelect(condSelEl, rdata.condiciones || [], { includeEmpty: true, selectedValue: preserveValues.condicion || '' });
+            populateSelect(marcaSelEl, rdata.marcas || [], { includeEmpty: true, selectedValue: preserveValues.marca || '' });
             updateCatHint();
+
+            if (dynFieldsContainer) {
+                dynFieldsContainer.innerHTML = '';
+                const campos = rdata.campos || [];
+                dynFieldsContainer.style.display = campos.length ? '' : 'none';
+                campos.forEach(campo => {
+                    const group = document.createElement('div');
+                    group.className = 'form-group';
+
+                    const lbl = document.createElement('label');
+                    lbl.textContent = `${campo.label} (opcional):`;
+                    group.appendChild(lbl);
+
+                    const currentVal = (preserveValues.atributos && preserveValues.atributos[campo.id]) || '';
+
+                    if (campo.tipo === 'select') {
+                        const row = document.createElement('div');
+                        row.style.cssText = 'display: flex; gap: 6px;';
+
+                        const sel = document.createElement('select');
+                        sel.name = `attr_${campo.id}`;
+                        sel.id = `attrSelect_${campo.id}`;
+                        sel.style.flexGrow = '1';
+                        populateSelect(sel, campo.opciones || [], { includeEmpty: true, selectedValue: currentVal });
+
+                        const btnAdd = document.createElement('button');
+                        btnAdd.type = 'button';
+                        btnAdd.title = `Agregar ${campo.label.toLowerCase()} en este rubro`;
+                        btnAdd.style.cssText = 'width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;';
+                        btnAdd.textContent = '+';
+                        btnAdd.addEventListener('click', () => promptAddTaxonomia(`campo:${campo.id}`, campo.label));
+
+                        const btnDel = document.createElement('button');
+                        btnDel.type = 'button';
+                        btnDel.className = 'btn-danger';
+                        btnDel.title = `Quitar ${campo.label.toLowerCase()} seleccionada`;
+                        btnDel.style.cssText = 'width: auto; padding: 8px 12px; font-size: 1.1rem; line-height: 1;';
+                        btnDel.textContent = '−';
+                        btnDel.addEventListener('click', () => confirmDeleteTaxonomia(`campo:${campo.id}`, sel.value, campo.label));
+
+                        row.appendChild(sel);
+                        row.appendChild(btnAdd);
+                        row.appendChild(btnDel);
+                        group.appendChild(row);
+                    } else {
+                        const inp = document.createElement('input');
+                        inp.type = 'text';
+                        inp.name = `attr_${campo.id}`;
+                        inp.id = `attrInput_${campo.id}`;
+                        inp.placeholder = campo.placeholder || '';
+                        inp.value = currentVal;
+                        group.appendChild(inp);
+                    }
+
+                    dynFieldsContainer.appendChild(group);
+                });
+            }
         }
 
-        // --- GESTIÓN DE CATEGORÍAS, SUBCATEGORÍAS, MARCAS Y ESCALAS (SOLO ADMIN) ---
-        const btnDelCat = document.getElementById('btnDelCat');
-        if (btnDelCat) {
-            btnDelCat.addEventListener('click', () => {
-                const val = document.getElementById('categoriaSelect').value;
-                if (!val) { showModal({ message: 'Primero seleccioná la categoría que querés quitar.' }); return; }
-                showModal({
-                    type: 'confirm',
-                    message: `¿Quitar la categoría "${val}" de la lista?`,
-                    onConfirm: async (ok) => {
-                        if (!ok) return;
-                        const res = await fetch('/api/categorias/delete', {
+        function snapshotCurrentTaxonomySelection() {
+            const attrs = {};
+            if (dynFieldsContainer) {
+                dynFieldsContainer.querySelectorAll('[name^="attr_"]').forEach(el => {
+                    attrs[el.name.slice(5)] = el.value;
+                });
+            }
+            return {
+                categoria: catSelEl ? catSelEl.value : '',
+                subcategoria: subcatSelEl ? subcatSelEl.value : '',
+                condicion: condSelEl ? condSelEl.value : '',
+                marca: marcaSelEl ? marcaSelEl.value : '',
+                atributos: attrs
+            };
+        }
+
+        function promptAddTaxonomia(campo, label) {
+            const rubro = rubroSelEl ? rubroSelEl.value : '';
+            if (!rubro) return;
+            showModal({
+                type: 'prompt',
+                message: `Agregar ${label} en "${rubro}":`,
+                onConfirm: async (nueva) => {
+                    if (!nueva || !nueva.trim()) return;
+                    const valor = nueva.trim();
+                    try {
+                        const res = await fetch('/api/taxonomia/add', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ categoria: val })
+                            body: JSON.stringify({ rubro, campo, valor })
                         });
-                        if (res.ok) window.location.reload();
+                        const data = await res.json();
+                        if (res.ok && data.taxonomia) {
+                            const snap = snapshotCurrentTaxonomySelection();
+                            TAXONOMIA = data.taxonomia;
+                            if (campo === 'categorias') snap.categoria = valor;
+                            else if (campo === 'subcategorias') snap.subcategoria = valor;
+                            else if (campo === 'marcas') snap.marca = valor;
+                            else if (campo.startsWith('campo:')) snap.atributos[campo.slice(6)] = valor;
+                            renderRubroFields(snap);
+                        } else {
+                            showModal({ message: data.message || `Error al agregar ${label}.` });
+                        }
+                    } catch (e) {
+                        showModal({ message: 'Error de conexión.' });
                     }
-                });
+                }
             });
         }
+
+        function confirmDeleteTaxonomia(campo, valor, label) {
+            const rubro = rubroSelEl ? rubroSelEl.value : '';
+            if (!rubro || !valor) {
+                showModal({ message: `Primero seleccioná el valor de ${label} que querés quitar.` });
+                return;
+            }
+            showModal({
+                type: 'confirm',
+                message: `¿Quitar "${valor}" de ${label} en "${rubro}"?`,
+                onConfirm: async (ok) => {
+                    if (!ok) return;
+                    try {
+                        const res = await fetch('/api/taxonomia/delete', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ rubro, campo, valor })
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.taxonomia) {
+                            const snap = snapshotCurrentTaxonomySelection();
+                            TAXONOMIA = data.taxonomia;
+                            renderRubroFields(snap);
+                        }
+                    } catch (e) {
+                        showModal({ message: 'Error de conexión.' });
+                    }
+                }
+            });
+        }
+
+        if (rubroSelEl) {
+            rubroSelEl.addEventListener('change', () => renderRubroFields());
+            renderRubroFields();
+        }
+        if (catSelEl) catSelEl.addEventListener('change', updateCatHint);
+
+        const btnAddCat = document.getElementById('btnAddCat');
+        if (btnAddCat) btnAddCat.addEventListener('click', () => promptAddTaxonomia('categorias', 'Categoría'));
+        const btnDelCat = document.getElementById('btnDelCat');
+        if (btnDelCat) btnDelCat.addEventListener('click', () => confirmDeleteTaxonomia('categorias', catSelEl.value, 'Categoría'));
 
         const btnAddSubcat = document.getElementById('btnAddSubcat');
-        if (btnAddSubcat) {
-            btnAddSubcat.addEventListener('click', () => {
-                showModal({
-                    type: 'prompt',
-                    message: 'Nombre de la nueva subcategoría (ej: Terrestre, Marítimo, Aéreo, Espacial):',
-                    onConfirm: async (nueva) => {
-                        if (nueva && nueva.trim()) {
-                            const res = await fetch('/api/subcategorias', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ subcategoria: nueva.trim() })
-                            });
-                            if (res.ok) window.location.reload();
-                        }
-                    }
-                });
-            });
-        }
-
+        if (btnAddSubcat) btnAddSubcat.addEventListener('click', () => promptAddTaxonomia('subcategorias', (subcatLabelEl ? subcatLabelEl.textContent.replace(/\s*\(opcional\):?/i, '') : 'Subcategoría')));
         const btnDelSubcat = document.getElementById('btnDelSubcat');
-        if (btnDelSubcat) {
-            btnDelSubcat.addEventListener('click', () => {
-                const val = document.getElementById('subcategoriaSelect').value;
-                if (!val) { showModal({ message: 'Primero seleccioná la subcategoría que querés quitar.' }); return; }
-                showModal({
-                    type: 'confirm',
-                    message: `¿Quitar la subcategoría "${val}" de la lista?`,
-                    onConfirm: async (ok) => {
-                        if (!ok) return;
-                        const res = await fetch('/api/subcategorias/delete', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ subcategoria: val })
-                        });
-                        if (res.ok) window.location.reload();
-                    }
-                });
-            });
-        }
+        if (btnDelSubcat) btnDelSubcat.addEventListener('click', () => confirmDeleteTaxonomia('subcategorias', subcatSelEl.value, 'Subcategoría'));
 
         const btnAddMarca = document.getElementById('btnAddMarca');
-        if (btnAddMarca) {
-            btnAddMarca.addEventListener('click', () => {
-                showModal({
-                    type: 'prompt',
-                    message: 'Nombre de la nueva marca (ej: Case IH, Tamiya, Hasegawa):',
-                    onConfirm: async (nueva) => {
-                        if (nueva && nueva.trim()) {
-                            const res = await fetch('/api/marcas', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ marca: nueva.trim() })
-                            });
-                            if (res.ok) window.location.reload();
-                        }
-                    }
-                });
-            });
-        }
-
+        if (btnAddMarca) btnAddMarca.addEventListener('click', () => promptAddTaxonomia('marcas', 'Marca'));
         const btnDelMarca = document.getElementById('btnDelMarca');
-        if (btnDelMarca) {
-            btnDelMarca.addEventListener('click', () => {
-                const val = document.getElementById('marcaSelect').value;
-                if (!val) { showModal({ message: 'Primero seleccioná la marca que querés quitar.' }); return; }
-                showModal({
-                    type: 'confirm',
-                    message: `¿Quitar la marca "${val}" de la lista?`,
-                    onConfirm: async (ok) => {
-                        if (!ok) return;
-                        const res = await fetch('/api/marcas/delete', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ marca: val })
-                        });
-                        if (res.ok) window.location.reload();
-                    }
-                });
-            });
-        }
-
-        const btnAddEscala = document.getElementById('btnAddEscala');
-        if (btnAddEscala) {
-            btnAddEscala.addEventListener('click', () => {
-                showModal({
-                    type: 'prompt',
-                    message: 'Nombre de la nueva escala (ej: 1/72, 1/48, 1/35):',
-                    onConfirm: async (nueva) => {
-                        if (nueva && nueva.trim()) {
-                            const res = await fetch('/api/escalas', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ escala: nueva.trim() })
-                            });
-                            if (res.ok) window.location.reload();
-                        }
-                    }
-                });
-            });
-        }
-
-        const btnDelEscala = document.getElementById('btnDelEscala');
-        if (btnDelEscala) {
-            btnDelEscala.addEventListener('click', () => {
-                const val = document.getElementById('escalaSelect').value;
-                if (!val) { showModal({ message: 'Primero seleccioná la escala que querés quitar.' }); return; }
-                showModal({
-                    type: 'confirm',
-                    message: `¿Quitar la escala "${val}" de la lista?`,
-                    onConfirm: async (ok) => {
-                        if (!ok) return;
-                        const res = await fetch('/api/escalas/delete', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ escala: val })
-                        });
-                        if (res.ok) window.location.reload();
-                    }
-                });
-            });
-        }
+        if (btnDelMarca) btnDelMarca.addEventListener('click', () => confirmDeleteTaxonomia('marcas', marcaSelEl.value, 'Marca'));
 
         // --- PREVISUALIZACIÓN, PORTADA, ROTACIÓN Y ORDEN AL CREAR PRODUCTO ---
         (function initAddImagePreview() {
@@ -2010,7 +2002,8 @@
                     data.productos.forEach(p => {
                         const row = document.createElement('div');
                         row.className = 'vendor-prod-row';
-                        row.setAttribute('data-q', `${p.titulo || ''} ${p.categoria || ''} ${p.marca || ''} ${p.escala || ''} ${p.descripcion || ''}`.toLowerCase());
+                        const attrStr = p.atributos ? Object.values(p.atributos).join(' ') : '';
+                        row.setAttribute('data-q', `${p.titulo || ''} ${p.rubro || ''} ${p.categoria || ''} ${p.marca || ''} ${p.escala || ''} ${attrStr} ${p.descripcion || ''}`.toLowerCase());
 
                         const left = document.createElement('div');
                         left.style.display = 'flex';
@@ -2046,10 +2039,16 @@
                         titleEl.style.display = 'block';
                         titleEl.textContent = p.titulo;
 
-                        const metaParts = [p.categoria || 'General'];
+                        const metaParts = [];
+                        if (p.rubro) metaParts.push(p.rubro);
+                        metaParts.push(p.categoria || 'General');
                         if (p.subcategoria) metaParts.push(p.subcategoria);
                         if (p.marca) metaParts.push(p.marca);
-                        if (p.escala) metaParts.push(p.escala);
+                        if (p.atributos && Object.keys(p.atributos).length) {
+                            Object.values(p.atributos).forEach(v => { if (v) metaParts.push(v); });
+                        } else if (p.escala) {
+                            metaParts.push(p.escala);
+                        }
                         if (p.condicion) metaParts.push(p.condicion);
                         if (p.precio) metaParts.push(p.precio);
                         metaParts.push(p.estado || 'Disponible');
@@ -2219,9 +2218,19 @@
 
             specsList.innerHTML = '';
             const specs = [];
-            if (p.subcategoria) specs.push(['Subcategoría', p.subcategoria]);
+            const rdata = (p.rubro && TAXONOMIA[p.rubro]) ? TAXONOMIA[p.rubro] : null;
+            if (p.rubro) specs.push(['Rubro', p.rubro]);
+            if (p.subcategoria) specs.push([(rdata && rdata.subcategoria_label) || 'Subcategoría', p.subcategoria]);
             if (p.marca) specs.push(['Marca', p.marca]);
-            if (p.escala) specs.push(['Escala', p.escala]);
+            if (p.atributos && Object.keys(p.atributos).length) {
+                const camposMap = {};
+                if (rdata && rdata.campos) rdata.campos.forEach(c => { camposMap[c.id] = c.label; });
+                Object.entries(p.atributos).forEach(([k, v]) => {
+                    if (v) specs.push([camposMap[k] || k, v]);
+                });
+            } else if (p.escala) {
+                specs.push(['Escala', p.escala]);
+            }
             if (p.detalles) {
                 p.detalles.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
                     const sep = line.indexOf(':');

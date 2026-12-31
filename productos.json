@@ -1,1 +1,24 @@
-[]
+[
+  {
+    "id": "1798745388",
+    "creado_en": 1798745388,
+    "titulo": "Hasegawa VF-1S Super",
+    "rubro": "Modelismo y Hobby",
+    "categoria": "Kits Plásticos",
+    "subcategoria": "Aéreo",
+    "precio": "125.000",
+    "estado": "Disponible",
+    "condicion": "Caja abierta / Bolsas cerradas",
+    "envio": "Envío gratis en CABA",
+    "marca": "Hasegawa",
+    "escala": "1/72",
+    "atributos": {
+      "escala": "1/72"
+    },
+    "descripcion": "Kit plastico para armar y pintar.",
+    "detalles": "Mech variable de la serie Macross para armar y pintar escala 1/72, caja abierta y kits completo con calcas e instrucciones.",
+    "imagenes": [
+      "VF-1S_Strike_Valkirie_1_en_72_Hasegawa.webp"
+    ]
+  }
+]
