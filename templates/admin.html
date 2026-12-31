@@ -994,7 +994,10 @@
                         <span class="vendor-badge paused">Pausado</span>
                         {% endif %}
                     </div>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                        {% if not v.esPrincipal and v.whatsapp %}
+                        <a href="https://wa.me/{{ v.whatsapp }}?text={{ ('¡Hola ' ~ v.nombre ~ '! Te escribo desde Mi Tiendita: ') | urlencode }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 5px; background: transparent; color: #25D366; border: 1px solid #25D366; padding: 7px 12px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 0.85rem; white-space: nowrap;" title="Enviar WhatsApp directo a {{ v.nombre }}">💬 WhatsApp</a>
+                        {% endif %}
                         <button type="button" class="btn-secondary btn-load-vendor-prods" data-vendor="{{ v.id }}">★ Ver productos / Destacar</button>
                         <button type="button" class="btn-secondary btn-edit-vendor"
                             data-vendor="{{ v.id }}"
