@@ -14,32 +14,6 @@
     "limite_destacados": 0
   },
   {
-    "id": "seineldo",
-    "nombre": "Seineldo",
-    "whatsapp": "5491166519501",
-    "baseUrl": "https://rick-0019.github.io/vendedores-tienda/seineldo/",
-    "activo": true,
-    "esPrincipal": false,
-    "destacados": [],
-    "plan": "Plan Básico",
-    "rol": "",
-    "limite_destacados": 0
-  },
-  {
-    "id": "hernan",
-    "nombre": "Hernan",
-    "whatsapp": "5491155788408",
-    "baseUrl": "https://rick-0019.github.io/vendedores-tienda/hernan/",
-    "activo": true,
-    "esPrincipal": false,
-    "key_version": 1,
-    "destacados": [],
-    "ocultos": [],
-    "plan": "Plan Básico",
-    "rol": "",
-    "limite_destacados": 0
-  },
-  {
     "id": "mauro09",
     "nombre": "Mauro09",
     "whatsapp": "5491150447393",
