@@ -1317,6 +1317,20 @@
             catHintEl.textContent = desc ? '💡 ' + desc : '';
         }
 
+        function getSubcategoriasForCurrent(rdata) {
+            const cat = catSelEl ? catSelEl.value : '';
+            if (rdata && rdata.subcategorias_por_categoria && cat && Array.isArray(rdata.subcategorias_por_categoria[cat])) {
+                return rdata.subcategorias_por_categoria[cat];
+            }
+            return (rdata && rdata.subcategorias) || [];
+        }
+
+        function updateSubcategoriasForCategoria(selectedValue = '') {
+            if (!rubroSelEl || !subcatSelEl) return;
+            const rdata = TAXONOMIA[rubroSelEl.value] || {};
+            populateSelect(subcatSelEl, getSubcategoriasForCurrent(rdata), { includeEmpty: true, selectedValue });
+        }
+
         function renderRubroFields(preserveValues = {}) {
             if (!rubroSelEl) return;
             const rubro = rubroSelEl.value;
@@ -1326,7 +1340,7 @@
             if (subcatLabelEl) {
                 subcatLabelEl.textContent = (rdata.subcategoria_label || 'Subcategoría') + ' (opcional):';
             }
-            populateSelect(subcatSelEl, rdata.subcategorias || [], { includeEmpty: true, selectedValue: preserveValues.subcategoria || '' });
+            updateSubcategoriasForCategoria(preserveValues.subcategoria || '');
             populateSelect(condSelEl, rdata.condiciones || [], { includeEmpty: true, selectedValue: preserveValues.condicion || '' });
             populateSelect(marcaSelEl, rdata.marcas || [], { includeEmpty: true, selectedValue: preserveValues.marca || '' });
             updateCatHint();
@@ -1415,10 +1429,11 @@
                     if (!nueva || !nueva.trim()) return;
                     const valor = nueva.trim();
                     try {
+                        const categoria = catSelEl ? catSelEl.value : '';
                         const res = await fetch('/api/taxonomia/add', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ rubro, campo, valor })
+                            body: JSON.stringify({ rubro, campo, valor, categoria })
                         });
                         const data = await res.json();
                         if (res.ok && data.taxonomia) {
@@ -1451,10 +1466,11 @@
                 onConfirm: async (ok) => {
                     if (!ok) return;
                     try {
+                        const categoria = catSelEl ? catSelEl.value : '';
                         const res = await fetch('/api/taxonomia/delete', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ rubro, campo, valor })
+                            body: JSON.stringify({ rubro, campo, valor, categoria })
                         });
                         const data = await res.json();
                         if (res.ok && data.taxonomia) {
@@ -1473,7 +1489,10 @@
             rubroSelEl.addEventListener('change', () => renderRubroFields());
             renderRubroFields();
         }
-        if (catSelEl) catSelEl.addEventListener('change', updateCatHint);
+        if (catSelEl) catSelEl.addEventListener('change', () => {
+            updateCatHint();
+            updateSubcategoriasForCategoria('');
+        });
 
         const btnAddCat = document.getElementById('btnAddCat');
         if (btnAddCat) btnAddCat.addEventListener('click', () => promptAddTaxonomia('categorias', 'Categoría'));

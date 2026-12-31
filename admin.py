@@ -379,13 +379,21 @@ def taxonomia_add():
     rubro = (data.get('rubro') or '').strip()
     campo = (data.get('campo') or '').strip()
     valor = (data.get('valor') or '').strip()
+    categoria = (data.get('categoria') or '').strip()
     if not rubro or not campo or not valor:
         return jsonify({"status": "error", "message": "Faltan datos."}), 400
     tax = read_taxonomia()
     if rubro not in tax:
         return jsonify({"status": "error", "message": "Rubro no encontrado."}), 404
     rdata = tax[rubro]
-    if campo in ('categorias', 'subcategorias', 'marcas', 'condiciones'):
+    if campo == 'subcategorias' and categoria and isinstance(rdata.get('subcategorias_por_categoria'), dict):
+        spc = rdata['subcategorias_por_categoria']
+        lst = spc.get(categoria) or []
+        if valor.lower() not in {x.lower() for x in lst}:
+            lst.append(valor)
+            spc[categoria] = sort_es(lst)
+            write_taxonomia(tax)
+    elif campo in ('categorias', 'subcategorias', 'marcas', 'condiciones'):
         lst = rdata.get(campo) or []
         if valor.lower() not in {x.lower() for x in lst}:
             lst.append(valor)
@@ -411,13 +419,19 @@ def taxonomia_delete():
     rubro = (data.get('rubro') or '').strip()
     campo = (data.get('campo') or '').strip()
     valor = (data.get('valor') or '').strip()
+    categoria = (data.get('categoria') or '').strip()
     if not rubro or not campo or not valor:
         return jsonify({"status": "error", "message": "Faltan datos."}), 400
     tax = read_taxonomia()
     if rubro not in tax:
         return jsonify({"status": "error", "message": "Rubro no encontrado."}), 404
     rdata = tax[rubro]
-    if campo in ('categorias', 'subcategorias', 'marcas', 'condiciones'):
+    if campo == 'subcategorias' and categoria and isinstance(rdata.get('subcategorias_por_categoria'), dict):
+        spc = rdata['subcategorias_por_categoria']
+        if categoria in spc:
+            spc[categoria] = [x for x in (spc.get(categoria) or []) if x.lower() != valor.lower()]
+            write_taxonomia(tax)
+    elif campo in ('categorias', 'subcategorias', 'marcas', 'condiciones'):
         lst = rdata.get(campo) or []
         rdata[campo] = [x for x in lst if x.lower() != valor.lower()]
         write_taxonomia(tax)

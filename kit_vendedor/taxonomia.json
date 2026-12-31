@@ -141,13 +141,159 @@
       }
     ]
   },
+  "Informática y Hardware Retro": {
+    "icono": "🖥️",
+    "subcategoria_label": "Tipo / Subcategoría",
+    "categorias": [
+      "Audio, Video y Electrónica Retro",
+      "Componentes Internos",
+      "Fuentes y Gabinetes",
+      "Monitores y Pantallas",
+      "PC Completas y Notebooks",
+      "Repuestos y Lotes",
+      "Teclados, Mouse y Periféricos"
+    ],
+    "hints": {
+      "Audio, Video y Electrónica Retro": "Walkman, radios, cámaras, parlantes, cables, adaptadores y audio vintage.",
+      "Componentes Internos": "Placas madre, procesadores, memorias RAM, placas de video/sonido, discos rígidos y lectoras.",
+      "Fuentes y Gabinetes": "Fuentes AT/ATX, gabinetes beige o vintage, coolers y reguladores.",
+      "Monitores y Pantallas": "Monitores CRT de tubo, LCD antiguos y pantallas retro.",
+      "PC Completas y Notebooks": "Computadoras armadas de época (386/486, Pentium, Windows 95/98/XP) y notebooks viejas.",
+      "Repuestos y Lotes": "Hardware para reparar, lotes de placas, cables o piezas sueltas de feria.",
+      "Teclados, Mouse y Periféricos": "Teclados mecánicos/membrana viejos, mouse a bolita, joysticks PC, impresoras y escáneres."
+    },
+    "subcategorias": [
+      "Varios / Otro"
+    ],
+    "subcategorias_por_categoria": {
+      "PC Completas y Notebooks": [
+        "All-in-One",
+        "Desktop",
+        "Home Computer",
+        "Notebook",
+        "Otro"
+      ],
+      "Monitores y Pantallas": [
+        "CRT",
+        "LCD",
+        "LED",
+        "Otro"
+      ],
+      "Teclados, Mouse y Periféricos": [
+        "Escáner",
+        "Headset",
+        "Impresora",
+        "Impresora Multifunción",
+        "Joystick PC",
+        "Micrófono",
+        "Mouse",
+        "Parlantes",
+        "Teclado",
+        "Volante PC",
+        "Webcam",
+        "Otro"
+      ],
+      "Fuentes y Gabinetes": [
+        "Cooler",
+        "Estabilizador",
+        "Fuente AT",
+        "Fuente ATX",
+        "Gabinete",
+        "UPS",
+        "Otro"
+      ],
+      "Componentes Internos": [
+        "Cooler",
+        "Disco Rígido",
+        "Disipador",
+        "Disquetera",
+        "Lectora CD",
+        "Lectora DVD",
+        "Memoria RAM",
+        "Placa de Red",
+        "Placa de Sonido",
+        "Placa de Video",
+        "Placa Madre",
+        "Procesador",
+        "Otro"
+      ],
+      "Audio, Video y Electrónica Retro": [
+        "Adaptador",
+        "Cable",
+        "Cámara Fotográfica",
+        "Discman",
+        "Equipo de Audio",
+        "Filmadora",
+        "Radio",
+        "Walkman",
+        "Otro"
+      ],
+      "Repuestos y Lotes": [
+        "Cable suelto",
+        "Carcasa",
+        "Componente para reparar",
+        "Lote variado",
+        "Placa para reparar",
+        "Otro"
+      ]
+    },
+    "marcas": [
+      "AMD",
+      "ASUS",
+      "Compaq",
+      "Creative",
+      "Dell",
+      "Genius",
+      "Gigabyte",
+      "HP",
+      "IBM",
+      "Intel",
+      "Logitech",
+      "Microsoft",
+      "MSI",
+      "Samsung",
+      "Sony",
+      "Genérico / Sin marca",
+      "Otra"
+    ],
+    "condiciones": [
+      "Probado - Funciona perfecto",
+      "Funciona con detalles",
+      "Sin probar (como se encontró)",
+      "Para repuesto / No enciende"
+    ],
+    "campos": [
+      {
+        "id": "conexion",
+        "label": "Conexión / Interfaz",
+        "tipo": "select",
+        "filtrable": true,
+        "opciones": [
+          "AT / ATX",
+          "IDE / Floppy",
+          "ISA / PCI / AGP",
+          "PCIe / SATA",
+          "PS/2 / DIN (Vintage)",
+          "USB",
+          "VGA / DVI / HDMI",
+          "Otro / No aplica"
+        ]
+      },
+      {
+        "id": "epoca",
+        "label": "Año / Época aproximada",
+        "tipo": "text",
+        "placeholder": "Ej: 1998, Pentium III, Años 90",
+        "filtrable": false
+      }
+    ]
+  },
   "Coleccionables y Feria": {
     "icono": "🏺",
     "subcategoria_label": "Época / Temática",
     "categorias": [
       "Cómics, Mangas e Historietas",
       "Curiosidades y Hallazgos",
-      "Electrónica / Hardware Retro",
       "Juegos de Mesa y Cartas",
       "Juguetes Vintage",
       "Posters y Láminas"
@@ -155,7 +301,6 @@
     "hints": {
       "Cómics, Mangas e Historietas": "Cómics clásicos, mangas, historietas nacionales y álbumes de figuritas.",
       "Curiosidades y Hallazgos": "Chapas, pines, llaveros, cascos, réplicas y objetos raros de feria.",
-      "Electrónica / Hardware Retro": "Walkman, cámaras viejas, componentes de PC retro, radios y audio vintage.",
       "Juegos de Mesa y Cartas": "Juegos de mesa antiguos, cartas coleccionables y rol.",
       "Juguetes Vintage": "Muñecos, robots, autos antiguos, peluches y juguetes de los 70/80/90.",
       "Posters y Láminas": "Posters originales de época, láminas, afiches y arte ilustrado."

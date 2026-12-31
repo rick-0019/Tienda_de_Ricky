@@ -1,24 +1,71 @@
 [
   {
-    "id": "1798745388",
-    "creado_en": 1798745388,
-    "titulo": "Hasegawa VF-1S Super",
+    "id": "1798757205",
+    "creado_en": 1798757205,
+    "titulo": "Star Wars Episodio I Trade Federation TANK",
     "rubro": "Modelismo y Hobby",
     "categoria": "Kits Plásticos",
-    "subcategoria": "Aéreo",
-    "precio": "125.000",
+    "subcategoria": "Sci-Fi",
+    "precio": "80.000",
     "estado": "Disponible",
-    "condicion": "Caja abierta / Bolsas cerradas",
-    "envio": "Envío gratis en CABA",
-    "marca": "Hasegawa",
-    "escala": "1/72",
+    "condicion": "Cerrado de época (NOS)",
+    "envio": "A coordinar",
+    "marca": "AMT",
+    "escala": "1/32",
     "atributos": {
-      "escala": "1/72"
+      "escala": "1/32"
     },
-    "descripcion": "Kit plastico para armar y pintar.",
-    "detalles": "Mech variable de la serie Macross para armar y pintar escala 1/72, caja abierta y kits completo con calcas e instrucciones.",
+    "descripcion": "Star Wars Episodio I  Kit Plastico para armar.",
+    "detalles": "La caja esta con su celofan (rasgado en una parte) pero la caja nunca se abri.\r\nKit plastico para armar, no es recomendable para menores de 8 años.\r\nMas de 50 piezas.\r\nDetalles completos de la superficie y armamento.\r\nBase de exhibicion con logotipo grabado.\r\nOrigen China",
     "imagenes": [
-      "VF-1S_Strike_Valkirie_1_en_72_Hasegawa.webp"
+      "WhatsApp_Image_2026-11-11_at_17.26.39.webp",
+      "WhatsApp_Image_2026-11-11_at_17.26.39_2.webp",
+      "WhatsApp_Image_2026-11-11_at_17.26.39_1.webp"
+    ]
+  },
+  {
+    "id": "1798757901",
+    "creado_en": 1798757901,
+    "titulo": "Pochoclera Minion Bob con correa - Oficial Cinemark / Universal",
+    "rubro": "Coleccionables y Feria",
+    "categoria": "Curiosidades y Hallazgos",
+    "subcategoria": "Años 2000+",
+    "precio": "65.000",
+    "estado": "Disponible",
+    "condicion": "Excelente estado",
+    "envio": "A coordinar",
+    "marca": "",
+    "escala": "",
+    "atributos": {},
+    "descripcion": "Pochoclera de BOB la q se compraba en Cinemark",
+    "detalles": "Balde pochoclero coleccionable del Minion Bob con correa ajustable.\r\nEdición oficial de cine Cinemark / Universal Studios.\r\nMade in China",
+    "imagenes": [
+      "WhatsApp_Image_2026-01-03_at_11.44.03.webp",
+      "WhatsApp_Image_2026-01-03_at_11.44.02_1.webp",
+      "WhatsApp_Image_2026-01-03_at_11.44.02_2.webp"
+    ]
+  },
+  {
+    "id": "1798758185",
+    "creado_en": 1798758185,
+    "titulo": "Colección Completa 8 Minions McDonald's Cajita Feliz - Mi Villano Favorito 2 (2013)",
+    "rubro": "Coleccionables y Feria",
+    "categoria": "Juguetes Vintage",
+    "subcategoria": "",
+    "precio": "65.000",
+    "estado": "Disponible",
+    "condicion": "Excelente estado",
+    "envio": "A coordinar",
+    "marca": "Otra",
+    "escala": "",
+    "atributos": {
+      "epoca": "2013"
+    },
+    "descripcion": "Set completo de 8 figuras de los Minions de la Cajita Feliz de McDonald's (Mi Villano Favorito 2, año 2013).",
+    "detalles": "Set completo de 8 figuras de los Minions de la Cajita Feliz de McDonald's (Mi Villano Favorito 2, año 2013). Incluye los 2 Minions morados y 6 amarillos con sus accesorios.\r\nMade in China",
+    "imagenes": [
+      "WhatsApp_Image_2026-01-03_at_11.44.01.webp",
+      "WhatsApp_Image_2026-01-03_at_11.44.02.webp"
     ]
   }
 ]

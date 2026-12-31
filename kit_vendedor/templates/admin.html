@@ -707,12 +707,26 @@
         catHintEl.textContent = desc ? '💡 ' + desc : '';
     }
 
+    function getSubcategoriasForCurrent(rdata) {
+        const cat = catSelEl ? catSelEl.value : '';
+        if (rdata && rdata.subcategorias_por_categoria && cat && Array.isArray(rdata.subcategorias_por_categoria[cat])) {
+            return rdata.subcategorias_por_categoria[cat];
+        }
+        return (rdata && rdata.subcategorias) || [];
+    }
+
+    function updateSubcategoriasForCategoria() {
+        if (!rubroSelEl || !subcatSelEl) return;
+        const rdata = TAXONOMIA[rubroSelEl.value] || {};
+        populateSelect(subcatSelEl, getSubcategoriasForCurrent(rdata), { includeEmpty: true });
+    }
+
     function renderRubroFields() {
         if (!rubroSelEl) return;
         const rdata = TAXONOMIA[rubroSelEl.value] || {};
         populateSelect(catSelEl, rdata.categorias || [], { includeEmpty: false });
         if (subcatLabelEl) subcatLabelEl.textContent = (rdata.subcategoria_label || 'Subcategoría') + ' (opcional):';
-        populateSelect(subcatSelEl, rdata.subcategorias || [], { includeEmpty: true });
+        updateSubcategoriasForCategoria();
         populateSelect(condSelEl, rdata.condiciones || [], { includeEmpty: true });
         populateSelect(marcaSelEl, rdata.marcas || [], { includeEmpty: true });
         updateCatHint();
@@ -748,7 +762,10 @@
         rubroSelEl.addEventListener('change', renderRubroFields);
         renderRubroFields();
     }
-    if (catSelEl) catSelEl.addEventListener('change', updateCatHint);
+    if (catSelEl) catSelEl.addEventListener('change', () => {
+        updateCatHint();
+        updateSubcategoriasForCategoria();
+    });
 
     const adminSearch = document.getElementById('adminSearch');
     const adminSearchClear = document.getElementById('adminSearchClear');

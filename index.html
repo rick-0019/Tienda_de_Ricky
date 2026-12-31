@@ -1311,7 +1311,7 @@
     <header>
         <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Cambiar entre modo oscuro y modo claro">☀️ Modo claro</button>
         <h1>Mi Tiendita</h1>
-        <p class="description">Modelismo, coleccionismo y gaming retro usado. Hallazgos de feria con trato directo.</p>
+        <p class="description">Modelismo, gaming retro, informática vintage y hallazgos de feria. Trato directo.</p>
 
         <div class="benefits-bar">
             <span class="benefit-pill highlight">💸 Sin comisión por venta</span>
@@ -2302,12 +2302,15 @@
                 if (!catLabels.has(activeCategory)) activeCategory = 'all';
                 categorySelect.value = activeCategory;
 
-                // Subcategoría (label adaptado al rubro)
+                // Subcategoría (label adaptado al rubro y filtrada por la categoría elegida si corresponde)
                 if (subcatFilterLabel) {
                     subcatFilterLabel.textContent = (rObj && rObj.data.subcategoria_label) || 'Subcategoría';
                 }
+                const catScopedProds = activeCategory === 'all'
+                    ? scopedProds
+                    : scopedProds.filter(p => String(p.categoria || '').trim().toLowerCase() === activeCategory);
                 const subMap = new Map();
-                scopedProds.forEach(p => {
+                catScopedProds.forEach(p => {
                     const s = String(p.subcategoria || '').trim();
                     if (s) subMap.set(s.toLowerCase(), s);
                 });
@@ -2498,7 +2501,7 @@
 
             searchInput.addEventListener('input', () => { currentPage = 1; renderPage(); });
             if (rubroSelect) rubroSelect.addEventListener('change', () => { setRubro(rubroSelect.value); currentPage = 1; renderPage(); });
-            categorySelect.addEventListener('change', () => { activeCategory = categorySelect.value; currentPage = 1; renderPage(); });
+            categorySelect.addEventListener('change', () => { activeCategory = categorySelect.value; activeSubcat = 'all'; rebuildSidebarForRubro(); currentPage = 1; renderPage(); });
             vendorSelect.addEventListener('change', () => { activeVendor = vendorSelect.value; currentPage = 1; renderPage(); });
             subcatSelect.addEventListener('change', () => { activeSubcat = subcatSelect.value; currentPage = 1; renderPage(); });
             brandSelect.addEventListener('change', () => { activeBrand = brandSelect.value; currentPage = 1; renderPage(); });
