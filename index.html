@@ -2986,7 +2986,7 @@
                 featuredDots.innerHTML = '';
                 featuredSlideIdx = 0;
 
-                slides.forEach((prod, idx) => {
+                function createSlideElement(prod) {
                     const imgs = (prod.imagenes || []).map(img => resolveImgUrl(prod, img));
                     const coverUrl = imgs[0] || '';
                     const badgeTxt = '★ Destacado';
@@ -3020,24 +3020,47 @@
                     slide.querySelector('.featured-slide-title').addEventListener('click', () => openProductDetail(prod));
                     slide.querySelector('.detail-btn').addEventListener('click', () => openProductDetail(prod));
                     slide.querySelector('.whatsapp-btn').addEventListener('click', () => openWhatsApp(prod));
-                    featuredTrack.appendChild(slide);
+                    return slide;
+                }
+
+                const showControls = featuredTotal > 1;
+                if (showControls) {
+                    // Clon del último al principio para bucle infinito hacia la izquierda
+                    featuredTrack.appendChild(createSlideElement(slides[featuredTotal - 1]));
+                }
+                slides.forEach((prod, idx) => {
+                    featuredTrack.appendChild(createSlideElement(prod));
 
                     const dot = document.createElement('button');
                     dot.type = 'button';
                     dot.className = 'featured-dot' + (idx === 0 ? ' active' : '');
                     dot.setAttribute('aria-label', `Ver destacado ${idx + 1}`);
-                    dot.addEventListener('click', () => goToFeatured(idx));
+                    dot.addEventListener('click', () => {
+                        goToDot(idx);
+                        startAutoplay();
+                    });
                     featuredDots.appendChild(dot);
                 });
+                if (showControls) {
+                    // Clon del primero al final para bucle infinito hacia la derecha
+                    featuredTrack.appendChild(createSlideElement(slides[0]));
+                }
 
-                const showControls = featuredTotal > 1;
                 if (featuredPrevBtn) featuredPrevBtn.style.display = showControls ? 'flex' : 'none';
                 if (featuredNextBtn) featuredNextBtn.style.display = showControls ? 'flex' : 'none';
                 if (featuredDots) featuredDots.style.display = showControls ? 'flex' : 'none';
 
-                function goToFeatured(idx) {
-                    featuredSlideIdx = (idx + featuredTotal) % featuredTotal;
-                    featuredTrack.style.transform = `translateX(-${featuredSlideIdx * 100}%)`;
+                let trackIdx = showControls ? 1 : 0;
+
+                function setTrackTransform(animate) {
+                    featuredTrack.style.transition = animate ? 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+                    featuredTrack.style.transform = `translateX(-${trackIdx * 100}%)`;
+                    if (!animate) {
+                        void featuredTrack.offsetWidth; // forzar reflow para salto invisible
+                    }
+                }
+
+                function updateIndicators() {
                     featuredDots.querySelectorAll('.featured-dot').forEach((d, i) => {
                         d.classList.toggle('active', i === featuredSlideIdx);
                     });
@@ -3046,10 +3069,43 @@
                     }
                 }
 
+                function snapIfClone() {
+                    if (!showControls) return;
+                    if (trackIdx === featuredTotal + 1) {
+                        trackIdx = 1;
+                        setTrackTransform(false);
+                    } else if (trackIdx === 0) {
+                        trackIdx = featuredTotal;
+                        setTrackTransform(false);
+                    }
+                }
+
+                featuredTrack.addEventListener('transitionend', (e) => {
+                    if (e.propertyName === 'transform') snapIfClone();
+                });
+
+                function stepFeatured(delta) {
+                    if (!showControls) return;
+                    snapIfClone();
+                    trackIdx += delta;
+                    featuredSlideIdx = (featuredSlideIdx + delta + featuredTotal) % featuredTotal;
+                    setTrackTransform(true);
+                    updateIndicators();
+                }
+
+                function goToDot(idx) {
+                    if (!showControls) return;
+                    snapIfClone();
+                    featuredSlideIdx = (idx + featuredTotal) % featuredTotal;
+                    trackIdx = featuredSlideIdx + 1;
+                    setTrackTransform(true);
+                    updateIndicators();
+                }
+
                 function startAutoplay() {
                     stopAutoplay();
-                    if (featuredTotal > 1) {
-                        featuredTimer = setInterval(() => goToFeatured(featuredSlideIdx + 1), 6000);
+                    if (showControls) {
+                        featuredTimer = setInterval(() => stepFeatured(1), 6000);
                     }
                 }
 
@@ -3060,8 +3116,8 @@
                     }
                 }
 
-                featuredPrevBtn.onclick = () => { goToFeatured(featuredSlideIdx - 1); startAutoplay(); };
-                featuredNextBtn.onclick = () => { goToFeatured(featuredSlideIdx + 1); startAutoplay(); };
+                featuredPrevBtn.onclick = () => { stepFeatured(-1); startAutoplay(); };
+                featuredNextBtn.onclick = () => { stepFeatured(1); startAutoplay(); };
 
                 featuredHero.addEventListener('mouseenter', stopAutoplay);
                 featuredHero.addEventListener('mouseleave', startAutoplay);
@@ -3075,12 +3131,13 @@
                 featuredHero.addEventListener('touchend', (e) => {
                     const dx = e.changedTouches[0].clientX - touchStartX;
                     if (Math.abs(dx) > 45) {
-                        goToFeatured(dx < 0 ? featuredSlideIdx + 1 : featuredSlideIdx - 1);
+                        stepFeatured(dx < 0 ? 1 : -1);
                     }
                     startAutoplay();
                 }, { passive: true });
 
-                goToFeatured(0);
+                setTrackTransform(false);
+                updateIndicators();
                 updateFeaturedVisibility();
                 startAutoplay();
             }
