@@ -2968,13 +2968,9 @@
             function initFeaturedHero(visibleProds) {
                 if (!featuredHeroSection || !featuredTrack) return;
                 const available = visibleProds.filter(p => (p.estado || 'Disponible') !== 'Vendido');
-                const starred = available
+                const slides = available
                     .filter(p => p._destacado)
                     .sort((a, b) => (b._sortTimestamp || 0) - (a._sortTimestamp || 0));
-                const usingStarred = starred.length > 0;
-                const slides = (usingStarred
-                    ? starred
-                    : available.slice().sort((a, b) => (b._sortTimestamp || 0) - (a._sortTimestamp || 0)).slice(0, 5));
 
                 featuredTotal = slides.length;
                 if (featuredTotal === 0) {
@@ -2983,9 +2979,7 @@
                 }
 
                 if (featuredHeroHeading) {
-                    featuredHeroHeading.textContent = usingStarred
-                        ? '⭐ Destacados de la vidriera'
-                        : '✨ Recién ingresados';
+                    featuredHeroHeading.textContent = '⭐ Destacados de la vidriera';
                 }
 
                 featuredTrack.innerHTML = '';
@@ -2995,7 +2989,7 @@
                 slides.forEach((prod, idx) => {
                     const imgs = (prod.imagenes || []).map(img => resolveImgUrl(prod, img));
                     const coverUrl = imgs[0] || '';
-                    const badgeTxt = usingStarred ? '★ Destacado' : '✨ Nuevo ingreso';
+                    const badgeTxt = '★ Destacado';
                     const vendorLine = prod._vendorName
                         ? `<span class="vendor-tag" style="margin-bottom: 0;">👤 ${escapeHtml(prod._vendorName)}</span>`
                         : '';
