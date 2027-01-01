@@ -297,7 +297,7 @@
                 <input type="hidden" name="imagenes_orden" id="imagenesOrdenInput" value='{{ (producto.imagenes or []) | tojson }}'>
                 <div class="img-preview-grid" id="existingImagesGrid"></div>
 
-                <label style="margin-top: 8px;">Subir imágenes nuevas (máx. 3 en total — se convierten a WebP):</label>
+                <label style="margin-top: 8px;">Subir imágenes nuevas (máx. 6 en total — se convierten a WebP):</label>
                 <input type="file" name="imagenes" id="newImagesInput" accept="image/*" multiple>
                 <input type="hidden" name="imagenes_rotaciones" id="newImagesRotations" value="[]">
                 <div class="img-preview-grid" id="newImagesPreview"></div>
@@ -432,7 +432,7 @@
             const rotInput = document.getElementById('newImagesRotations');
             const grid = document.getElementById('newImagesPreview');
             if (!input || !grid) return;
-            const MAX_IMGS = 3;
+            const MAX_IMGS = 6;
             let selectedItems = [];
 
             function syncInputFiles() {

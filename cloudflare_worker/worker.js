@@ -16,7 +16,7 @@
  */
 
 const MAX_PRODUCTS = 50;
-const MAX_IMAGES_PER_PRODUCT = 3;
+const MAX_IMAGES_PER_PRODUCT = 6;
 const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024; // 1.5 MB máx por imagen optimizada
 
 function jsonResponse(data, status = 200) {

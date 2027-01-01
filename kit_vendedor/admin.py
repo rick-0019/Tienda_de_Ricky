@@ -29,7 +29,7 @@ IMAGE_DIR = os.path.join(BASE_DIR, 'imagenes')
 
 PUBLISH_COOLDOWN_SECONDS = 60
 MAX_PRODUCTS_PER_VENDOR = 50
-MAX_IMAGES_PER_PRODUCT = 3
+MAX_IMAGES_PER_PRODUCT = 6
 MAX_IMG_DIMENSION = 1200
 MAX_IMG_INPUT_BYTES = 15 * 1024 * 1024  # 15 MB entrada antes de comprimir
 WEBP_QUALITY = 82
@@ -41,7 +41,7 @@ os.makedirs(IMAGE_DIR, exist_ok=True)
 
 
 def cleanup_and_sync_images(productos, image_dir):
-    """Quita referencias a fotos inexistentes, limita a 3 fotos/producto y borra fotos huérfanas."""
+    """Quita referencias a fotos inexistentes, limita a 6 fotos/producto y borra fotos huérfanas."""
     changed = False
     used = set()
     for p in productos:

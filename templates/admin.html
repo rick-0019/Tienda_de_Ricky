@@ -745,7 +745,7 @@
                 <span class="field-hint">Tip: las líneas con ":" (ej. Marca: Tamiya) se muestran como ficha técnica prolija.</span>
             </div>
             <div class="form-group">
-                <label>Imágenes (máx. 3 — se convierten automáticamente a WebP liviano):</label>
+                <label>Imágenes (máx. 6 — se convierten automáticamente a WebP liviano):</label>
                 <input type="file" name="imagenes" id="addImagesInput" accept="image/*" multiple required>
                 <input type="hidden" name="imagenes_rotaciones" id="addImagesRotations" value="[]">
                 <span class="field-hint">La primera foto (★ Portada) es la que se ve en la tarjeta. Podés reordenarlas, rotarlas (↻) o elegir portada antes de guardar.</span>
@@ -1515,7 +1515,7 @@
             const rotInput = document.getElementById('addImagesRotations');
             const grid = document.getElementById('addImagesPreview');
             if (!input || !grid) return;
-            const MAX_IMGS = 3;
+            const MAX_IMGS = 6;
             let selectedItems = []; // { file, rot }
 
             function syncInputFiles() {
