@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Control - Mi Tiendita</title>
+    <title>Panel de Control - Cero Comisión</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -977,7 +977,7 @@
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                         {% if not v.esPrincipal and v.whatsapp %}
-                        <a href="https://wa.me/{{ v.whatsapp }}?text={{ ('¡Hola ' ~ v.nombre ~ '! Te escribo desde Mi Tiendita: ') | urlencode }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 5px; background: transparent; color: #25D366; border: 1px solid #25D366; padding: 7px 12px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 0.85rem; white-space: nowrap;" title="Enviar WhatsApp directo a {{ v.nombre }}">💬 WhatsApp</a>
+                        <a href="https://wa.me/{{ v.whatsapp }}?text={{ ('¡Hola ' ~ v.nombre ~ '! Te escribo desde Cero Comisión: ') | urlencode }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 5px; background: transparent; color: #25D366; border: 1px solid #25D366; padding: 7px 12px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 0.85rem; white-space: nowrap;" title="Enviar WhatsApp directo a {{ v.nombre }}">💬 WhatsApp</a>
                         {% endif %}
                         <button type="button" class="btn-secondary btn-load-vendor-prods" data-vendor="{{ v.id }}">★ Ver productos / Destacar</button>
                         <button type="button" class="btn-secondary btn-edit-vendor"

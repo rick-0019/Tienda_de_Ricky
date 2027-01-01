@@ -995,7 +995,7 @@ def get_vendedor_productos(vid):
             prods = read_json()
         else:
             url = f"{base_url}productos.json?t={int(time.time())}"
-            req = urllib.request.Request(url, headers={'User-Agent': 'TiendaRusticaAdmin/1.0'})
+            req = urllib.request.Request(url, headers={'User-Agent': 'CeroComisionAdmin/1.0'})
             with urllib.request.urlopen(req, timeout=8) as resp:
                 prods = json.loads(resp.read().decode('utf-8'))
         result = []
@@ -1052,7 +1052,7 @@ def get_store_stats():
             f"{worker_url}/stats",
             headers={
                 "X-Admin-Secret": master_secret,
-                "User-Agent": "TiendaRusticaAdmin/1.0"
+                "User-Agent": "CeroComisionAdmin/1.0"
             },
             method="GET"
         )
@@ -1076,7 +1076,7 @@ def reset_store_stats():
             headers={
                 "X-Admin-Secret": master_secret,
                 "Content-Type": "application/json",
-                "User-Agent": "TiendaRusticaAdmin/1.0"
+                "User-Agent": "CeroComisionAdmin/1.0"
             },
             method="POST"
         )

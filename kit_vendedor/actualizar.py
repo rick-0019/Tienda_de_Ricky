@@ -43,7 +43,7 @@ def read_local_version():
 
 
 def fetch_bytes(url, timeout=6):
-    req = urllib.request.Request(url, headers={"User-Agent": "TiendaRusticaUpdater/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "CeroComisionUpdater/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read()
 

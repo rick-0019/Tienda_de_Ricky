@@ -178,7 +178,7 @@ def fetch_official_list(filename, local_path, default_list):
     """Descarga la lista oficial (marcas/escalas) desde la tienda principal con caché local."""
     try:
         url = f"{STORE_RAW_BASE}/{filename}?t={int(time.time())}"
-        req = urllib.request.Request(url, headers={"User-Agent": "TiendaRusticaKitVendedor/1.2"})
+        req = urllib.request.Request(url, headers={"User-Agent": "CeroComisionKitVendedor/1.2"})
         with urllib.request.urlopen(req, timeout=4) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             if isinstance(data, list):
@@ -222,7 +222,7 @@ def read_taxonomia():
     """Descarga taxonomia.json oficial desde la tienda principal con caché local."""
     try:
         url = f"{STORE_RAW_BASE}/taxonomia.json?t={int(time.time())}"
-        req = urllib.request.Request(url, headers={"User-Agent": "TiendaRusticaKitVendedor/1.5"})
+        req = urllib.request.Request(url, headers={"User-Agent": "CeroComisionKitVendedor/1.5"})
         with urllib.request.urlopen(req, timeout=4) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             if isinstance(data, dict) and data:
@@ -299,7 +299,7 @@ def github_api_request(method, url, token, payload=None):
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "TiendaRusticaKitVendedor/1.0",
+        "User-Agent": "CeroComisionKitVendedor/1.0",
     }
     data = None
     if payload is not None:
@@ -345,7 +345,7 @@ def worker_api_request(worker_url, path, vendor_id, vendor_key, payload=None, ti
     headers = {
         "X-Vendor-Id": vendor_id,
         "X-Vendor-Key": vendor_key,
-        "User-Agent": "TiendaRusticaKitVendedor/1.1",
+        "User-Agent": "CeroComisionKitVendedor/1.1",
         "Content-Type": "application/json",
     }
     data = json.dumps(payload if payload is not None else {}).encode('utf-8')
@@ -383,7 +383,7 @@ def sync_from_github_if_needed(force=False):
                         if not os.path.exists(local_img):
                             try:
                                 img_url = f"{img_base}/{urllib.parse.quote(img)}"
-                                req = urllib.request.Request(img_url, headers={"User-Agent": "TiendaRusticaKitVendedor/1.1"})
+                                req = urllib.request.Request(img_url, headers={"User-Agent": "CeroComisionKitVendedor/1.1"})
                                 with urllib.request.urlopen(req, timeout=15) as r:
                                     with open(local_img, 'wb') as out:
                                         out.write(r.read())
@@ -424,7 +424,7 @@ def sync_from_github_if_needed(force=False):
                     try:
                         img_meta = github_get_file_meta(owner, repo, branch, f"{prefix}imagenes/{img}", token)
                         if img_meta and img_meta.get('download_url'):
-                            req = urllib.request.Request(img_meta['download_url'], headers={"User-Agent": "TiendaRusticaKitVendedor/1.0"})
+                            req = urllib.request.Request(img_meta['download_url'], headers={"User-Agent": "CeroComisionKitVendedor/1.0"})
                             with urllib.request.urlopen(req, timeout=15) as r:
                                 with open(local_img, 'wb') as out:
                                     out.write(r.read())

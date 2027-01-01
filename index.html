@@ -1826,13 +1826,13 @@
                     themeToggleBtn.textContent = isLight ? '🌙 Modo oscuro' : '☀️ Modo claro';
                 }
             }
-            const savedTheme = localStorage.getItem('mi_tiendita_theme') || 'dark';
+            const savedTheme = localStorage.getItem('cerocomision_theme') || 'dark';
             applyTheme(savedTheme);
             if (themeToggleBtn) {
                 themeToggleBtn.addEventListener('click', () => {
                     const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
                     const next = current === 'light' ? 'dark' : 'light';
-                    localStorage.setItem('mi_tiendita_theme', next);
+                    localStorage.setItem('cerocomision_theme', next);
                     applyTheme(next);
                 });
             }
@@ -1966,8 +1966,8 @@
             }
 
             // Registrar 1 visita por sesión de navegador
-            if (!sessionStorage.getItem('mi_tiendita_visit_tracked')) {
-                sessionStorage.setItem('mi_tiendita_visit_tracked', '1');
+            if (!sessionStorage.getItem('cerocomision_visit_tracked')) {
+                sessionStorage.setItem('cerocomision_visit_tracked', '1');
                 trackEvent({ type: 'visit' });
             }
 

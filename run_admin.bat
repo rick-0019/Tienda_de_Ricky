@@ -1,6 +1,6 @@
 @echo off
 echo ===========================================
-echo INICIANDO PANEL DE CONTROL - TIENDA RUSTICA
+echo INICIANDO PANEL DE CONTROL - CERO COMISION
 echo ===========================================
 
 cd /d "%~dp0"

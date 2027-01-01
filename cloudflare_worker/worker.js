@@ -1,5 +1,5 @@
 /**
- * Portero Seguro (Cloudflare Worker) para Tienda de Ricky
+ * Portero Seguro (Cloudflare Worker) para Cero Comisión
  * -------------------------------------------------------
  * Este Worker recibe las publicaciones de los Kits de Vendedores,
  * verifica su clave personal (HMAC) y que estén activos en vendedores.json,
@@ -75,7 +75,7 @@ async function fetchActiveVendor(env, vendorId) {
   const url = `https://raw.githubusercontent.com/${owner}/${storeRepo}/${branch}/vendedores.json?t=${Date.now()}`;
 
   const res = await fetch(url, {
-    headers: { "User-Agent": "TiendaRusticaPortero/1.0" },
+    headers: { "User-Agent": "CeroComisionPortero/1.0" },
     cf: { cacheTtl: 0 },
   });
   if (!res.ok) {
@@ -125,7 +125,7 @@ async function githubRequest(env, method, path, payload = null, query = "") {
     Authorization: `Bearer ${env.GITHUB_TOKEN}`,
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "TiendaRusticaPortero/1.0",
+    "User-Agent": "CeroComisionPortero/1.0",
   };
   const init = { method, headers };
   if (payload !== null) {
@@ -207,16 +207,16 @@ async function handleProductPreview(env, globalId, requestUrl) {
   const owner = (env.GITHUB_OWNER || "rick-0019").trim();
   const storeRepo = (env.STORE_REPO || "Tienda_de_Ricky").trim();
   const branch = (env.GITHUB_BRANCH || "main").trim();
-  const storePublicBase = `https://${owner}.github.io/${storeRepo}/`;
+  const storePublicBase = (env.STORE_PUBLIC_URL || "https://cerocomision.ar/").trim();
   const targetRedirect = `${storePublicBase}?p=${encodeURIComponent(globalId)}`;
 
-  let title = "Tienda de Ricky - Catálogo";
-  let description = "Kits plásticos, libros técnicos, modelos a escala, figuras y coleccionables.";
+  let title = "Cero Comisión - Vidriera Abierta";
+  let description = "Vidriera abierta de trato directo entre personas. Vos publicás, arreglás por WhatsApp y te quedás con el 100% de tu venta.";
   let imageUrl = "";
 
   try {
     const vUrl = `https://raw.githubusercontent.com/${owner}/${storeRepo}/${branch}/vendedores.json?t=${Date.now()}`;
-    const vRes = await fetch(vUrl, { headers: { "User-Agent": "TiendaRusticaPortero/1.0" }, cf: { cacheTtl: 30 } });
+    const vRes = await fetch(vUrl, { headers: { "User-Agent": "CeroComisionPortero/1.0" }, cf: { cacheTtl: 30 } });
     const vendors = vRes.ok ? await vRes.json() : [];
 
     let matchedVendor = null;
@@ -247,7 +247,7 @@ async function handleProductPreview(env, globalId, requestUrl) {
           : `${matchedVendor.baseUrl}/`;
 
     const pRes = await fetch(`${baseUrl}productos.json?t=${Date.now()}`, {
-      headers: { "User-Agent": "TiendaRusticaPortero/1.0" },
+      headers: { "User-Agent": "CeroComisionPortero/1.0" },
       cf: { cacheTtl: 30 },
     });
     if (pRes.ok) {
@@ -255,7 +255,7 @@ async function handleProductPreview(env, globalId, requestUrl) {
       const prod = (prods || []).find((p) => String(p.id) === String(rawProdId));
       if (prod) {
         const priceTxt = formatPriceSimple(prod.precio);
-        title = priceTxt ? `${prod.titulo} (${priceTxt}) | Mi Tiendita` : `${prod.titulo} | Mi Tiendita`;
+        title = priceTxt ? `${prod.titulo} (${priceTxt}) | Cero Comisión` : `${prod.titulo} | Cero Comisión`;
         const parts = [];
         if (prod.condicion) parts.push(prod.condicion);
         if (prod.descripcion) parts.push(prod.descripcion);
@@ -280,7 +280,7 @@ async function handleProductPreview(env, globalId, requestUrl) {
   <meta charset="UTF-8">
   <title>${escapeHtml(title)}</title>
   <meta property="og:type" content="product">
-  <meta property="og:site_name" content="Mi Tiendita">
+  <meta property="og:site_name" content="Cero Comisión">
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
   ${imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}">` : ""}
@@ -402,7 +402,7 @@ export default {
     if (request.method === "GET" && url.pathname === "/") {
       return jsonResponse({
         status: "ok",
-        service: "Tienda Rustica - Portero Seguro",
+        service: "Cero Comision - Portero Seguro",
         configured: Boolean(env.GITHUB_TOKEN && env.MASTER_SECRET),
         stats_enabled: Boolean(env.STATS_KV),
       });
