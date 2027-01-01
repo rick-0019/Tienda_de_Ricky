@@ -2106,9 +2106,7 @@
                     const vendorHtml = activeVendors.length > 1 && prod._vendorName
                         ? `<div class="vendor-tag">👤 ${escapeHtml(prod._vendorName)}${escapeHtml(roleTag)}</div>`
                         : (prod._vendorRol ? `<div class="vendor-tag">${escapeHtml(getRoleIcon(prod._vendorRol) + ' ' + prod._vendorRol)}</div>` : '');
-                    const waCardLabel = activeVendors.length > 1 && prod._vendorName
-                        ? `Consultar a ${escapeHtml(prod._vendorName)}`
-                        : 'Consultar por WhatsApp';
+                    const waCardLabel = 'Consultar';
 
                     const metaParts = [];
                     if (prod.condicion) metaParts.push(prod.condicion);
