@@ -3,84 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Tiendita - Catálogo</title>
-    <!-- Importar fuente Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>Sin Comisión — Vidriera Abierta · Trato Directo</title>
+    <!-- Importar fuentes Outfit (display) + Inter (UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* Paleta Dark Mode Minimalista */
-            --bg-color: #0d0d0d;
-            --text-color: #e0e0e0;
-            --text-muted: #888888;
-            --card-bg: #151515;
-            --primary-accent: #00e5ff; /* Cian vibrante */
-            --secondary-accent: #b3ff00; /* Verde neón suave */
-            --border-color: #2a2a2a;
+            /* Paleta Dark Mode "Sin Comisión" */
+            --bg-color: #0b0f14;
+            --bg-elevated: #111822;
+            --text-color: #edf2f7;
+            --text-muted: #8b9bb4;
+            --card-bg: #131b26;
+            --primary-accent: #10b981; /* Verde esmeralda vibrante */
+            --primary-accent-bright: #34d399;
+            --secondary-accent: #fbbf24; /* Ámbar dorado para destacados */
+            --border-color: #212e40;
             --whatsapp-color: #25D366;
-            --transition: 0.25s ease;
+            --font-display: 'Outfit', 'Inter', -apple-system, sans-serif;
+            --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         /* --- Paleta Light Mode --- */
         [data-theme="light"] {
-            --bg-color: #f3f5f8;
-            --text-color: #1a1f29;
-            --text-muted: #5a6473;
+            --bg-color: #f3f6fa;
+            --bg-elevated: #ffffff;
+            --text-color: #0f172a;
+            --text-muted: #526075;
             --card-bg: #ffffff;
-            --primary-accent: #0084a8;
-            --secondary-accent: #15803d;
-            --border-color: #dce2ea;
+            --primary-accent: #059669;
+            --primary-accent-bright: #10b981;
+            --secondary-accent: #d97706;
+            --border-color: #dce4ee;
             --whatsapp-color: #16a34a;
         }
 
         [data-theme="light"] header {
-            background: radial-gradient(circle at top center, rgba(0, 132, 168, 0.10), #ffffff 65%);
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            background: radial-gradient(circle at top center, rgba(5, 150, 105, 0.10), #ffffff 68%);
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
         }
 
-        [data-theme="light"] h1 {
-            background: linear-gradient(90deg, #111827 30%, var(--primary-accent) 100%);
+        [data-theme="light"] .brand-wordmark {
+            color: #0f172a;
+        }
+        [data-theme="light"] .brand-wordmark span {
+            background: linear-gradient(90deg, #059669, #0d9488);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        [data-theme="light"] .description { color: #4b5563; }
-        [data-theme="light"] .benefit-pill { background: #f8fafc; color: #1f2937; }
-        [data-theme="light"] .benefit-pill.highlight { background: rgba(180, 83, 9, 0.08); border-color: rgba(180, 83, 9, 0.35); color: #b45309; }
-        [data-theme="light"] .benefit-pill.accent { background: rgba(0, 132, 168, 0.09); border-color: rgba(0, 132, 168, 0.35); color: #007799; }
+        [data-theme="light"] .description { color: #475569; }
+        [data-theme="light"] .benefit-pill { background: #f8fafc; color: #1e293b; }
+        [data-theme="light"] .benefit-pill.highlight { background: rgba(5, 150, 105, 0.09); border-color: rgba(5, 150, 105, 0.35); color: #047857; }
+        [data-theme="light"] .benefit-pill.accent { background: rgba(217, 119, 6, 0.09); border-color: rgba(217, 119, 6, 0.35); color: #b45309; }
         [data-theme="light"] .filter-btn.active,
         [data-theme="light"] .page-btn.active { color: #ffffff; }
         [data-theme="light"] .sidebar-title,
         [data-theme="light"] .card-title,
         [data-theme="light"] .detail-title,
-        [data-theme="light"] .footer-text h3 { color: #111827; }
-        [data-theme="light"] .card { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); }
-        [data-theme="light"] .card:hover { box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); border-color: #b8c4d4; }
-        [data-theme="light"] .img-container { background: linear-gradient(135deg, #eef2f6, #e5ebf2); }
+        [data-theme="light"] .featured-slide-title,
+        [data-theme="light"] .footer-text h3 { color: #0f172a; }
+        [data-theme="light"] .card { box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05); }
+        [data-theme="light"] .card:hover { box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); border-color: #94a3b8; }
+        [data-theme="light"] .img-container { background: linear-gradient(135deg, #eef2f7, #e4eaf2); }
         [data-theme="light"] .filter-select,
         [data-theme="light"] .sort-select,
-        [data-theme="light"] #searchInput { background-color: #ffffff; color: #1a1f29; }
+        [data-theme="light"] #searchInput { background-color: #ffffff; color: #0f172a; }
         [data-theme="light"] .vendor-tag { background: #f1f5f9; color: #334155; border-color: #d8e0ea; }
         [data-theme="light"] .detail-gallery { background: #f1f5f9; }
         [data-theme="light"] .detail-main-img-wrap { background: #e8eef5; }
-        [data-theme="light"] .detail-desc { color: #374151; }
+        [data-theme="light"] .detail-desc,
+        [data-theme="light"] .featured-slide-desc { color: #475569; }
         [data-theme="light"] .detail-specs { background: #f8fafc; border-color: #dce2ea; }
-        [data-theme="light"] .detail-specs h3 { color: #111827; }
+        [data-theme="light"] .detail-specs h3 { color: #0f172a; }
         [data-theme="light"] .specs-list li { border-bottom-color: #e5eaf0; }
-        [data-theme="light"] .spec-val { color: #111827; }
+        [data-theme="light"] .spec-val { color: #0f172a; }
         [data-theme="light"] .detail-pill { background: #f1f5f9; color: #334155; border-color: #d8e0ea; }
         [data-theme="light"] .detail-pill.featured { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
-        [data-theme="light"] .detail-close { background: rgba(255,255,255,0.92); color: #111827; }
+        [data-theme="light"] .detail-close { background: rgba(255,255,255,0.92); color: #0f172a; }
         [data-theme="light"] .share-btn { color: #334155; border-color: #cbd5e1; }
-        [data-theme="light"] .share-btn:hover { background: #f1f5f9; color: #111827; }
+        [data-theme="light"] .share-btn:hover { background: #f1f5f9; color: #0f172a; }
         [data-theme="light"] .store-footer { background: #ffffff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); }
-        [data-theme="light"] .legal-disclaimer { color: #5a6473; border-top-color: #dce2ea; }
-        [data-theme="light"] .legal-link-btn { color: #007799; }
-        [data-theme="light"] .legal-modal-box { background: #ffffff; color: #1a1f29; }
+        [data-theme="light"] .legal-disclaimer { color: #526075; border-top-color: #dce4ee; }
+        [data-theme="light"] .legal-link-btn { color: #059669; }
+        [data-theme="light"] .legal-modal-box { background: #ffffff; color: #0f172a; }
         [data-theme="light"] .legal-modal-box h2,
-        [data-theme="light"] .legal-modal-box h3 { color: #111827; }
+        [data-theme="light"] .legal-modal-box h3 { color: #0f172a; }
         [data-theme="light"] .legal-modal-box p,
-        [data-theme="light"] .legal-modal-box li { color: #374151; }
-        [data-theme="light"] .active-chip { background: rgba(0, 132, 168, 0.10); border-color: rgba(0, 132, 168, 0.35); color: #007799; }
+        [data-theme="light"] .legal-modal-box li { color: #334155; }
+        [data-theme="light"] .active-chip { background: rgba(5, 150, 105, 0.10); border-color: rgba(5, 150, 105, 0.35); color: #047857; }
+        [data-theme="light"] .featured-hero {
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #fffbeb 100%);
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
+        }
+        [data-theme="light"] .featured-slide-media {
+            background: radial-gradient(circle at center, #ffffff, #e9eff6 85%);
+        }
+        [data-theme="light"] .featured-nav-btn {
+            background: rgba(255, 255, 255, 0.92);
+            color: #0f172a;
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+        }
+        [data-theme="light"] .featured-nav-btn:hover {
+            background: var(--primary-accent);
+            color: #ffffff;
+            border-color: var(--primary-accent);
+        }
+        [data-theme="light"] .price,
+        [data-theme="light"] .featured-slide-price { color: #047857; }
 
         .theme-toggle-btn {
             position: absolute;
@@ -123,36 +155,61 @@
             min-height: 100vh;
         }
 
-        /* --- Header --- */
+        /* --- Header & Brand --- */
         header {
             position: relative;
             text-align: center;
-            margin-top: 12px;
-            margin-bottom: 30px;
-            padding: 34px 20px 28px 20px;
+            margin-top: 8px;
+            margin-bottom: 24px;
+            padding: 30px 22px 26px 22px;
             border: 1px solid var(--border-color);
-            border-radius: 20px;
-            background: radial-gradient(circle at top center, rgba(0, 229, 255, 0.10), rgba(21, 21, 21, 0.95) 65%);
-            max-width: 1200px;
+            border-radius: 22px;
+            background:
+                radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.14), transparent 55%),
+                radial-gradient(circle at 85% 15%, rgba(251, 191, 36, 0.08), transparent 45%),
+                var(--bg-elevated);
+            max-width: 1380px;
             margin-left: auto;
             margin-right: auto;
+            overflow: hidden;
         }
 
-        h1 {
-            font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+        .brand-lockup {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
             margin-bottom: 10px;
-            background: linear-gradient(90deg, #ffffff 30%, var(--primary-accent) 100%);
+            text-decoration: none;
+        }
+
+        .brand-logo-svg {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 6px 14px rgba(16, 185, 129, 0.32));
+        }
+
+        .brand-wordmark {
+            font-family: var(--font-display);
+            font-size: clamp(2.1rem, 5vw, 3.35rem);
+            font-weight: 800;
+            letter-spacing: -1.1px;
+            line-height: 1.05;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .brand-wordmark span {
+            background: linear-gradient(95deg, #34d399 0%, #10b981 55%, #fbbf24 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: -0.8px;
-            font-weight: 700;
-            line-height: 1.15;
         }
 
         .description {
-            color: #b5b5b5;
-            margin-bottom: 20px;
-            max-width: 620px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            max-width: 640px;
             margin-left: auto;
             margin-right: auto;
             font-size: 1.02rem;
@@ -163,44 +220,59 @@
             justify-content: center;
             gap: 10px;
             flex-wrap: wrap;
-            margin-bottom: 26px;
+            margin-bottom: 22px;
         }
 
         .benefit-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 7px 14px;
+            padding: 6px 14px;
             border-radius: 30px;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: 600;
             background-color: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--border-color);
-            color: #e8e8e8;
+            color: var(--text-color);
         }
 
         .benefit-pill.highlight {
-            background-color: rgba(255, 200, 0, 0.10);
-            border-color: rgba(255, 200, 0, 0.45);
-            color: #ffd54f;
+            background-color: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: var(--primary-accent-bright);
         }
 
         .benefit-pill.accent {
-            background-color: rgba(0, 229, 255, 0.09);
-            border-color: rgba(0, 229, 255, 0.4);
-            color: var(--primary-accent);
+            background-color: rgba(251, 191, 36, 0.10);
+            border-color: rgba(251, 191, 36, 0.4);
+            color: var(--secondary-accent);
         }
 
         .search-container {
-            margin-bottom: 22px;
+            margin-bottom: 20px;
             display: flex;
             justify-content: center;
         }
 
+        .search-box-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            font-size: 0.95rem;
+        }
+
         #searchInput {
             width: 100%;
-            max-width: 440px;
-            padding: 12px 20px;
+            padding: 12px 20px 12px 42px;
             border-radius: 30px;
             border: 1px solid var(--border-color);
             background-color: var(--card-bg);
@@ -213,7 +285,250 @@
 
         #searchInput:focus {
             border-color: var(--primary-accent);
-            box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.2);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+        }
+
+        /* --- Banner Dinámico de Destacados --- */
+        .featured-hero-section {
+            max-width: 1380px;
+            margin: 0 auto 26px auto;
+            display: none;
+        }
+        .featured-hero-section.visible {
+            display: block;
+        }
+
+        .featured-hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 0 4px;
+            gap: 12px;
+        }
+
+        .featured-hero-heading {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color);
+        }
+
+        .featured-hero-counter {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .featured-hero {
+            position: relative;
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.14), transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(251, 191, 36, 0.10), transparent 45%),
+                var(--card-bg);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+        }
+
+        .featured-track {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .featured-slide {
+            min-width: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+            align-items: center;
+        }
+
+        @media (min-width: 820px) {
+            .featured-slide {
+                grid-template-columns: 1.05fr 1fr;
+                min-height: 310px;
+            }
+        }
+
+        .featured-slide-media {
+            height: 240px;
+            padding: 18px 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.25) 85%);
+            cursor: pointer;
+            position: relative;
+        }
+
+        @media (min-width: 820px) {
+            .featured-slide-media {
+                height: 320px;
+                padding: 24px 24px 24px 68px;
+            }
+        }
+
+        .featured-slide-media img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 12px;
+            transition: transform 0.35s ease;
+            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.38));
+        }
+
+        .featured-slide-media:hover img {
+            transform: scale(1.03);
+        }
+
+        .featured-slide-body {
+            padding: 22px 24px 26px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (min-width: 820px) {
+            .featured-slide-body {
+                padding: 28px 68px 28px 34px;
+            }
+        }
+
+        .featured-slide-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .featured-pill-star {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #111827;
+        }
+
+        .featured-pill-cat {
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: var(--primary-accent-bright);
+        }
+
+        .featured-slide-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+            font-weight: 700;
+            line-height: 1.2;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .featured-slide-title:hover {
+            color: var(--primary-accent-bright);
+        }
+
+        .featured-slide-desc {
+            font-size: 0.94rem;
+            color: var(--text-muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .featured-slide-price {
+            font-family: var(--font-display);
+            font-size: clamp(1.65rem, 3vw, 2.1rem);
+            font-weight: 800;
+            color: var(--primary-accent-bright);
+            letter-spacing: -0.5px;
+            margin-top: 2px;
+        }
+
+        .featured-slide-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .featured-slide-actions .detail-btn,
+        .featured-slide-actions .whatsapp-btn {
+            width: auto;
+            min-width: 145px;
+            padding: 10px 18px;
+            border-radius: 10px;
+        }
+
+        .featured-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(11, 15, 20, 0.72);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            z-index: 4;
+        }
+
+        .featured-nav-btn:hover {
+            background: var(--primary-accent);
+            color: #06281e;
+            border-color: var(--primary-accent);
+            transform: translateY(-50%) scale(1.07);
+        }
+
+        .featured-nav-prev { left: 14px; }
+        .featured-nav-next { right: 14px; }
+
+        .featured-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 0 14px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .featured-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 20px;
+            border: none;
+            background: var(--border-color);
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.25s ease;
+        }
+
+        .featured-dot.active {
+            width: 28px;
+            background: var(--primary-accent);
         }
 
         /* --- Filtros --- */
@@ -659,21 +974,23 @@
         }
 
         .card-title {
-            font-size: 1.12rem;
+            font-family: var(--font-display);
+            font-size: 1.14rem;
             margin-bottom: 6px;
             color: #ffffff;
-            font-weight: 600;
+            font-weight: 700;
+            line-height: 1.3;
             cursor: pointer;
             transition: color var(--transition);
         }
 
         .card-title:hover {
-            color: var(--primary-accent);
+            color: var(--primary-accent-bright);
         }
 
         .card-condition {
             font-size: 0.78rem;
-            color: var(--primary-accent);
+            color: var(--primary-accent-bright);
             margin-bottom: 8px;
             font-weight: 600;
         }
@@ -695,9 +1012,11 @@
         }
 
         .price {
-            font-size: 1.45rem;
-            font-weight: 700;
-            color: var(--secondary-accent);
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            color: var(--primary-accent-bright);
         }
 
         .card-actions {
@@ -708,10 +1027,10 @@
 
         .detail-btn {
             background-color: transparent;
-            color: var(--primary-accent);
-            border: 1px solid rgba(0, 229, 255, 0.5);
+            color: var(--primary-accent-bright);
+            border: 1px solid rgba(16, 185, 129, 0.5);
             padding: 9px 12px;
-            border-radius: 8px;
+            border-radius: 10px;
             text-align: center;
             font-weight: 600;
             font-size: 0.9rem;
@@ -723,7 +1042,7 @@
 
         .detail-btn:hover {
             background-color: var(--primary-accent);
-            color: #000;
+            color: #06281e;
             border-color: var(--primary-accent);
         }
 
@@ -1310,21 +1629,55 @@
 
     <header>
         <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Cambiar entre modo oscuro y modo claro">☀️ Modo claro</button>
-        <h1>Mi Tiendita</h1>
-        <p class="description">Modelismo, gaming retro, informática vintage y hallazgos de feria. Trato directo.</p>
+
+        <div class="brand-lockup">
+            <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="scLogoGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#34d399"/>
+                        <stop offset="55%" stop-color="#10b981"/>
+                        <stop offset="100%" stop-color="#059669"/>
+                    </linearGradient>
+                </defs>
+                <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#scLogoGrad)"/>
+                <rect x="5" y="5" width="54" height="54" rx="15" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+                <text x="32" y="41" text-anchor="middle" fill="#06281e" font-family="Outfit, Inter, sans-serif" font-weight="800" font-size="25" letter-spacing="-1">0%</text>
+            </svg>
+            <h1 class="brand-wordmark">Sin <span>Comisión</span></h1>
+        </div>
+
+        <p class="description">Vidriera abierta de trato directo entre personas. Vos publicás, arreglás por WhatsApp y te quedás con el 100% de tu venta.</p>
 
         <div class="benefits-bar">
-            <span class="benefit-pill highlight">💸 Sin comisión por venta</span>
+            <span class="benefit-pill highlight">💸 0% comisión por venta</span>
             <span class="benefit-pill">💬 Trato directo por WhatsApp</span>
+            <span class="benefit-pill accent">✨ 100% tuyo</span>
         </div>
-        
+
         <div class="search-container">
-            <input type="text" id="searchInput" placeholder="Buscar por nombre, consola, marca, escala o descripción...">
+            <div class="search-box-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Buscar por nombre, consola, marca, escala o descripción...">
+            </div>
         </div>
         <div class="filters" id="filters-container">
             <button class="filter-btn active" data-rubro="all">Todos</button>
         </div>
     </header>
+
+    <!-- Banner dinámico deslizable de Destacados -->
+    <section class="featured-hero-section" id="featuredHeroSection" aria-label="Productos destacados">
+        <div class="featured-hero-top">
+            <div class="featured-hero-heading" id="featuredHeroHeading">⭐ Destacados de la vidriera</div>
+            <span class="featured-hero-counter" id="featuredHeroCounter"></span>
+        </div>
+        <div class="featured-hero" id="featuredHero">
+            <button type="button" class="featured-nav-btn featured-nav-prev" id="featuredPrevBtn" aria-label="Anterior destacado">❮</button>
+            <div class="featured-track" id="featuredTrack"></div>
+            <button type="button" class="featured-nav-btn featured-nav-next" id="featuredNextBtn" aria-label="Siguiente destacado">❯</button>
+            <div class="featured-dots" id="featuredDots"></div>
+        </div>
+    </section>
 
     <div class="store-layout">
         <aside class="filters-sidebar" id="filtersSidebar" aria-label="Filtros de búsqueda">
@@ -1420,7 +1773,7 @@
 
     <footer class="store-footer">
         <div class="legal-disclaimer">
-            <strong>Aviso legal y deslinde de responsabilidad:</strong> Mi Tiendita funciona exclusivamente como vidriera online de exhibición y contacto entre coleccionistas y vendedores independientes. No procesamos pagos, no cobramos comisiones por venta, no intervenimos en la negociación ni realizamos envíos de terceros. Cada vendedor es único y exclusivo responsable por la veracidad, autenticidad, estado, precio, entrega y garantía de los artículos publicados bajo su nombre. Toda operación se acuerda de forma directa entre comprador y vendedor bajo su exclusiva responsabilidad.
+            <strong>Aviso legal y deslinde de responsabilidad:</strong> Sin Comisión funciona exclusivamente como vidriera online abierta de exhibición y contacto directo entre personas. No procesamos pagos, no cobramos comisiones por venta, no intervenimos en la negociación ni realizamos envíos de terceros. Cada vendedor es único y exclusivo responsable por la veracidad, autenticidad, estado, precio, entrega y garantía de los artículos publicados bajo su nombre. Toda operación se acuerda de forma directa entre comprador y vendedor bajo su exclusiva responsabilidad.
             <br>
             <button type="button" class="legal-link-btn" id="openLegalModalBtn">📄 Ver Términos, Condiciones y Consejos de Compra Segura</button>
         </div>
@@ -1433,13 +1786,13 @@
             <h2>📄 Términos, Condiciones y Deslinde de Responsabilidad</h2>
 
             <h3>1. Naturaleza del sitio</h3>
-            <p>Mi Tiendita es un catálogo online de exhibición que permite a distintos vendedores independientes mostrar sus productos y recibir consultas directas por WhatsApp. El administrador del sitio no actúa como intermediario comercial, representante, garante ni parte en las operaciones que se realicen con terceros. Cualquier eventual arancel o abono abonado por los vendedores corresponde únicamente al espacio de exhibición y mantenimiento técnico del catálogo, y no constituye comisión por venta ni garantía sobre los productos publicados.</p>
+            <p>Sin Comisión es una vidriera online abierta que permite a distintos vendedores independientes mostrar sus productos y recibir consultas directas por WhatsApp. El administrador del sitio no actúa como intermediario comercial, representante, garante ni parte en las operaciones que se realicen con terceros. Cualquier eventual arancel o abono abonado por los vendedores corresponde únicamente al espacio de exhibición y mantenimiento técnico del catálogo, y no constituye comisión por venta ni garantía sobre los productos publicados.</p>
 
             <h3>2. Responsabilidad exclusiva de cada vendedor</h3>
             <p>Cada artículo indica claramente el nombre de su vendedor. El vendedor es el único responsable por la existencia, legalidad, autenticidad, estado real, faltantes, precio, envío y eventuales reclamos sobre sus publicaciones.</p>
 
             <h3>3. Operaciones entre comprador y vendedor</h3>
-            <p>El sitio no procesa pagos ni retiene dinero. La forma de pago, entrega, retiro o envío se acuerda directamente entre comprador y vendedor fuera de esta plataforma, asumiendo ambas partes la total responsabilidad de la transacción. Mi Tiendita no responde por incumplimientos, daños, demoras ni estafas derivadas de operaciones entre usuarios.</p>
+            <p>El sitio no procesa pagos ni retiene dinero. La forma de pago, entrega, retiro o envío se acuerda directamente entre comprador y vendedor fuera de esta plataforma, asumiendo ambas partes la total responsabilidad de la transacción. Sin Comisión no responde por incumplimientos, daños, demoras ni estafas derivadas de operaciones entre usuarios.</p>
 
             <h3>4. Consejos de compra segura</h3>
             <ul>
@@ -1449,7 +1802,7 @@
             </ul>
 
             <h3>5. Artículos permitidos y prohibidos</h3>
-            <p>Mi Tiendita está destinada exclusivamente a la exhibición de artículos legales de coleccionismo, modelismo a escala, figuras, libros, cómics, accesorios y afines. Queda <strong>terminantemente prohibida</strong> la publicación o comercialización de:</p>
+            <p>Sin Comisión está destinada exclusivamente a la exhibición de artículos legales de coleccionismo, modelismo a escala, figuras, libros, cómics, gaming retro, informática y afines. Queda <strong>terminantemente prohibida</strong> la publicación o comercialización de:</p>
             <ul>
                 <li>Armas de fuego, municiones, repuestos de armas o réplicas funcionales.</li>
                 <li>Armas blancas (cuchillos tácticos, dagas, navajas o elementos cortopunzantes de ataque).</li>
@@ -1459,7 +1812,7 @@
             </ul>
 
             <h3>6. Derecho de admisión y moderación</h3>
-            <p>El administrador de Mi Tiendita se reserva el derecho de ocultar, pausar, suspender o eliminar sin previo aviso cualquier publicación o vendedor que incumpla estas normas o reciba denuncias fundadas.</p>
+            <p>El administrador de Sin Comisión se reserva el derecho de ocultar, pausar, suspender o eliminar sin previo aviso cualquier publicación o vendedor que incumpla estas normas o reciba denuncias fundadas.</p>
         </div>
     </div>
 
@@ -2050,6 +2403,7 @@
 
             function renderPage() {
                 renderActiveChips();
+                updateFeaturedVisibility();
                 const filtered = getFilteredProducts();
                 const total = filtered.length;
                 const totalPages = Math.max(1, Math.ceil(total / itemsPerPage));
@@ -2535,7 +2889,7 @@
                 const principalVendor = vendors.find(v => v && v.esPrincipal) || DEFAULT_VENDOR;
                 const footerWaEl = document.getElementById('footerSellerWa');
                 if (footerWaEl && principalVendor.whatsapp) {
-                    const msg = '¡Hola Ricky! Quisiera consultar para vender mis productos en Mi Tiendita.';
+                    const msg = '¡Hola Ricky! Quisiera consultar para vender mis productos en Sin Comisión.';
                     footerWaEl.href = `https://wa.me/${principalVendor.whatsapp}?text=${encodeURIComponent(msg)}`;
                     footerWaEl.innerHTML = `${WA_ICON} Contactar a Ricky por WhatsApp`;
                 }
@@ -2611,6 +2965,7 @@
 
                 renderRubroFilters(rubroOrder, rubroCounts, visibleProds.length);
                 rebuildSidebarForRubro();
+                initFeaturedHero(visibleProds);
                 renderPage();
 
                 // Si llegó con ?p=<id>, abrir directo ese producto
@@ -2620,6 +2975,159 @@
                     const found = allProducts.find(p => String(p._globalId) === String(targetId) || String(p.id) === String(targetId));
                     if (found) openProductDetail(found);
                 }
+            }
+
+            // --- Banner Dinámico de Destacados ---
+            const featuredHeroSection = document.getElementById('featuredHeroSection');
+            const featuredHeroHeading = document.getElementById('featuredHeroHeading');
+            const featuredHeroCounter = document.getElementById('featuredHeroCounter');
+            const featuredHero = document.getElementById('featuredHero');
+            const featuredTrack = document.getElementById('featuredTrack');
+            const featuredDots = document.getElementById('featuredDots');
+            const featuredPrevBtn = document.getElementById('featuredPrevBtn');
+            const featuredNextBtn = document.getElementById('featuredNextBtn');
+            let featuredSlideIdx = 0;
+            let featuredTotal = 0;
+            let featuredTimer = null;
+
+            function updateFeaturedVisibility() {
+                if (!featuredHeroSection || featuredTotal === 0) return;
+                const hasActiveFilter =
+                    activeRubro !== 'all' ||
+                    activeCategory !== 'all' ||
+                    activeSubcat !== 'all' ||
+                    activeBrand !== 'all' ||
+                    activeCond !== 'all' ||
+                    activeVendor !== 'all' ||
+                    Object.values(activeAttrs).some(v => v && v !== 'all') ||
+                    Boolean(searchInput.value.trim());
+                featuredHeroSection.classList.toggle('visible', !hasActiveFilter);
+            }
+
+            function initFeaturedHero(visibleProds) {
+                if (!featuredHeroSection || !featuredTrack) return;
+                const available = visibleProds.filter(p => (p.estado || 'Disponible') !== 'Vendido');
+                const starred = available
+                    .filter(p => p._destacado)
+                    .sort((a, b) => (b._sortTimestamp || 0) - (a._sortTimestamp || 0));
+                const usingStarred = starred.length > 0;
+                const slides = (usingStarred
+                    ? starred
+                    : available.slice().sort((a, b) => (b._sortTimestamp || 0) - (a._sortTimestamp || 0)).slice(0, 5));
+
+                featuredTotal = slides.length;
+                if (featuredTotal === 0) {
+                    featuredHeroSection.classList.remove('visible');
+                    return;
+                }
+
+                if (featuredHeroHeading) {
+                    featuredHeroHeading.textContent = usingStarred
+                        ? '⭐ Destacados de la vidriera'
+                        : '✨ Recién ingresados';
+                }
+
+                featuredTrack.innerHTML = '';
+                featuredDots.innerHTML = '';
+                featuredSlideIdx = 0;
+
+                slides.forEach((prod, idx) => {
+                    const imgs = (prod.imagenes || []).map(img => resolveImgUrl(prod, img));
+                    const coverUrl = imgs[0] || '';
+                    const badgeTxt = usingStarred ? '★ Destacado' : '✨ Nuevo ingreso';
+                    const vendorLine = prod._vendorName
+                        ? `<span class="vendor-tag" style="margin-bottom: 0;">👤 ${escapeHtml(prod._vendorName)}</span>`
+                        : '';
+
+                    const slide = document.createElement('div');
+                    slide.className = 'featured-slide';
+                    slide.innerHTML = `
+                        <div class="featured-slide-media">
+                            ${coverUrl ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(prod.titulo)}" loading="eager">` : PLACEHOLDER_SVG}
+                        </div>
+                        <div class="featured-slide-body">
+                            <div class="featured-slide-badges">
+                                <span class="featured-pill-star">${badgeTxt}</span>
+                                <span class="featured-pill-cat">${escapeHtml(prod.categoria || 'General')}</span>
+                                ${vendorLine}
+                            </div>
+                            <h2 class="featured-slide-title">${escapeHtml(prod.titulo)}</h2>
+                            <p class="featured-slide-desc">${escapeHtml(prod.descripcion || '')}</p>
+                            <div class="featured-slide-price">${escapeHtml(formatPrice(prod.precio))}</div>
+                            <div class="featured-slide-actions">
+                                <button type="button" class="detail-btn">Ver detalle</button>
+                                <button type="button" class="whatsapp-btn">${WA_ICON} Consultar</button>
+                            </div>
+                        </div>
+                    `;
+
+                    slide.querySelector('.featured-slide-media').addEventListener('click', () => openProductDetail(prod));
+                    slide.querySelector('.featured-slide-title').addEventListener('click', () => openProductDetail(prod));
+                    slide.querySelector('.detail-btn').addEventListener('click', () => openProductDetail(prod));
+                    slide.querySelector('.whatsapp-btn').addEventListener('click', () => openWhatsApp(prod));
+                    featuredTrack.appendChild(slide);
+
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'featured-dot' + (idx === 0 ? ' active' : '');
+                    dot.setAttribute('aria-label', `Ver destacado ${idx + 1}`);
+                    dot.addEventListener('click', () => goToFeatured(idx));
+                    featuredDots.appendChild(dot);
+                });
+
+                const showControls = featuredTotal > 1;
+                if (featuredPrevBtn) featuredPrevBtn.style.display = showControls ? 'flex' : 'none';
+                if (featuredNextBtn) featuredNextBtn.style.display = showControls ? 'flex' : 'none';
+                if (featuredDots) featuredDots.style.display = showControls ? 'flex' : 'none';
+
+                function goToFeatured(idx) {
+                    featuredSlideIdx = (idx + featuredTotal) % featuredTotal;
+                    featuredTrack.style.transform = `translateX(-${featuredSlideIdx * 100}%)`;
+                    featuredDots.querySelectorAll('.featured-dot').forEach((d, i) => {
+                        d.classList.toggle('active', i === featuredSlideIdx);
+                    });
+                    if (featuredHeroCounter) {
+                        featuredHeroCounter.textContent = showControls ? `${featuredSlideIdx + 1} / ${featuredTotal}` : '';
+                    }
+                }
+
+                function startAutoplay() {
+                    stopAutoplay();
+                    if (featuredTotal > 1) {
+                        featuredTimer = setInterval(() => goToFeatured(featuredSlideIdx + 1), 6000);
+                    }
+                }
+
+                function stopAutoplay() {
+                    if (featuredTimer) {
+                        clearInterval(featuredTimer);
+                        featuredTimer = null;
+                    }
+                }
+
+                featuredPrevBtn.onclick = () => { goToFeatured(featuredSlideIdx - 1); startAutoplay(); };
+                featuredNextBtn.onclick = () => { goToFeatured(featuredSlideIdx + 1); startAutoplay(); };
+
+                featuredHero.addEventListener('mouseenter', stopAutoplay);
+                featuredHero.addEventListener('mouseleave', startAutoplay);
+
+                // Soporte táctil (swipe) en celular
+                let touchStartX = 0;
+                featuredHero.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].clientX;
+                    stopAutoplay();
+                }, { passive: true });
+                featuredHero.addEventListener('touchend', (e) => {
+                    const dx = e.changedTouches[0].clientX - touchStartX;
+                    if (Math.abs(dx) > 45) {
+                        goToFeatured(dx < 0 ? featuredSlideIdx + 1 : featuredSlideIdx - 1);
+                    }
+                    startAutoplay();
+                }, { passive: true });
+
+                goToFeatured(0);
+                updateFeaturedVisibility();
+                startAutoplay();
             }
 
             loadStore().catch(error => {
