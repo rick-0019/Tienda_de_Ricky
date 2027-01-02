@@ -114,10 +114,51 @@
         [data-theme="light"] .price,
         [data-theme="light"] .featured-slide-price { color: #047857; }
 
-        .theme-toggle-btn {
+        .header-top-actions {
             position: absolute;
-            top: 16px;
+            top: 14px;
             right: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 3;
+        }
+
+        @media (max-width: 680px) {
+            .header-top-actions {
+                position: static;
+                justify-content: center;
+                margin-bottom: 12px;
+                flex-wrap: wrap;
+            }
+        }
+
+        .sell-cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #042117;
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            padding: 7px 14px;
+            border-radius: 30px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+        .sell-cta-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.38);
+        }
+        [data-theme="light"] .sell-cta-btn {
+            color: #ffffff;
+        }
+
+        .theme-toggle-btn {
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -138,6 +179,155 @@
         }
         [data-theme="light"] .theme-toggle-btn {
             background: #f8fafc;
+        }
+
+        /* --- Banner de Invitación a Vendedores (Footer) --- */
+        .footer-sell-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 18px 22px;
+            margin-bottom: 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.10), rgba(251, 191, 36, 0.06));
+            text-align: left;
+        }
+        .footer-sell-text h3 {
+            font-family: var(--font-display);
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 3px;
+        }
+        .footer-sell-text p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+        [data-theme="light"] .footer-sell-text h3 { color: #0f172a; }
+        [data-theme="light"] .footer-sell-banner {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.08), rgba(217, 119, 6, 0.06));
+        }
+
+        /* --- Modal Cómo Publicar --- */
+        .sell-plans-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        @media (min-width: 600px) {
+            .sell-plans-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .sell-plan-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .sell-plan-card.free-plan {
+            border-color: rgba(16, 185, 129, 0.45);
+            background: rgba(16, 185, 129, 0.07);
+        }
+        .sell-plan-card.boost-plan {
+            border-color: rgba(251, 191, 36, 0.45);
+            background: rgba(251, 191, 36, 0.06);
+        }
+        .sell-plan-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 9px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+        .free-plan .sell-plan-tag {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--primary-accent-bright);
+        }
+        .boost-plan .sell-plan-tag {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--secondary-accent);
+        }
+        .sell-plan-card h4 {
+            font-family: var(--font-display);
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+        .sell-plan-card p {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin: 0;
+        }
+        [data-theme="light"] .sell-plan-card h4 { color: #0f172a; }
+        [data-theme="light"] .sell-plan-card p { color: #475569; }
+        [data-theme="light"] .free-plan .sell-plan-tag { color: #047857; }
+        [data-theme="light"] .boost-plan .sell-plan-tag { color: #b45309; }
+
+        .sell-steps {
+            list-style: none;
+            margin: 12px 0 18px 0 !important;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .sell-steps li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+        .sell-step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-accent);
+            color: #042117;
+            font-weight: 800;
+            font-size: 0.78rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        [data-theme="light"] .sell-step-num { color: #ffffff; }
+
+        .sell-wa-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: 12px;
+            background: var(--whatsapp-color);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.96rem;
+            transition: var(--transition);
+            margin-top: 6px;
+        }
+        .sell-wa-cta:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+        .sell-wa-cta svg {
+            width: 19px;
+            height: 19px;
+            fill: currentColor;
         }
 
         * {
@@ -1595,7 +1785,10 @@
 <body>
 
     <header>
-        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Cambiar entre modo oscuro y modo claro">☀️ Modo claro</button>
+        <div class="header-top-actions">
+            <button type="button" class="sell-cta-btn" id="openSellModalHeaderBtn">＋ Quiero publicar</button>
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Cambiar entre modo oscuro y modo claro">☀️ Modo claro</button>
+        </div>
 
         <div class="brand-lockup">
             <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1733,12 +1926,57 @@
     </div>
 
     <footer class="store-footer">
+        <div class="footer-sell-banner">
+            <div class="footer-sell-text">
+                <h3>¿Querés publicar tus productos en Cero Comisión?</h3>
+                <p>Subí tus artículos gratis, vendé directo por WhatsApp y quedate con el 100% de cada venta.</p>
+            </div>
+            <button type="button" class="sell-cta-btn" id="openSellModalFooterBtn">🚀 Cómo publicar</button>
+        </div>
+
         <div class="legal-disclaimer">
             <strong>Aviso legal y deslinde de responsabilidad:</strong> Cero Comisión funciona exclusivamente como vidriera online abierta de exhibición y contacto directo entre personas. No procesamos pagos, no cobramos comisiones por venta, no intervenimos en la negociación ni realizamos envíos de terceros. Cada vendedor es único y exclusivo responsable por la veracidad, autenticidad, estado, precio, entrega y garantía de los artículos publicados bajo su nombre. Toda operación se acuerda de forma directa entre comprador y vendedor bajo su exclusiva responsabilidad.
             <br>
             <button type="button" class="legal-link-btn" id="openLegalModalBtn">📄 Ver Términos, Condiciones y Consejos de Compra Segura</button>
         </div>
     </footer>
+
+    <!-- Modal Cómo Publicar en Cero Comisión -->
+    <div id="sellModal" class="detail-modal" aria-hidden="true">
+        <div class="legal-modal-box">
+            <button class="detail-close" id="sellClose" aria-label="Cerrar">&times;</button>
+            <h2>🚀 Publicá en Cero Comisión</h2>
+            <p>Cero Comisión es una vidriera abierta de trato directo. Nunca te cobramos comisión por tus ventas: arreglás directo con el comprador por WhatsApp y te quedás con el <strong>100%</strong>.</p>
+
+            <div class="sell-plans-grid">
+                <div class="sell-plan-card free-plan">
+                    <span class="sell-plan-tag">Siempre 0% comisión</span>
+                    <h4>Publicar es Gratis</h4>
+                    <p>Mostrá tus productos con hasta 6 fotos, filtros por rubro/marca/escala y botón directo a tu WhatsApp.</p>
+                </div>
+                <div class="sell-plan-card boost-plan">
+                    <span class="sell-plan-tag">Opcional · Extra</span>
+                    <h4>Destacados y Portada</h4>
+                    <p>¿Querés salir en el banner principal de Destacados o sumar más cupos visibles? Consultá por las opciones promocionales accesibles.</p>
+                </div>
+            </div>
+
+            <h3>¿Cómo arrancás en 3 pasos?</h3>
+            <ul class="sell-steps">
+                <li><span class="sell-step-num">1</span><span><strong>Escribinos por WhatsApp</strong> contándonos brevemente qué artículos vendés (modelismo, coleccionables, retro, feria, etc.).</span></li>
+                <li><span class="sell-step-num">2</span><span><strong>Te habilitamos tu acceso de vendedor</strong> con una herramienta súper simple (no necesitás saber programación ni pagar comisiones).</span></li>
+                <li><span class="sell-step-num">3</span><span><strong>Cargás tus fotos y precios</strong> y empezás a recibir consultas directas de compradores en tu WhatsApp.</span></li>
+            </ul>
+
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+                * Solo se aceptan artículos legales, fotos reales y vendedores con trato responsable.
+            </p>
+
+            <a id="sellModalWaBtn" class="sell-wa-cta" href="#" target="_blank" rel="noopener">
+                💬 Quiero publicar — Escribir por WhatsApp
+            </a>
+        </div>
+    </div>
 
     <!-- Modal de Términos y Condiciones -->
     <div id="legalModal" class="detail-modal" aria-hidden="true">
@@ -2226,10 +2464,37 @@
                 });
             }
 
+            // --- Modal Cómo Publicar (Vendedores) ---
+            const sellModal = document.getElementById('sellModal');
+            const sellClose = document.getElementById('sellClose');
+            const openSellModalHeaderBtn = document.getElementById('openSellModalHeaderBtn');
+            const openSellModalFooterBtn = document.getElementById('openSellModalFooterBtn');
+            function openSellModal() {
+                if (!sellModal) return;
+                sellModal.classList.add('active');
+                sellModal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeSellModal() {
+                if (!sellModal) return;
+                sellModal.classList.remove('active');
+                sellModal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
+            if (openSellModalHeaderBtn) openSellModalHeaderBtn.addEventListener('click', openSellModal);
+            if (openSellModalFooterBtn) openSellModalFooterBtn.addEventListener('click', openSellModal);
+            if (sellClose) sellClose.addEventListener('click', closeSellModal);
+            if (sellModal) {
+                sellModal.addEventListener('click', (e) => {
+                    if (e.target === sellModal) closeSellModal();
+                });
+            }
+
             // Atajos de teclado
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     if (lightbox.classList.contains('active')) closeLightbox();
+                    else if (sellModal && sellModal.classList.contains('active')) closeSellModal();
                     else if (legalModal && legalModal.classList.contains('active')) closeLegalModal();
                     else if (productModal.classList.contains('active')) closeProductDetail();
                 } else if (lightbox.classList.contains('active')) {
@@ -2848,11 +3113,19 @@
 
                 // Actualizar enlace de contacto del footer con el WhatsApp del vendedor principal
                 const principalVendor = vendors.find(v => v && v.esPrincipal) || DEFAULT_VENDOR;
+                const sellMsg = '¡Hola! Entré a cerocomision.ar y quiero consultar para publicar mis productos.';
+                const sellWaHref = principalVendor.whatsapp
+                    ? `https://wa.me/${principalVendor.whatsapp}?text=${encodeURIComponent(sellMsg)}`
+                    : '#';
                 const footerWaEl = document.getElementById('footerSellerWa');
                 if (footerWaEl && principalVendor.whatsapp) {
-                    const msg = '¡Hola Ricky! Quisiera consultar para vender mis productos en Cero Comisión.';
-                    footerWaEl.href = `https://wa.me/${principalVendor.whatsapp}?text=${encodeURIComponent(msg)}`;
+                    footerWaEl.href = sellWaHref;
                     footerWaEl.innerHTML = `${WA_ICON} Contactar a Ricky por WhatsApp`;
+                }
+                const sellModalWaBtn = document.getElementById('sellModalWaBtn');
+                if (sellModalWaBtn && principalVendor.whatsapp) {
+                    sellModalWaBtn.href = sellWaHref;
+                    sellModalWaBtn.innerHTML = `${WA_ICON} Quiero publicar — Escribir por WhatsApp`;
                 }
 
                 // Mostrar filtro por vendedor solo si hay más de 1 vendedor activo
