@@ -1,10 +1,12 @@
 {
-  "version": "1.5.6",
+  "version": "1.5.7",
   "archivos": [
     "actualizar.py",
     "admin.py",
+    "icono.ico",
     "taxonomia.json",
     "requirements.txt",
+    "run_admin.bat",
     "run_admin.sh",
     "LEEME_INSTRUCCIONES.html",
     "INSTRUCCIONES_VENDEDOR.txt",

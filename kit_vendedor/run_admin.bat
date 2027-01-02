@@ -1,9 +1,18 @@
 @echo off
 echo ===========================================
-echo PANEL DE VENDEDOR - CARGA DE PRODUCTOS
+echo CERO COMISION - PANEL DE VENDEDOR
 echo ===========================================
 
 cd /d "%~dp0"
+
+if exist "icono.ico" if not exist "desktop.ini" (
+    (
+        echo [.ShellClassInfo]
+        echo IconResource=icono.ico,0
+    ) > desktop.ini
+    attrib +h +s desktop.ini >nul 2>&1
+    attrib +r "." >nul 2>&1
+)
 
 python --version >nul 2>&1
 if errorlevel 1 (

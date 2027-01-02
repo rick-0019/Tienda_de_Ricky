@@ -330,6 +330,11 @@ def index():
         ultimo_producto=ultimo_producto
     )
 
+@app.route('/favicon.ico')
+def serve_favicon():
+    from flask import send_from_directory
+    return send_from_directory(BASE_DIR, 'favicon.ico', mimetype='image/vnd.microsoft.icon')
+
 @app.route('/imagenes/<filename>')
 def serve_image(filename):
     from flask import send_from_directory

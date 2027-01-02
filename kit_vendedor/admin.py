@@ -472,6 +472,11 @@ def index():
     )
 
 
+@app.route('/favicon.ico')
+def serve_favicon():
+    return send_from_directory(BASE_DIR, 'icono.ico', mimetype='image/vnd.microsoft.icon')
+
+
 @app.route('/imagenes/<filename>')
 def serve_image(filename):
     return send_from_directory(IMAGE_DIR, filename)
