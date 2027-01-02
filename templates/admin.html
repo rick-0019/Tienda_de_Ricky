@@ -652,6 +652,7 @@
         <button type="button" class="tab-btn active" data-tab="tab-productos">📦 Mis Productos</button>
         <button type="button" class="tab-btn" data-tab="tab-vendedores">👥 Vendedores y Destacados ({{ vendedores | length }})</button>
         <button type="button" class="tab-btn" data-tab="tab-stats" id="tabBtnStats">📊 Estadísticas</button>
+        <button type="button" class="tab-btn" data-tab="tab-config">⚙️ Configuración</button>
     </div>
 
     <div id="tab-productos" class="tab-panel active">
@@ -830,51 +831,23 @@
 
     <div id="tab-vendedores" class="tab-panel">
         <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <h2 style="margin: 0;">🔒 Configuración del Portero Seguro (Cloudflare)</h2>
-                {% if gh_config.worker_url and gh_config.master_secret %}
-                <span class="vendor-badge active">✓ Portero seguro listo</span>
-                {% else %}
-                <span class="vendor-badge paused">Falta configurar Worker y Clave Maestra</span>
-                {% endif %}
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
+                <h2 style="margin: 0;">👥 Vendedores en la Tienda ({{ vendedores | length }})</h2>
+                <button type="button" id="btnToggleAddVendor" style="width: auto; padding: 9px 16px; font-size: 0.9rem;">➕ Dar de alta nuevo vendedor</button>
             </div>
-            <p style="color: #999; font-size: 0.88rem; margin: 8px 0 14px 0;">
-                Se configura <strong>una sola vez</strong>. Tu token de GitHub vive <strong>solo en Cloudflare</strong>; los Kits que descargás acá llevan únicamente una clave única por vendedor (nunca tu token).
+            <p style="color: #999; font-size: 0.88rem; margin-top: 0; margin-bottom: 16px;">
+                Usá <strong>Pausar</strong> para ocultar al instante todos los productos de un vendedor (y luego apretá <em>Subir cambios a GitHub</em>). Usá <strong>Ver productos / Destacar</strong> para moderar o elegir qué productos aparecen con estrella ★ en el banner y arriba de todo.
             </p>
-            <form id="formGhConfig">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Tu usuario de GitHub:</label>
-                        <input type="text" id="ghOwner" value="{{ gh_config.github_owner }}" placeholder="Ej: rick-0019" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Repo auxiliar de vendedores:</label>
-                        <input type="text" id="ghRepo" value="{{ gh_config.github_repo }}" placeholder="Ej: vendedores-tienda" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>URL de tu Cloudflare Worker:</label>
-                    <input type="url" id="ghWorkerUrl" value="{{ gh_config.worker_url }}" placeholder="Ej: https://tienda-portero.tu-usuario.workers.dev" required>
-                </div>
-                <div class="form-group">
-                    <label>Clave Maestra (debe ser la misma que pegás en MASTER_SECRET de Cloudflare):</label>
-                    <div style="display: flex; gap: 8px;">
-                        <input type="text" id="ghMasterSecret" placeholder="{% if gh_config.master_secret %}•••••••• (guardada — dejá vacío para mantenerla){% else %}Apretá 'Generar' o escribí una clave larga{% endif %}" style="flex-grow: 1;">
-                        <button type="button" id="btnGenSecret" class="btn-secondary" style="white-space: nowrap;">🎲 Generar</button>
-                    </div>
-                    <span class="field-hint">Tip: apretá 🎲 Generar, copiá esa clave para pegarla en Cloudflare como MASTER_SECRET, y guardá acá.</span>
-                </div>
-                <input type="hidden" id="ghBranch" value="{{ gh_config.github_branch or 'main' }}">
-                <button type="submit" class="btn-secondary">💾 Guardar configuración local</button>
-            </form>
-        </div>
 
-        <div class="card">
-            <h2>Dar de Alta Nuevo Vendedor</h2>
-            <p style="color: #999; font-size: 0.9rem; margin-top: 0; margin-bottom: 16px;">
-                El <strong>Nickname</strong> y el <strong>Rol</strong> aparecen en la tienda. El <strong>Nombre real, Email y Notas</strong> se guardan solo en tu PC (<code>vendedores_privado_local.json</code>, ignorado por Git: <strong>nunca se suben a GitHub</strong>).
-            </p>
-            <form id="formAddVendor">
+            <div id="addVendorCollapse" style="display: none; background: #141414; border: 1px solid #2e2e2e; border-radius: 10px; padding: 18px; margin-bottom: 22px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h3 style="margin: 0; color: var(--primary-accent);">Nuevo Vendedor</h3>
+                    <button type="button" id="btnCloseAddVendor" class="btn-secondary" style="padding: 5px 10px; font-size: 0.82rem;">✕ Cerrar</button>
+                </div>
+                <p style="color: #999; font-size: 0.86rem; margin-top: 0; margin-bottom: 14px;">
+                    El <strong>Nickname</strong> y el <strong>Rol</strong> aparecen en la tienda. El <strong>Nombre real, Email y Notas</strong> se guardan solo en tu PC (<code>vendedores_privado_local.json</code>, ignorado por Git: <strong>nunca se suben a GitHub</strong>).
+                </p>
+                <form id="formAddVendor">
                 <div class="form-row">
                     <div class="form-group">
                         <label>Nickname (visible en la página):</label>
@@ -947,13 +920,8 @@
                 </div>
                 <button type="submit">➕ Agregar Vendedor</button>
             </form>
-        </div>
+            </div>
 
-        <div class="card">
-            <h2>Vendedores en la Tienda ({{ vendedores | length }})</h2>
-            <p style="color: #999; font-size: 0.88rem; margin-top: 0; margin-bottom: 16px;">
-                Usá <strong>Pausar</strong> para ocultar al instante todos los productos de un vendedor (y luego apretá <em>Subir cambios a GitHub</em>). Usá <strong>Ver productos / Destacar</strong> para moderar o elegir qué productos aparecen con estrella ★ arriba de todo.
-            </p>
             {% for v in vendedores %}
             {% set priv = vendedores_privados.get(v.id, {}) %}
             <div class="vendor-card {% if not v.activo %}is-paused{% endif %}" data-vendor-card="{{ v.id }}">
@@ -1014,6 +982,48 @@
             {% endfor %}
         </div>
     </div> <!-- fin tab-vendedores -->
+
+    <div id="tab-config" class="tab-panel">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h2 style="margin: 0;">🔒 Configuración del Portero Seguro (Cloudflare)</h2>
+                {% if gh_config.worker_url and gh_config.master_secret %}
+                <span class="vendor-badge active">✓ Portero seguro listo</span>
+                {% else %}
+                <span class="vendor-badge paused">Falta configurar Worker y Clave Maestra</span>
+                {% endif %}
+            </div>
+            <p style="color: #999; font-size: 0.88rem; margin: 8px 0 14px 0;">
+                Se configura <strong>una sola vez</strong>. Tu token de GitHub vive <strong>solo en Cloudflare</strong>; los Kits que descargás acá llevan únicamente una clave única por vendedor (nunca tu token).
+            </p>
+            <form id="formGhConfig">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tu usuario de GitHub:</label>
+                        <input type="text" id="ghOwner" value="{{ gh_config.github_owner }}" placeholder="Ej: rick-0019" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Repo auxiliar de vendedores:</label>
+                        <input type="text" id="ghRepo" value="{{ gh_config.github_repo }}" placeholder="Ej: vendedores-tienda" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>URL de tu Cloudflare Worker:</label>
+                    <input type="url" id="ghWorkerUrl" value="{{ gh_config.worker_url }}" placeholder="Ej: https://tienda-portero.tu-usuario.workers.dev" required>
+                </div>
+                <div class="form-group">
+                    <label>Clave Maestra (debe ser la misma que pegás en MASTER_SECRET de Cloudflare):</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="ghMasterSecret" placeholder="{% if gh_config.master_secret %}•••••••• (guardada — dejá vacío para mantenerla){% else %}Apretá 'Generar' o escribí una clave larga{% endif %}" style="flex-grow: 1;">
+                        <button type="button" id="btnGenSecret" class="btn-secondary" style="white-space: nowrap;">🎲 Generar</button>
+                    </div>
+                    <span class="field-hint">Tip: apretá 🎲 Generar, copiá esa clave para pegarla en Cloudflare como MASTER_SECRET, y guardá acá.</span>
+                </div>
+                <input type="hidden" id="ghBranch" value="{{ gh_config.github_branch or 'main' }}">
+                <button type="submit" class="btn-secondary">💾 Guardar configuración local</button>
+            </form>
+        </div>
+    </div> <!-- fin tab-config -->
 
     <div id="tab-stats" class="tab-panel">
         <div class="card">
@@ -1841,6 +1851,24 @@
                     document.getElementById('vendorRol').value = def.rol;
                     document.getElementById('vendorLimiteDest').value = def.limite;
                 }
+            });
+        }
+
+        // --- DESPLEGAR / OCULTAR FORMULARIO DE NUEVO VENDEDOR ---
+        const btnToggleAddVendor = document.getElementById('btnToggleAddVendor');
+        const btnCloseAddVendor = document.getElementById('btnCloseAddVendor');
+        const addVendorCollapse = document.getElementById('addVendorCollapse');
+        if (btnToggleAddVendor && addVendorCollapse) {
+            btnToggleAddVendor.addEventListener('click', () => {
+                const isOpen = addVendorCollapse.style.display !== 'none';
+                addVendorCollapse.style.display = isOpen ? 'none' : 'block';
+                btnToggleAddVendor.textContent = isOpen ? '➕ Dar de alta nuevo vendedor' : '✕ Ocultar formulario';
+            });
+        }
+        if (btnCloseAddVendor && addVendorCollapse && btnToggleAddVendor) {
+            btnCloseAddVendor.addEventListener('click', () => {
+                addVendorCollapse.style.display = 'none';
+                btnToggleAddVendor.textContent = '➕ Dar de alta nuevo vendedor';
             });
         }
 
