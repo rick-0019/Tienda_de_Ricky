@@ -15,7 +15,8 @@
  * - GITHUB_BRANCH  (Texto, opcional): "main"
  */
 
-const MAX_PRODUCTS = 50;
+const DEFAULT_MAX_PRODUCTS = 15;
+const HARD_MAX_PRODUCTS = 200;
 const MAX_IMAGES_PER_PRODUCT = 6;
 const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024; // 1.5 MB máx por imagen optimizada
 
@@ -457,7 +458,8 @@ export default {
         const branch = (env.GITHUB_BRANCH || "main").trim();
         const imageBaseUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${vendorId}/imagenes/`;
 
-        return jsonResponse({ productos: Array.isArray(productos) ? productos : [], imageBaseUrl });
+        const vendorLimit = Math.max(1, Math.min(HARD_MAX_PRODUCTS, Number(auth.vendor?.limite_productos) || DEFAULT_MAX_PRODUCTS));
+        return jsonResponse({ productos: Array.isArray(productos) ? productos : [], imageBaseUrl, limite_productos: vendorLimit });
       } catch (e) {
         return jsonResponse({ message: `Error al sincronizar: ${e.message}` }, 500);
       }
@@ -476,8 +478,9 @@ export default {
         if (!Array.isArray(productos)) {
           return jsonResponse({ message: "Formato de productos inválido." }, 400);
         }
-        if (productos.length > MAX_PRODUCTS) {
-          return jsonResponse({ message: `Límite excedido: máximo ${MAX_PRODUCTS} productos.` }, 400);
+        const vendorLimit = Math.max(1, Math.min(HARD_MAX_PRODUCTS, Number(vendor?.limite_productos) || DEFAULT_MAX_PRODUCTS));
+        if (productos.length > vendorLimit) {
+          return jsonResponse({ message: `Límite de tu plan excedido: máximo ${vendorLimit} productos.` }, 400);
         }
 
         const allowedImages = new Set();

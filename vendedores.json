@@ -24,8 +24,9 @@
     "activo": true,
     "esPrincipal": false,
     "key_version": 1,
-    "plan": "Plan Básico",
+    "plan": "Plan Gratis",
     "rol": "",
+    "limite_productos": 15,
     "limite_destacados": 0,
     "destacados": [],
     "ocultos": [

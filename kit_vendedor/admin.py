@@ -28,7 +28,7 @@ PUBLISH_STATE_FILE = os.path.join(BASE_DIR, '.last_publish.json')
 IMAGE_DIR = os.path.join(BASE_DIR, 'imagenes')
 
 PUBLISH_COOLDOWN_SECONDS = 60
-MAX_PRODUCTS_PER_VENDOR = 50
+DEFAULT_MAX_PRODUCTS_PER_VENDOR = 15
 MAX_IMAGES_PER_PRODUCT = 6
 MAX_IMG_DIMENSION = 1200
 MAX_IMG_INPUT_BYTES = 15 * 1024 * 1024  # 15 MB entrada antes de comprimir
@@ -369,6 +369,16 @@ def sync_from_github_if_needed(force=False):
     if worker_url and vendor_id and vendor_key:
         try:
             data = worker_api_request(worker_url, '/sync', vendor_id, vendor_key, {}, timeout=15)
+            remote_limit = data.get('limite_productos')
+            if remote_limit:
+                try:
+                    lim_int = max(1, min(200, int(remote_limit)))
+                    if cfg.get('limite_productos') != lim_int:
+                        cfg['limite_productos'] = lim_int
+                        with open(CONFIG_FILE, 'w', encoding='utf-8') as cf:
+                            json.dump(cfg, cf, ensure_ascii=False, indent=2)
+                except Exception:
+                    pass
             remote_prods = data.get('productos') or []
             img_base = (data.get('imageBaseUrl') or '').rstrip('/')
             if not isinstance(remote_prods, list) or len(remote_prods) == 0:
@@ -457,7 +467,7 @@ def index():
         taxonomia=taxonomia,
         rubros=list(taxonomia.keys()),
         vendedor_nombre=vendedor_nombre,
-        max_productos=MAX_PRODUCTS_PER_VENDOR,
+        max_productos=get_vendor_max_products(),
         ultimo_producto=ultimo_producto,
     )
 
@@ -502,11 +512,21 @@ def add_categoria():
     return jsonify({"status": "ok"})
 
 
+def get_vendor_max_products():
+    cfg = read_config()
+    try:
+        lim = int(cfg.get('limite_productos') or DEFAULT_MAX_PRODUCTS_PER_VENDOR)
+        return max(1, min(200, lim))
+    except Exception:
+        return DEFAULT_MAX_PRODUCTS_PER_VENDOR
+
+
 @app.route('/api/productos', methods=['POST'])
 def add_producto():
     productos = read_json()
-    if len(productos) >= MAX_PRODUCTS_PER_VENDOR:
-        return redirect(url_for('index', msg=f'Alcanzaste el límite máximo de {MAX_PRODUCTS_PER_VENDOR} productos.'))
+    max_prods = get_vendor_max_products()
+    if len(productos) >= max_prods:
+        return redirect(url_for('index', msg=f'Alcanzaste el límite de tu plan ({max_prods} productos).'))
 
     taxonomia = read_taxonomia()
     titulo = request.form.get('titulo', '').strip()

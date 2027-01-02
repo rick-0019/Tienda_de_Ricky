@@ -750,12 +750,16 @@ def add_vendedor():
     nombre = (data.get('nombre') or '').strip()  # Nickname público
     whatsapp = re.sub(r'[^\d]', '', (data.get('whatsapp') or '').strip())
     custom_url = (data.get('baseUrl') or '').strip()
-    plan = (data.get('plan') or 'Plan Básico').strip()
+    plan = (data.get('plan') or 'Plan Gratis').strip()
     rol = (data.get('rol') or '').strip()
     try:
         limite_destacados = max(0, int(data.get('limite_destacados', 0)))
     except Exception:
         limite_destacados = 0
+    try:
+        limite_productos = max(1, min(200, int(data.get('limite_productos', 15))))
+    except Exception:
+        limite_productos = 15
 
     # Datos estrictamente privados (NUNCA van a vendedores.json ni a GitHub)
     nombre_real = (data.get('nombre_real') or '').strip()
@@ -795,6 +799,7 @@ def add_vendedor():
         "key_version": 1,
         "plan": plan,
         "rol": rol,
+        "limite_productos": limite_productos,
         "limite_destacados": limite_destacados,
         "destacados": [],
         "ocultos": []
@@ -833,6 +838,11 @@ def update_vendedor(vid):
     if 'limite_destacados' in data:
         try:
             target['limite_destacados'] = max(0, int(data.get('limite_destacados', 0)))
+        except Exception:
+            pass
+    if 'limite_productos' in data:
+        try:
+            target['limite_productos'] = max(1, min(200, int(data.get('limite_productos', 15))))
         except Exception:
             pass
     write_vendedores(vendedores)
@@ -876,6 +886,7 @@ def download_vendor_kit(vid):
         "nombre": vendor['nombre'],
         "worker_url": worker_url,
         "vendor_key": vendor_key,
+        "limite_productos": int(vendor.get('limite_productos', 15) or 15),
     }
 
     mem_zip = io.BytesIO()

@@ -858,14 +858,14 @@
                         <input type="text" id="vendorWa" placeholder="Ej: 5491155556666" required>
                     </div>
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr 130px; gap: 12px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr 115px 115px; gap: 12px;">
                     <div class="form-group">
-                        <label>Plan / Categoría de precio:</label>
+                        <label>Plan / Categoría:</label>
                         <select id="vendorPlan">
-                            <option value="Socio Fundador">Socio Fundador ($ 0 · 2 dest.)</option>
-                            <option value="Plan Básico" selected>Plan Básico (0 dest.)</option>
-                            <option value="Plan Plus">Plan Plus (2 dest.)</option>
-                            <option value="Plan Pro">Plan Pro (5 dest.)</option>
+                            <option value="Plan Gratis" selected>Plan Gratis (15 prod. · 0 dest.)</option>
+                            <option value="Plan Plus">Plan Plus (30 prod. · 2 dest.)</option>
+                            <option value="Plan Pro">Plan Pro (50 prod. · 5 dest.)</option>
+                            <option value="Socio Fundador">Socio Fundador (30 prod. · 2 dest.)</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -879,7 +879,11 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Cupo destacados:</label>
+                        <label>Cupo prod.:</label>
+                        <input type="number" id="vendorLimiteProds" min="1" max="200" value="15">
+                    </div>
+                    <div class="form-group">
+                        <label>Cupo dest.:</label>
                         <input type="number" id="vendorLimiteDest" min="0" max="50" value="0">
                     </div>
                 </div>
@@ -952,8 +956,9 @@
                             data-vendor="{{ v.id }}"
                             data-nombre="{{ v.nombre }}"
                             data-whatsapp="{{ v.whatsapp }}"
-                            data-plan="{{ v.plan or 'Plan Básico' }}"
+                            data-plan="{{ v.plan or 'Plan Gratis' }}"
                             data-rol="{{ v.rol or '' }}"
+                            data-limiteprods="{{ v.limite_productos if v.limite_productos is defined else 15 }}"
                             data-limite="{{ v.limite_destacados if v.limite_destacados is defined else 0 }}"
                             data-nombrereal="{{ priv.nombre_real or '' }}"
                             data-email="{{ priv.email or '' }}"
@@ -970,7 +975,7 @@
                     </div>
                 </div>
                 <div class="vendor-meta">
-                    📱 WhatsApp: {{ v.whatsapp }} · ⭐ Destacados: <span class="vendor-dest-count" data-vendor="{{ v.id }}">{{ (v.destacados or []) | length }}</span>{% if v.limite_destacados is defined and not v.esPrincipal %} / {{ v.limite_destacados }}{% endif %} · 🌐 {{ v.baseUrl }}
+                    📱 WhatsApp: {{ v.whatsapp }}{% if not v.esPrincipal %} · 📦 Cupo: {{ v.limite_productos if v.limite_productos is defined else 15 }} prod.{% endif %} · ⭐ Destacados: <span class="vendor-dest-count" data-vendor="{{ v.id }}">{{ (v.destacados or []) | length }}</span>{% if v.limite_destacados is defined and not v.esPrincipal %} / {{ v.limite_destacados }}{% endif %} · 🌐 {{ v.baseUrl }}
                 </div>
                 {% if priv.nombre_real or priv.email or priv.sistema_operativo or priv.notas %}
                 <div class="vendor-meta" style="color: #d4b86a;">
@@ -1147,14 +1152,15 @@
                         <input type="text" id="evWa" required>
                     </div>
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr 110px; gap: 10px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr 95px 95px; gap: 10px;">
                     <div class="form-group">
-                        <label>Plan:</label>
+                        <label>Plan / Categoría:</label>
                         <select id="evPlan">
-                            <option value="Socio Fundador">Socio Fundador</option>
-                            <option value="Plan Básico">Plan Básico</option>
-                            <option value="Plan Plus">Plan Plus</option>
-                            <option value="Plan Pro">Plan Pro</option>
+                            <option value="Plan Gratis">Plan Gratis (15 prod.)</option>
+                            <option value="Plan Plus">Plan Plus (30 prod. · 2 dest.)</option>
+                            <option value="Plan Pro">Plan Pro (50 prod. · 5 dest.)</option>
+                            <option value="Socio Fundador">Socio Fundador (30 prod. · 2 dest.)</option>
+                            <option value="Plan Básico">Plan Básico (15 prod.)</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -1166,6 +1172,10 @@
                             <option value="Vendedor Verificado">⭐ Vendedor Verificado</option>
                             <option value="Tienda Oficial">💎 Tienda Oficial</option>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cupo prod.:</label>
+                        <input type="number" id="evLimiteProds" min="1" max="200" value="15">
                     </div>
                     <div class="form-group">
                         <label>Cupo dest.:</label>
@@ -1836,12 +1846,13 @@
             });
         });
 
-        // --- AUTOCOMPLETAR ROL Y CUPO SEGÚN PLAN ---
+        // --- AUTOCOMPLETAR ROL Y CUPOS SEGÚN PLAN ---
         const PLAN_DEFAULTS = {
-            'Socio Fundador': { rol: 'Socio Fundador', limite: 2 },
-            'Plan Básico': { rol: '', limite: 0 },
-            'Plan Plus': { rol: 'Vendedor Verificado', limite: 2 },
-            'Plan Pro': { rol: 'Tienda Oficial', limite: 5 }
+            'Plan Gratis': { rol: '', limiteProds: 15, limite: 0 },
+            'Plan Básico': { rol: '', limiteProds: 15, limite: 0 },
+            'Plan Plus': { rol: 'Vendedor Verificado', limiteProds: 30, limite: 2 },
+            'Plan Pro': { rol: 'Tienda Oficial', limiteProds: 50, limite: 5 },
+            'Socio Fundador': { rol: 'Socio Fundador', limiteProds: 30, limite: 2 }
         };
         const vendorPlanSel = document.getElementById('vendorPlan');
         if (vendorPlanSel) {
@@ -1849,6 +1860,7 @@
                 const def = PLAN_DEFAULTS[vendorPlanSel.value];
                 if (def) {
                     document.getElementById('vendorRol').value = def.rol;
+                    document.getElementById('vendorLimiteProds').value = def.limiteProds;
                     document.getElementById('vendorLimiteDest').value = def.limite;
                 }
             });
@@ -1883,6 +1895,7 @@
                     baseUrl: document.getElementById('vendorUrl').value,
                     plan: document.getElementById('vendorPlan').value,
                     rol: document.getElementById('vendorRol').value,
+                    limite_productos: document.getElementById('vendorLimiteProds').value,
                     limite_destacados: document.getElementById('vendorLimiteDest').value,
                     nombre_real: document.getElementById('vendorNombreReal').value,
                     email: document.getElementById('vendorEmail').value,
@@ -1916,6 +1929,7 @@
                 const def = PLAN_DEFAULTS[evPlanSel.value];
                 if (def) {
                     document.getElementById('evRol').value = def.rol;
+                    document.getElementById('evLimiteProds').value = def.limiteProds;
                     document.getElementById('evLimite').value = def.limite;
                 }
             });
@@ -1928,8 +1942,9 @@
                 document.getElementById('evId').value = btn.getAttribute('data-vendor') || '';
                 document.getElementById('evNombre').value = btn.getAttribute('data-nombre') || '';
                 document.getElementById('evWa').value = btn.getAttribute('data-whatsapp') || '';
-                document.getElementById('evPlan').value = btn.getAttribute('data-plan') || 'Plan Básico';
+                document.getElementById('evPlan').value = btn.getAttribute('data-plan') || 'Plan Gratis';
                 document.getElementById('evRol').value = btn.getAttribute('data-rol') || '';
+                document.getElementById('evLimiteProds').value = btn.getAttribute('data-limiteprods') || '15';
                 document.getElementById('evLimite').value = btn.getAttribute('data-limite') || '0';
                 document.getElementById('evNombreReal').value = btn.getAttribute('data-nombrereal') || '';
                 document.getElementById('evEmail').value = btn.getAttribute('data-email') || '';
@@ -1949,6 +1964,7 @@
                     whatsapp: document.getElementById('evWa').value,
                     plan: document.getElementById('evPlan').value,
                     rol: document.getElementById('evRol').value,
+                    limite_productos: document.getElementById('evLimiteProds').value,
                     limite_destacados: document.getElementById('evLimite').value,
                     nombre_real: document.getElementById('evNombreReal').value,
                     email: document.getElementById('evEmail').value,
