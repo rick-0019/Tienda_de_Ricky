@@ -2720,7 +2720,6 @@
                                 <span class="price">${escapeHtml(formatPrice(prod.precio))}</span>
                             </div>
                             <div class="card-actions">
-                                <button class="detail-btn">Ver detalle</button>
                                 <button class="whatsapp-btn" ${isSold ? 'disabled' : ''}>
                                     ${isSold ? 'Vendido' : `${WA_ICON} ${waCardLabel}`}
                                 </button>
@@ -2758,7 +2757,6 @@
                     });
 
                     // Abrir detalle
-                    card.querySelector('.detail-btn').addEventListener('click', () => openProductDetail(prod));
                     card.querySelector('.card-title').addEventListener('click', () => openProductDetail(prod));
                     card.querySelector('.card-desc').addEventListener('click', () => openProductDetail(prod));
 
