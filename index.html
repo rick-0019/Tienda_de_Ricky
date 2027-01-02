@@ -181,35 +181,63 @@
             background: #f8fafc;
         }
 
-        /* --- Banner de Invitación a Vendedores (Footer) --- */
-        .footer-sell-banner {
+        /* --- Footer Compacto (Cómo publicar + Aviso legal colapsable) --- */
+        .footer-actions-row {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            padding: 18px 22px;
-            margin-bottom: 18px;
-            border-radius: 16px;
-            border: 1px solid rgba(16, 185, 129, 0.32);
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.10), rgba(251, 191, 36, 0.06));
-            text-align: left;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 14px;
         }
-        .footer-sell-text h3 {
-            font-family: var(--font-display);
-            font-size: 1.08rem;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 3px;
+        .legal-details {
+            max-width: 920px;
+            margin: 0 auto;
+            text-align: center;
         }
-        .footer-sell-text p {
-            font-size: 0.88rem;
+        .legal-details summary {
+            list-style: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 0.84rem;
+            font-weight: 600;
             color: var(--text-muted);
-            margin: 0;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.03);
+            transition: var(--transition);
+            user-select: none;
         }
-        [data-theme="light"] .footer-sell-text h3 { color: #0f172a; }
-        [data-theme="light"] .footer-sell-banner {
-            background: linear-gradient(135deg, rgba(5, 150, 105, 0.08), rgba(217, 119, 6, 0.06));
+        .legal-details summary::-webkit-details-marker {
+            display: none;
+        }
+        .legal-details summary:hover {
+            color: var(--primary-accent-bright);
+            border-color: var(--primary-accent);
+        }
+        .legal-details[open] summary {
+            margin-bottom: 12px;
+            color: var(--text-color);
+        }
+        .legal-details-body {
+            text-align: left;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.02);
+        }
+        [data-theme="light"] .legal-details summary {
+            background: #f8fafc;
+        }
+        [data-theme="light"] .legal-details-body {
+            background: #f8fafc;
+            color: #475569;
         }
 
         /* --- Modal Cómo Publicar --- */
@@ -1780,6 +1808,251 @@
             margin-left: 18px;
             margin-top: 4px;
         }
+
+        /* --- Optimización Mobile (estilo app tipo Mercado Libre) --- */
+        @media (max-width: 819px) {
+            /* Flechas del carrusel centradas sobre la FOTO para que nunca tapen badges ni texto */
+            .featured-slide-media {
+                height: 195px;
+                padding: 14px 48px;
+            }
+            .featured-nav-btn {
+                top: 98px;
+                width: 34px;
+                height: 34px;
+                font-size: 0.9rem;
+            }
+            .featured-nav-prev { left: 10px; }
+            .featured-nav-next { right: 10px; }
+            .featured-slide-body {
+                padding: 14px 16px 16px 16px;
+                gap: 7px;
+            }
+            .featured-slide-title {
+                font-size: 1.08rem;
+            }
+            .featured-slide-desc {
+                font-size: 0.84rem;
+                -webkit-line-clamp: 2;
+            }
+            .featured-slide-price {
+                font-size: 1.45rem;
+            }
+            .featured-slide-actions .whatsapp-btn {
+                width: 100%;
+                padding: 9px 14px;
+                font-size: 0.88rem;
+            }
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 10px;
+            }
+
+            /* Header compacto en celular: prioridad total a Cero Comisión */
+            header {
+                margin-top: 0;
+                margin-bottom: 14px;
+                padding: 14px 12px 10px 12px;
+                border-radius: 16px;
+                text-align: center;
+            }
+
+            .header-top-actions {
+                position: absolute;
+                top: 12px;
+                right: 12px;
+                gap: 0;
+                margin-bottom: 0;
+            }
+
+            #openSellModalHeaderBtn {
+                display: none;
+            }
+
+            .theme-toggle-btn {
+                width: 36px;
+                height: 36px;
+                padding: 0;
+                border-radius: 50%;
+                justify-content: center;
+                font-size: 1rem;
+            }
+
+            .theme-toggle-label {
+                display: none;
+            }
+
+            .brand-lockup {
+                justify-content: center;
+                gap: 10px;
+                margin-bottom: 12px;
+                padding: 0 38px;
+            }
+
+            .brand-logo-svg {
+                width: 40px;
+                height: 40px;
+            }
+
+            .brand-wordmark {
+                font-size: 1.75rem;
+                letter-spacing: -0.7px;
+            }
+
+            /* En celular ahorramos alto ocultando la descripción larga del header */
+            .description {
+                display: none;
+            }
+
+            .search-container {
+                margin-bottom: 10px;
+            }
+
+            #searchInput {
+                padding: 9px 14px 9px 36px;
+                font-size: 0.88rem;
+            }
+
+            .search-icon {
+                left: 12px;
+                font-size: 0.85rem;
+            }
+
+            /* Categorías en una sola fila deslizable horizontalmente (tipo Mercado Libre) */
+            .filters {
+                justify-content: flex-start;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                gap: 7px;
+                padding-bottom: 4px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .filters::-webkit-scrollbar {
+                display: none;
+            }
+            .filter-btn {
+                flex-shrink: 0;
+                padding: 6px 13px;
+                font-size: 0.8rem;
+                white-space: nowrap;
+            }
+
+            /* En celular ocultamos el banner de destacados (ya salen primeros en las 2 columnas) */
+            .featured-hero-section,
+            .featured-hero-section.visible {
+                display: none !important;
+            }
+
+            /* Catálogo en 2 columnas compactas estilo app */
+            .catalog {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .card {
+                border-radius: 12px;
+            }
+
+            .card:hover {
+                transform: none;
+            }
+
+            .img-container {
+                height: 145px;
+            }
+
+            .category-badge,
+            .status-badge,
+            .featured-badge {
+                font-size: 0.62rem;
+                padding: 2px 7px;
+            }
+            .category-badge { top: 6px; right: 6px; }
+            .status-badge { top: 6px; left: 6px; }
+            .featured-badge { bottom: 6px; left: 6px; }
+            .photo-count {
+                bottom: 6px;
+                right: 6px;
+                font-size: 0.64rem;
+                padding: 1px 6px;
+            }
+            .carousel-btn {
+                width: 24px;
+                height: 24px;
+                font-size: 11px;
+            }
+
+            .card-content {
+                padding: 10px;
+            }
+
+            .vendor-tag {
+                font-size: 0.68rem;
+                padding: 2px 7px;
+                margin-bottom: 5px;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .card-title {
+                font-size: 0.86rem;
+                line-height: 1.25;
+                margin-bottom: 4px;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .card-condition {
+                font-size: 0.68rem;
+                margin-bottom: 6px;
+                display: -webkit-box;
+                -webkit-line-clamp: 1;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .card-desc {
+                display: none;
+            }
+
+            .price-container {
+                margin-bottom: 8px;
+                margin-top: auto;
+            }
+
+            .price {
+                font-size: 1.12rem;
+            }
+
+            .whatsapp-btn {
+                padding: 7px 8px;
+                font-size: 0.78rem;
+                border-radius: 8px;
+                gap: 5px;
+            }
+            .whatsapp-btn svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            .catalog-controls {
+                margin-bottom: 10px;
+                font-size: 0.8rem;
+                gap: 8px;
+            }
+            .sort-select,
+            .mobile-filter-toggle {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1926,19 +2199,18 @@
     </div>
 
     <footer class="store-footer">
-        <div class="footer-sell-banner">
-            <div class="footer-sell-text">
-                <h3>¿Querés publicar tus productos en Cero Comisión?</h3>
-                <p>Subí tus artículos gratis, vendé directo por WhatsApp y quedate con el 100% de cada venta.</p>
-            </div>
+        <div class="footer-actions-row">
             <button type="button" class="sell-cta-btn" id="openSellModalFooterBtn">🚀 Cómo publicar</button>
         </div>
 
-        <div class="legal-disclaimer">
-            <strong>Aviso legal y deslinde de responsabilidad:</strong> Cero Comisión funciona exclusivamente como vidriera online abierta de exhibición y contacto directo entre personas. No procesamos pagos, no cobramos comisiones por venta, no intervenimos en la negociación ni realizamos envíos de terceros. Cada vendedor es único y exclusivo responsable por la veracidad, autenticidad, estado, precio, entrega y garantía de los artículos publicados bajo su nombre. Toda operación se acuerda de forma directa entre comprador y vendedor bajo su exclusiva responsabilidad.
-            <br>
-            <button type="button" class="legal-link-btn" id="openLegalModalBtn">📄 Ver Términos, Condiciones y Consejos de Compra Segura</button>
-        </div>
+        <details class="legal-details">
+            <summary>⚖️ Aviso legal y deslinde de responsabilidad ▾</summary>
+            <div class="legal-details-body">
+                <strong>Aviso legal y deslinde de responsabilidad:</strong> Cero Comisión funciona exclusivamente como vidriera online abierta de exhibición y contacto directo entre personas. No procesamos pagos, no cobramos comisiones por venta, no intervenimos en la negociación ni realizamos envíos de terceros. Cada vendedor es único y exclusivo responsable por la veracidad, autenticidad, estado, precio, entrega y garantía de los artículos publicados bajo su nombre. Toda operación se acuerda de forma directa entre comprador y vendedor bajo su exclusiva responsabilidad.
+                <br>
+                <button type="button" class="legal-link-btn" id="openLegalModalBtn">📄 Ver Términos, Condiciones y Consejos de Compra Segura</button>
+            </div>
+        </details>
     </footer>
 
     <!-- Modal Cómo Publicar en Cero Comisión -->
@@ -2061,7 +2333,9 @@
                 const isLight = theme === 'light';
                 document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
                 if (themeToggleBtn) {
-                    themeToggleBtn.textContent = isLight ? '🌙 Modo oscuro' : '☀️ Modo claro';
+                    themeToggleBtn.innerHTML = isLight
+                        ? '<span>🌙</span><span class="theme-toggle-label">Modo oscuro</span>'
+                        : '<span>☀️</span><span class="theme-toggle-label">Modo claro</span>';
                 }
             }
             const savedTheme = localStorage.getItem('cerocomision_theme') || 'dark';
